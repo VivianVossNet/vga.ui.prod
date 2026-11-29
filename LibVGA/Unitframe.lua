@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's unit frame, a meta-object (K0864, K0860): one object in three tiers, each left- or right-aligned by its side - the primary, the player and the target, the secondary, the same frame small for the pets, and the tertiary, a party member's row worn by the party and by the target of target (K0698). The portrait tiers: the level's shield, the name and its class or kind, health and power, the portrait's rim one smooth, rounded frame in one colour over the picture, its corners and sides cut from one texture - seven outside, three thick, four inside -, clicked to target; the group's leader marked by a small filled gold crown centred on the portrait's top edge (K0614), its gold shaded in its own texture, shown untinted (K0724); the player's portrait pulsing red in a fight and blue in a resting place, the red winning until the fight is over (K0551); a dead unit's portrait grey and still until it lives (K0702); a player's class not a word but the class dot where the word stood, its name in a tooltip (K0717); the target's kind beside a chevron and its quest bag at the portrait. The tertiary row: the level in gold, the class dot, the name with the leader's crown after its words on the reading side (K0614, K0755), a thin health bar, all grey with an OFFLINE beneath while the member is offline, and where a pet is given, its bar inside the row, shorter, a secure button of its own. Made by library.create_unit_frame(name, unit, plan) - plan.tier primary, secondary or tertiary, plan.side left or right, plan.widget the widget its corner opens (a widget frame with its own ground), else plan.parent the frame it stands in, plan.pet a row's pet by name and unit -, laid by library.update_unit_frame_layout, filled from its unit by library.update_unit_frame (for a row the whole row), library.update_unit_frame_values (health and power of the portrait tiers) and library.update_unit_frame_glow (the player's pulse); its size read by library.read_unit_frame_size, the level's colour against the player by library.read_level_colour and a power's bar by library.read_power_kind. What a frame shows beyond its tier is asked by its plan, never read from its unit's name (K0865): plan.always for a unit that is always there, never watched - the player -; plan.glow for the pulse in a fight and at rest; plan.kind for the rank's chevron, the quest bag, the name at the right and the enemy's colour of the health. A frame asked for its unit's experience (plan.experience, the pet's) carries LibVGA's progress ring round its portrait in the experience's blue, as far as GetPetExperience says it has come, gone while it gathers none, its share, level and points in a tooltip under the mouse, as manual/view/vga-pet-xp.html draws it in E (K0999).
+-- Scope: LibVGA's unit frame, a meta-object (K0864, K0860): one object in three tiers, each left- or right-aligned by its side - the primary, the player and the target, the secondary, the same frame small for the pets, and the tertiary, a party member's row worn by the party and by the target of target (K0698). The portrait tiers: the level's shield, the name and its class or kind, health and power, the portrait's rim one smooth, rounded frame in one colour over the picture, its corners and sides cut from one texture - seven outside, three thick, four inside -, clicked to target; the group's leader marked by a small filled gold crown centred on the portrait's top edge (K0614), its gold shaded in its own texture, shown untinted (K0724); the player's portrait pulsing red in a fight and blue in a resting place, the red winning until the fight is over (K0551); a dead unit's portrait grey and still until it lives (K0702); a player's class not a word but the class dot where the word stood, its name in a tooltip (K0717); the target's kind beside a chevron and its quest bag at the portrait. The tertiary row: the level in gold, the class dot, the name with the leader's crown after its words on the reading side (K0614, K0755), a thin health bar and close beneath it, half as thin and parted only by their black rims, the power in its kind's colour as the portrait tiers show it - mana blue, rage red, energy yellow - (K1089), all grey with an OFFLINE beneath while the member is offline, and where a pet is given, its bar inside the row, shorter, a secure button of its own. Made by library.create_unit_frame(name, unit, plan) - plan.tier primary, secondary or tertiary, plan.side left or right, plan.widget the widget its corner opens (a widget frame with its own ground), else plan.parent the frame it stands in, plan.pet a row's pet by name and unit -, laid by library.update_unit_frame_layout, filled from its unit by library.update_unit_frame (for a row the whole row), library.update_unit_frame_values (health and power of the portrait tiers) and library.update_unit_frame_glow (the player's pulse); its size read by library.read_unit_frame_size, the level's colour against the player by library.read_level_colour and a power's bar by library.read_power_kind. What a frame shows beyond its tier is asked by its plan, never read from its unit's name (K0865): plan.always for a unit that is always there, never watched - the player -; plan.glow for the pulse in a fight and at rest; plan.kind for the rank's chevron, the quest bag, the name at the right and the enemy's colour of the health. A frame asked for its unit's experience (plan.experience, the pet's) carries LibVGA's progress ring round its portrait in the experience's blue, as far as GetPetExperience says it has come, gone while it gathers none, its share, level and points in a tooltip under the mouse, as manual/view/vga-pet-xp.html draws it in E (K0999).
 
--- {K0999} {K0865} {K0864} {K0860} {K0267} {K0268} {K0275} {K0276} {K0277} {K0278} {K0279} {K0294} {K0297} {K0299} {K0300} {K0302} {K0329} {K0330} {K0334} {K0342} {K0345} {K0346} {K0354} {K0360} {K0379} {K0481} {K0551} {K0614} {K0698} {K0702} {K0717} {K0724} {K0755}
+-- {K1089} {K0999} {K0865} {K0864} {K0860} {K0267} {K0268} {K0275} {K0276} {K0277} {K0278} {K0279} {K0294} {K0297} {K0299} {K0300} {K0302} {K0329} {K0330} {K0334} {K0342} {K0345} {K0346} {K0354} {K0360} {K0379} {K0481} {K0551} {K0614} {K0698} {K0702} {K0717} {K0724} {K0755}
 
 local library = LibVGA
 local colours = library.colours
@@ -68,9 +68,17 @@ local function read_column(tier)
     return (tier == "secondary" and library.read_size(4) or library.read_size(6)) * 4
 end
 
+local function read_row_bar()
+    return math.max(4, library.read_size(-4))
+end
+
+local function read_row_power()
+    return math.max(2, math.floor(read_row_bar() / 2 + 0.5))
+end
+
 function library.read_unit_frame_size(tier)
     local pad = library.read_size(-2)
-    if tier == "tertiary" then return library.read_size(6) * 4, library.read_size(4) + 2 * pad end
+    if tier == "tertiary" then return library.read_size(6) * 4, library.read_size(4) + 2 * pad + read_row_power() end
     local ring = read_ring(tier)
     return ring + read_column(tier) + library.read_size(0) + 2 * pad, ring + 2 * pad
 end
@@ -204,6 +212,7 @@ local function create_row(row, pet)
     row.name:SetWordWrap(false)
     row.crown = create_crown(row)
     row.health = library.create_bar(row, "health")
+    row.power = library.create_bar(row, "power")
     row.offline = library.create_text(row, "small", OFFLINE)
     row.offline:SetText(string.upper(PLAYER_OFFLINE or "Offline"))
     if not pet then return end
@@ -379,9 +388,17 @@ local function update_portrait_layout(frame)
     update_marks_layout(frame, side, away, sign)
 end
 
+local function update_row_power_layout(row, near, far, sign)
+    row.power:ClearAllPoints()
+    row.power:SetPoint("TOP" .. near, row.health, "BOTTOM" .. near, 0, 0)
+    row.power:SetPoint(far, row, far, -sign * library.read_size(1), 0)
+    row.power:SetHeight(read_row_power())
+    library.update_bar_shape(row.power, library.read_size(-6))
+end
+
 local function update_row_layout(row)
     local base, pad = library.read_base(), library.read_size(-2)
-    local bar, dot = math.max(4, library.read_size(-4)), library.read_class_dot_size()
+    local bar, dot = read_row_bar(), library.read_class_dot_size()
     local level = math.floor(base * 1.3 + 0.5)
     local near, far, sign = read_sides(row)
     row.level:SetFontObject(library.read_font("figures_caption"))
@@ -402,6 +419,7 @@ local function update_row_layout(row)
     row.health:SetPoint(far, row, far, -sign * library.read_size(1), 0)
     row.health:SetHeight(bar)
     library.update_bar_shape(row.health, library.read_size(-6))
+    update_row_power_layout(row, near, far, sign)
     return bar, 2 * pad + level + dot + pad
 end
 
@@ -411,13 +429,13 @@ local function update_offline_layout(row)
     row.offline:SetFont(face, math.max(size - OFFLINE_SMALLER, 6), flags or "")
     row.offline:SetTextColor(unpack(OFFLINE))
     row.offline:ClearAllPoints()
-    row.offline:SetPoint("TOP" .. near, row.health, "BOTTOM" .. near, 0, -library.read_size(-6))
+    row.offline:SetPoint("TOP" .. near, row.power, "BOTTOM" .. near, 0, -library.read_size(-6))
 end
 
 local function update_pet_layout(row, bar, left)
     local near, _, sign = read_sides(row)
     local width = library.read_unit_frame_size("tertiary")
-    local below = library.read_size(-2) + library.read_size(1) + library.read_size(-6) + bar + library.read_size(-4)
+    local below = library.read_size(-2) + library.read_size(1) + library.read_size(-6) + bar + read_row_power() + library.read_size(-4)
     row.pet:ClearAllPoints()
     row.pet:SetPoint("TOP" .. near, row, "TOP" .. near, sign * left, -below)
     row.pet:SetSize(math.floor((width - left - library.read_size(1)) * 0.6 + 0.5), bar + 1)
@@ -434,8 +452,8 @@ end
 local function update_row_frame_layout(row)
     row:SetSize(library.read_unit_frame_size(row.tier))
     local bar, left = update_row_layout(row)
-    if not row.pet then return end
     update_offline_layout(row)
+    if not row.pet then return end
     update_pet_layout(row, bar, left)
 end
 
@@ -593,6 +611,8 @@ local function update_row(row)
     library.update_bar_kind(row.health, online and "health" or "tapped")
     row.offline:SetShown(not online)
     library.update_bar_value(row.health, UnitHealth(unit), UnitHealthMax(unit))
+    library.update_bar_kind(row.power, online and library.read_power_kind(UnitPowerType(unit)) or "tapped")
+    library.update_bar_value(row.power, UnitPower(unit), UnitPowerMax(unit))
     local pet = row.pet and row.pet.unit
     if pet and UnitExists(pet) then library.update_bar_value(row.pet.health, UnitHealth(pet), UnitHealthMax(pet)) end
     return true
