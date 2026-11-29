@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's own action bars as manual/view/vga-mainbar.html draws them, each key edged as the bags' slots - three pixels with gently rounded corners in the slot's grey, laid over the icon: eight bars of twelve protected keys of our own, on Blizzard's own pages - the main bar on the player's action slots, turning its page with stance, form, vehicle and override as Blizzard's does - a stance's or stealth's page only while the player's own page is the first, so sub-bar B can be chosen in any stance (K0534) -, the second on page 6, the third on 5, the fourth and fifth on 3 and 4, Blizzard's right bars, the sixth to eighth on 13 to 15 -, bound to the player's own keys, each shown or hidden as the settings say, bars 4 to 8 at first as the player had them in Blizzard's settings; two rows by default, the second and third bar side by side above the main bar, the second at the left, the upper row always centred on the screen's middle as the lower row is, whatever the lower row's parts weigh (K0535), or all in one row, as the settings' »Leisten« page says, the bottom row centred on the screen whole; in one row two or three bars as the settings say, three by default, in two rows always three; the whole element - bars, game menu, bag bar and gryphons - scaled down as far as needed for the gryphons' outer ends to fit the screen's width, in steps that keep a key whole screen pixels wide (K0562), the widget itself never scaled but drawn around them at whole pixels, so its pieces show no seams; the game menu and the bag bar beside them; behind them one widget in the tooltip's look with its gold corner, the experience bar of Experience.lua between the rows; the keys dressed as the draft's .key; the game's own gryphons drawn at both ends, each end figure - the gryphon, dragon, wolf or bear - backed by its own shape three times over in near black, so nothing shows through where its picture is faint (K0561). Dragon, wolf, bear, lion, raptor and kneeling knight are painted after the gryphon - hewn statues in its dark brown, its light and its soft outline, their seam fading outward - and stand in exactly its box, as wide and high, overlapping the bar as it does (K0568, K0569). Bars 4 to 8 always stand free, each in a widget of its own. In the third form, »lose«, the gryphons and the shared widget go: each bar, the game menu, the bag bar and the experience bar stands in a widget of its own, with its own ground and gold corner, moved in the edit mode, at first scattered over the screen so that arranging them is plainly the next step; each free bar stacks its keys 1, 2, 3, 4, 6 or 12 to a row and each area is drawn small, normal or large - 80, 100 or 125 per cent - as the »Leisten« page says, which Barsettings.lua draws. Blizzard's eight bars and experience bars are put away in a hidden frame and put back there whenever Blizzard's managed layout takes them out again; nothing protected is moved in a fight. The game's range dot, which an unbound key shows in its key's corner, is drawn in the game's Arial Narrow by the action key, since our faces lack the glyph; the bars are laid anew when the game's Edit Mode layouts arrive, late on a character's first login. Every key is LibVGA's action key, its meta-object (K0883, K0860): library.create_action_key makes it whole - the template's parts laid away, the icon cropped, the cell dress, the shimmer, the hotkey's face, the auto attack's quiet flash and checked fill and its running frame (K0881) -, library.update_action_key lays it; the bars only fill it. The game's experience and reputation bars go away with their manager, StatusTrackingBarManager, never one by one: each bar asks its parent to check the layout, and under any other parent Edit Mode faults (K0972).
+-- Scope: vga.ui's own action bars as manual/view/vga-mainbar.html draws them, each key edged as the bags' slots - three pixels with gently rounded corners in the slot's grey, laid over the icon: eight bars of twelve protected keys of our own, on Blizzard's own pages - the main bar on the player's action slots, turning its page with stance, form, vehicle and override as Blizzard's does - a stance's or stealth's page only while the player's own page is the first, so sub-bar B can be chosen in any stance (K0534) -, the second on page 6, the third on 5, the fourth and fifth on 3 and 4, Blizzard's right bars, the sixth to eighth on 13 to 15 -, bound to the player's own keys, each shown or hidden as the settings say, bars 4 to 8 at first as the player had them in Blizzard's settings; two rows by default, the second and third bar side by side above the main bar, the second at the left, the upper row always centred on the screen's middle as the lower row is, whatever the lower row's parts weigh (K0535), or all in one row, as the settings' »Leisten« page says, the bottom row centred on the screen whole; in one row two or three bars as the settings say, three by default, in two rows always three; the whole element - bars, game menu, bag bar and gryphons - scaled down as far as needed for the gryphons' outer ends to fit the screen's width, in steps that keep a key whole screen pixels wide (K0562), the widget itself never scaled but drawn around them at whole pixels, so its pieces show no seams; the game menu and the bag bar beside them; behind them one widget in the tooltip's look with its gold corner, the experience bar of Experience.lua between the rows; the keys dressed as the draft's .key; the game's own gryphons drawn at both ends, each end figure - the gryphon, dragon, wolf or bear - backed by its own shape three times over in near black, so nothing shows through where its picture is faint (K0561). Dragon, wolf, bear, lion, raptor and kneeling knight are painted after the gryphon - hewn statues in its dark brown, its light and its soft outline, their seam fading outward - and stand in exactly its box, as wide and high, overlapping the bar as it does (K0568, K0569). Bars 4 to 8 always stand free, each in a widget of its own. In the third form, »lose«, the gryphons and the shared widget go: each bar, the game menu, the bag bar and the experience bar stands in a widget of its own, with its own ground and gold corner, moved in the edit mode, at first scattered over the screen so that arranging them is plainly the next step; each free bar stacks its keys 1, 2, 3, 4, 6 or 12 to a row and each area is drawn small, normal or large - 80, 100 or 125 per cent - as the »Leisten« page says, which Barsettings.lua draws. Blizzard's eight bars and experience bars are put away in a hidden frame and put back there whenever Blizzard's managed layout takes them out again; nothing protected is moved in a fight. The game's range dot, which an unbound key shows in its key's corner, is drawn in the game's Arial Narrow by the action key, since our faces lack the glyph; the bars are laid anew when the game's Edit Mode layouts arrive, late on a character's first login. Every key is LibVGA's action key, its meta-object (K0883, K0860): library.create_action_key makes it whole - the template's parts laid away, the icon cropped, the cell dress, the shimmer, the hotkey's face, the auto attack's quiet flash and checked fill and its running frame (K0881) -, library.update_action_key lays it; the bars only fill it. The game's experience and reputation bars go away with their manager, StatusTrackingBarManager, never one by one: each bar asks its parent to check the layout, and under any other parent Edit Mode faults (K0972). Each layout of the bars' widget ends by laying the bars above it anew - the stance bar, the work bar and the emote bar -, so a change of form never leaves them at the widget's old height, as »eine Reihe« did, far above the row (K1072). The free form's first places, as the owner ordered them (K1075), each hung from the screen's edges or from another area, so they hold at every resolution: the experience bar at the foot in the middle, bars one, two and three stacked above it, eight apart; bars four and five at the right edge, six and seven at the left, upright four and five, eight in the middle of the screen; the main menu at the far left and the bags at the far right, at bar one's foot; the stance, work and emote bars hang from bars one and three (vga.read_loose_area). A place moved by the player wins; these are where »Zurücksetzen« returns. The minibars' row above the widget: in the forms of one and two rows the four minibars stand side by side above the bars' widget, stance, pet, emotes, work, the outer two at its edges and the pet and emote bars between them so that every gap is the same at every scale, at least eight draft pixels, else the pet bar stands centred one row above the other three (vga.read_minibar_place, K1078); without a pet the emote bar stands centred above the widget, as before the row (K1082).
 
--- {K0972} {K0793} {K0375} {K0376} {K0377} {K0380} {K0382} {K0384} {K0385} {K0419} {K0482} {K0503} {K0506} {K0561} {K0562} {K0568} {K0573} {K0883} {K0881} {K0860}
+-- {K1082} {K1078} {K1075} {K1072} {K0972} {K0793} {K0375} {K0376} {K0377} {K0380} {K0382} {K0384} {K0385} {K0419} {K0482} {K0503} {K0506} {K0561} {K0562} {K0568} {K0573} {K0883} {K0881} {K0860}
 
 local _, vga = ...
 local library = LibVGA
@@ -31,11 +31,22 @@ local TURN_PAGE = [[
 ]]
 local COLUMNS = { 12, 6, 4, 3, 2, 1 }
 local LOOSE_AREAS = { "xpbar", "menu", "bags" }
-local SCATTERED = {
-    { "bar1", 0, -230 }, { "bar2", -330, 140 }, { "bar3", 300, -40 }, { "bar4", 560, 0 }, { "bar5", 500, 0 },
-    { "bar6", 0, 160 }, { "bar7", 0, 220 }, { "bar8", 0, 280 }, { "menu", -360, -150 }, { "bags", 340, 210 }, { "xpbar", -40, 40 },
+local EDGE = 14
+local STACK = 8
+local LOOSE_PLACES = {
+    { "xpbar", "BOTTOM", "screen", "BOTTOM", 0, EDGE }, { "bar1", "BOTTOM", "xpbar", "TOP", 0, STACK },
+    { "bar2", "BOTTOM", "bar1", "TOP", 0, STACK }, { "bar3", "BOTTOM", "bar2", "TOP", 0, STACK },
+    { "bar4", "RIGHT", "screen", "RIGHT", -EDGE, 0 }, { "bar5", "RIGHT", "bar4", "LEFT", -STACK, 0 },
+    { "bar6", "LEFT", "screen", "LEFT", EDGE, 0 }, { "bar7", "LEFT", "bar6", "RIGHT", STACK, 0 },
+    { "bar8", "CENTER", "screen", "CENTER", 0, 0 },
+    { "menu", "BOTTOMLEFT", "screen", "BOTTOMLEFT", EDGE, 0 }, { "bags", "BOTTOMRIGHT", "screen", "BOTTOMRIGHT", -EDGE, 0 },
 }
 local UPRIGHT = { [4] = 1, [5] = 1 }
+local ABOVE = { "stancebar", "workbar", "petbar", "emotebar" }
+local MINIBARS = { "VGAStancebar", "VGAPetbar", "VGAEmotebar", "VGAWorkbar" }
+local ROW_LEAST = 8
+local ROW_INWARD = 16
+local ROW_ABOVE = 4
 local mainbar
 local kept = {}
 
@@ -319,6 +330,17 @@ local function update_free_bars()
     end
 end
 
+local function update_edge_heights()
+    local first = mainbar.areas.bar1
+    local foot = first:GetBottom()
+    if not foot then return end
+    for _, key in ipairs({ "menu", "bags" }) do
+        local area = mainbar.areas[key]
+        area.place_default[5] = foot
+        library.update_place(area)
+    end
+end
+
 local function update_loose()
     update_loose_blizzard("menu", vga.game_menu, mainbar.base.micro)
     update_loose_blizzard("bags", vga.bag_row, mainbar.base.bags)
@@ -328,6 +350,7 @@ local function update_loose()
     block:SetSize(KEYS * read_draft(38) + (KEYS - 1) * read_draft(3), vga.read_experience_height())
     update_area("xpbar", block, block:GetWidth(), block:GetHeight())
     vga.update_experience(block)
+    update_edge_heights()
 end
 
 local function update_form()
@@ -363,6 +386,64 @@ function vga.read_bars_anchor()
     return mainbar
 end
 
+local function read_minibar_width(name, placed)
+    local bar = _G[name]
+    if not bar then return 0 end
+    if name == "VGAPetbar" then return (UnitExists("pet") or placed == name) and bar:GetWidth() or 0 end
+    if not bar:IsShown() then return 0 end
+    if name == "VGAWorkbar" then return vga.read_work_width() end
+    local width = bar:GetWidth()
+    return width > 1 and width or 0
+end
+
+local function read_row_items(placed, lifted)
+    local items = {}
+    for index, name in ipairs(MINIBARS) do
+        local width = read_minibar_width(name, placed)
+        local edge = index == 1 or index == #MINIBARS
+        if name ~= lifted and (width > 0 or edge) then items[#items + 1] = { name = name, width = width } end
+    end
+    return items
+end
+
+local function read_row_gap(items, span)
+    local taken = 0
+    for _, item in ipairs(items) do taken = taken + item.width end
+    return (span - taken) / (#items - 1)
+end
+
+local function read_row_left(items, name, left, gap)
+    for _, item in ipairs(items) do
+        if item.name == name then return left end
+        left = left + item.width + gap
+    end
+    return left
+end
+
+function vga.read_minibar_place(name)
+    local widget = vga.read_bars_anchor()
+    local scale = VGAActionBar and VGAActionBar:GetScale() or 1
+    local inward = library.read_draft_size(ROW_INWARD)
+    local left, right = widget:GetLeft() / scale + inward, widget:GetRight() / scale - inward
+    local bottom = (widget:GetTop() + ROW_ABOVE) / scale
+    if name == "VGAEmotebar" and read_minibar_width("VGAPetbar") == 0 then return (left + right - read_minibar_width(name)) / 2, bottom end
+    local items = read_row_items(name)
+    local gap = read_row_gap(items, right - left)
+    if gap >= library.read_draft_size(ROW_LEAST) or read_minibar_width("VGAPetbar", name) == 0 then return read_row_left(items, name, left, gap), bottom end
+    if name == "VGAPetbar" then return (left + right - VGAPetbar:GetWidth()) / 2, bottom + VGAPetbar:GetHeight() + library.read_draft_size(ROW_ABOVE) end
+    items = read_row_items(name, "VGAPetbar")
+    return read_row_left(items, name, left, read_row_gap(items, right - left)), bottom
+end
+
+function vga.update_minibar_middle()
+    library.update_element("petbar")
+    library.update_element("emotebar")
+end
+
+local function update_bars_above()
+    for _, key in ipairs(ABOVE) do library.update_element(key) end
+end
+
 local function update_mainbar()
     if not mainbar then return end
     if InCombatLockdown() then
@@ -375,7 +456,7 @@ local function update_mainbar()
     update_free_bars()
     if loose then
         update_loose()
-        return
+        return update_bars_above()
     end
     update_experience()
     update_bar_layout(mainbar.first_bar, KEYS)
@@ -386,6 +467,7 @@ local function update_mainbar()
     local last = update_sides()
     update_widget(two, last)
     update_gryphons()
+    update_bars_above()
 end
 
 local function create_gryphons()
@@ -467,19 +549,25 @@ local function update_key_shimmer_safely()
     library.update_safely("mainbar shimmer", update_key_shimmer)
 end
 
-local function create_area(key, x, y)
+local function create_area(spot, areas)
+    local key = spot[1]
     local area = library.create_frame("VGALoose" .. key, UIParent)
     area:SetFrameStrata("BACKGROUND")
     area.corner:SetScript("OnClick", function(corner) library.update_safely("options", library.render_widget, corner, key) end)
-    library.create_place(area, key, "CENTER", UIParent, x, y)
+    library.create_place(area, key, spot[2], spot[3] == "screen" and UIParent or areas[spot[3]], spot[5], spot[6], spot[4])
     area:Hide()
     return area
 end
 
 local function create_areas()
     local areas = {}
-    for _, spot in ipairs(SCATTERED) do areas[spot[1]] = create_area(spot[1], spot[2], spot[3]) end
+    for _, spot in ipairs(LOOSE_PLACES) do areas[spot[1]] = create_area(spot, areas) end
     return areas
+end
+
+
+function vga.read_loose_area(key)
+    return mainbar and mainbar.areas[key]
 end
 
 local function create_mainbar()

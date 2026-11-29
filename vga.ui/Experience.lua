@@ -1,13 +1,15 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The experience bar as the accepted draft draws it (manual/view/vga-xp.html, V1a): above it the level and the share in the light ink at the left, the rested bonus white at the right, without one a quiet »kein Bonus«, both set in far enough that the gryphons never cover them, after the level and share, in brackets, the time left to the next level, »Stufe 22 · 71 % (~28 m)«, reckoned from the experience of the last fifteen minutes and refreshed every minute or after every fight as the settings say, the brackets left out whole while no time is known; all three to be switched off; then the frame rate, the world latency and the addons' memory, 60 fps · 42 ms · 38 MB, the memory white below 200 MB, yellow from 200 to red at 300 (K0587), and the money with the accepted coins (manual/view/vga-windows.html), each switched on and off, and the bag slots in use of all, »35/40«, yellow with ten or fewer left, orange with fewer than five, red when none is; the row laid as a table of equal columns over the width between the insets - level with its time, values, money and slots together in one column, parted by a small dot as the system values are, »2 · 7/24«, bonus -, the first column's content left-aligned, the last's right-aligned, every middle one's centred, and a column switched off or not needed gone, the others sharing its room; on its own tab of the settings, its colour chosen from the same seven swatches as the reputation bar's - blue, green, silver, violet, gold, orange, bronze -, the player's choice, blue for experience and green for reputation by default, a choice made earlier kept (K0695); the bar the mage's blue by default, without the fine light streaks - any of the seven as the settings say (K0567, K0695) -, its colour darkened a little towards grey while no rested bonus is left, rounded, in a black line, with ten fine divisions, moving like every other bar of LibVGA; the rested bonus, as the game shows it, a fainter underlay of the bar's colour at 0.3 opacity, swept by the bars' slanted shine at the same opacity whenever it grows - resting in a city, an inn or a camp - reaching beyond the fill as far as the bonus goes. While a faction is watched the bar shows its reputation instead, in a colour of its own chosen from three swatches - the hunter's green by default, gold or our orange, never blue -, hatched with light diagonal strokes: »Ruf« with the standing's name and the share at the left, the faction's name at the right, without a time column - or, as the settings say (»Ruf und Erfahrung: Beide«), both at once, each bar half as high, two pixels apart, the experience above with its texts, the reputation beneath (K0549). Laid by the main bar between its rows. Its colour rows are LibVGA's pictures row (library.create_pictures_row, K0872). Its settings name the choice of two bars plainly, »Zwei Balken (Erfahrung und Ruf)«, a switch: on, experience and the watched reputation in two bars; off, the watched reputation in the one bar instead of experience (K0991).
+-- Scope: The experience bar as the accepted draft draws it (manual/view/vga-xp.html, V1a): above it the level and the share in the light ink at the left, the rested bonus white at the right, without one a quiet »kein Bonus«, both set in far enough that the gryphons never cover them, after the level and share, in brackets, the time left to the next level, »Stufe 22 · 71 % (~28 m)«, reckoned from the experience of the last fifteen minutes and refreshed every minute or after every fight as the settings say, the brackets left out whole while no time is known; all three to be switched off; then the frame rate, the world latency and the addons' memory, 60 fps · 42 ms · 38 MB - kept only while every two value groups of the line stand at least sixty-four draft pixels apart, dropping first the frame rate, then the latency, then the memory where the room is short; the level, the money, the bags and the rest always stay (vga.update_experience_status, K1076) -, the memory white below 200 MB, yellow from 200 to red at 300 (K0587), and the money with the accepted coins (manual/view/vga-windows.html), each switched on and off, and the bag slots in use of all, »35/40«, yellow with ten or fewer left, orange with fewer than five, red when none is; the row laid as a table of equal columns over the width between the insets - level with its time, values, money and slots together in one column, parted by a small dot as the system values are, »2 · 7/24«, bonus -, the first column's content left-aligned, the last's right-aligned, every middle one's centred, and a column switched off or not needed gone, the others sharing its room; on its own tab of the settings, its colour chosen from the same seven swatches as the reputation bar's - blue, green, silver, violet, gold, orange, bronze -, the player's choice, blue for experience and green for reputation by default, a choice made earlier kept (K0695); the bar the mage's blue by default, without the fine light streaks - any of the seven as the settings say (K0567, K0695) -, its colour darkened a little towards grey while no rested bonus is left, rounded, in a black line, with ten fine divisions, moving like every other bar of LibVGA; the rested bonus, as the game shows it, a fainter underlay of the bar's colour at 0.3 opacity, swept by the bars' slanted shine at the same opacity whenever it grows - resting in a city, an inn or a camp - reaching beyond the fill as far as the bonus goes. While a faction is watched the bar shows its reputation instead, in a colour of its own chosen from three swatches - the hunter's green by default, gold or our orange, never blue -, hatched with light diagonal strokes: »Ruf« with the standing's name and the share at the left, the faction's name at the right, without a time column - or, as the settings say (»Ruf und Erfahrung: Beide«), both at once, each bar half as high, two pixels apart, the experience above with its texts, the reputation beneath (K0549). Laid by the main bar between its rows. Its colour rows are LibVGA's pictures row (library.create_pictures_row, K0872). Its settings name the choice of two bars plainly, »Zwei Balken (Erfahrung und Ruf)«, a switch: on, experience and the watched reputation in two bars; off, the watched reputation in the one bar instead of experience (K0991).
 
--- {K0991} {K0872} {K0799} {K0789} {K0782} {K0298} {K0300} {K0375} {K0378} {K0383} {K0388} {K0397} {K0404} {K0428} {K0430} {K0437} {K0451} {K0483} {K0516} {K0519} {K0526} {K0531} {K0549} {K0567} {K0587} {K0695}
+-- {K1076} {K0991} {K0872} {K0799} {K0789} {K0782} {K0298} {K0300} {K0375} {K0378} {K0383} {K0388} {K0397} {K0404} {K0428} {K0430} {K0437} {K0451} {K0483} {K0516} {K0519} {K0526} {K0531} {K0549} {K0567} {K0587} {K0695}
 
 local _, vga = ...
 local library = LibVGA
 local DIVISIONS = 10
 local INSET = 40
+local STATUS_ROOM = 64
+local SYSTEM_PARTS = 3
 local BOTH_GAP = 2
 local PURSE_APART = 4
 local SHADES = { "mage", "hunter", "silver", "violet", "gold", "orange", "bronze" }
@@ -122,9 +124,14 @@ local function read_memory_warning(used)
     return read_warning(used, MEMORY_YELLOW, MEMORY_RED, true)
 end
 
-local function render_system()
+local function render_system(kept)
     local frames, latency, used = read_system()
-    return string.format("%s%d fps|r · %s%d ms|r · %s%d MB|r", read_warning(frames, 30, 24, false), frames, read_warning(latency, 150, 300, true), latency, read_memory_warning(used), used)
+    local parts = {
+        string.format("%s%d fps|r", read_warning(frames, 30, 24, false), frames),
+        string.format("%s%d ms|r", read_warning(latency, 150, 300, true), latency),
+        string.format("%s%d MB|r", read_memory_warning(used), used),
+    }
+    return table.concat(parts, " · ", #parts - (kept or #parts) + 1, #parts)
 end
 
 local function read_slots_colour(free)
@@ -141,18 +148,76 @@ local function update_purse(block)
     block.purse:SetSize(width, library.read_size(0) + read_draft(5))
 end
 
+local function read_cell_width(cell)
+    return cell.GetStringWidth and cell:GetStringWidth() or cell:GetWidth() or 0
+end
+
+local function read_cell_x(index, count)
+    if index == 1 then return "left" end
+    if index == count then return "right" end
+    return "middle"
+end
+
+function vga.read_status_gaps(block)
+    local shown = {}
+    for _, cell in ipairs(block.cells) do
+        if cell:IsShown() then shown[#shown + 1] = cell end
+    end
+    local column = ((block:GetWidth() or 0) - 2 * INSET) / math.max(#shown, 1)
+    local gaps, last
+    gaps = {}
+    for index, cell in ipairs(shown) do
+        local width, start = read_cell_width(cell), INSET + (index - 1) * column
+        local align = read_cell_x(index, #shown)
+        local left = align == "left" and start or align == "right" and start + column - width or start + (column - width) / 2
+        if last then gaps[#gaps + 1] = left - last end
+        last = left + width
+    end
+    return gaps
+end
+
+local function check_status_room(block)
+    for _, gap in ipairs(vga.read_status_gaps(block)) do
+        if gap < read_draft(STATUS_ROOM) then return false end
+    end
+    return true
+end
+
+local function update_columns(block)
+    local shown, columns, aligned = {}, {}, {}
+    for _, cell in ipairs(block.cells) do
+        if cell:IsShown() then shown[#shown + 1] = cell end
+    end
+    block.money:SetHeight(library.read_size(0) + read_draft(5))
+    for index in ipairs(shown) do columns[index], aligned[index] = "rest", read_cell_x(index, #shown) end
+    block.columns_grid = block.columns_grid or library.create_grid(block, { padding = { 0, INSET, 0, INSET }, y = "top", row = 0 })
+    block.columns_grid.plan.columns, block.columns_grid.plan.x = columns, aligned
+    library.update_grid(block.columns_grid, { shown }, block:GetWidth() or 0)
+end
+
+
+function vga.update_experience_status(block)
+    local wanted = vga.read_experience_labels() and LibVGASettings.xp_system ~= "off"
+    for kept = SYSTEM_PARTS, 0, -1 do
+        block.system:SetShown(wanted and kept > 0)
+        if kept > 0 then block.system:SetText(render_system(kept)) end
+        if not wanted or check_status_room(block) then break end
+    end
+    update_columns(block)
+end
+
 local function update_extras(block)
     if not block then return end
     local shown = vga.read_experience_labels()
     block.system:SetShown(shown and LibVGASettings.xp_system ~= "off")
     block.purse:SetShown(shown and LibVGASettings.xp_money ~= "off")
-    block.system:SetText(render_system())
     library.update_money(block.money, GetMoney())
     block.slots:SetFontObject(library.read_frame_font("figures_body"))
     local used, total = vga.read_bag_slots()
     block.slots:SetText(string.format("%d/%d", used, total))
     block.slots:SetTextColor(unpack(read_slots_colour(total - used)))
     update_purse(block)
+    vga.update_experience_status(block)
 end
 
 local function read_shade(chosen, fallback)
@@ -301,23 +366,7 @@ local function update_second(block, faction, height)
     library.update_bar_value(second, faction.most > 0 and faction.have or 1, faction.most > 0 and faction.most or 1)
 end
 
-local function read_cell_x(index, count)
-    if index == 1 then return "left" end
-    if index == count then return "right" end
-    return "middle"
-end
 
-local function update_columns(block)
-    local shown, columns, aligned = {}, {}, {}
-    for _, cell in ipairs(block.cells) do
-        if cell:IsShown() then shown[#shown + 1] = cell end
-    end
-    block.money:SetHeight(library.read_size(0) + read_draft(5))
-    for index in ipairs(shown) do columns[index], aligned[index] = "rest", read_cell_x(index, #shown) end
-    block.columns_grid = block.columns_grid or library.create_grid(block, { padding = { 0, INSET, 0, INSET }, y = "top", row = 0 })
-    block.columns_grid.plan.columns, block.columns_grid.plan.x = columns, aligned
-    library.update_grid(block.columns_grid, { shown }, block:GetWidth() or 0)
-end
 
 function vga.update_experience(block)
     local most = UnitXPMax("player") or 0

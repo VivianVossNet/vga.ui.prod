@@ -1,18 +1,12 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's nameplates as the accepted draft draws them: the bar on top in a black rim, grey when another holds the loot, the level either in a tab centred on it that ends flat on the bar, its number in the enemy's difficulty colour and the kind's chevron beside it, or as a bare number at the bar's left above it in a thick black edge, the kind's chevron after it, as the settings say; the name beneath, a thin cast bar under the name, gone as soon as the unit no longer casts (K0590), the quest bag right behind the bar, Blizzard's own debuff list moved above our bar, so the player's debuffs show in a fight too; an edge behind the bar and the tab together - on the current target in the game's own difficulty colour, as Blizzard colours the level, grey easy to red hard, gold where there is none, black on every other plate; Blizzard's own plate hidden, and kept hidden when it sets its alpha again; another addon's icon on the plate hidden, so only our bag shows; a friendly player or NPC wears the friends' plate of Friends.lua instead, and so does an enemy while the simple plates of Platesimple.lua are switched on (K0743).
+-- Scope: vga.ui's nameplates as the accepted draft draws them: the bar on top in a black rim, grey when another holds the loot, the level either in a tab centred on it that ends flat on the bar, its number in the enemy's difficulty colour and the kind's chevron beside it, or as a bare number at the bar's left above it in a thick black edge, the kind's chevron after it, as the settings say; the name beneath, a thin cast bar under the name, gone as soon as the unit no longer casts (K0590), the quest bag right behind the bar, Blizzard's own debuff list moved above our bar, so the player's debuffs show in a fight too; an edge behind the bar and the tab together - on the current target in the game's own difficulty colour, as Blizzard colours the level, grey easy to red hard, gold where there is none, black on every other plate; Blizzard's own plate hidden, and kept hidden when it sets its alpha again; another addon's icon on the plate hidden, so only our bag shows; a friendly player or NPC wears the friends' plate of Friends.lua instead, and so does an enemy while the simple plates of Platesimple.lua are switched on (K0743). The kind's chevron is LibVGA's (library.create_chevron, library.update_chevron, K1080).
 
--- {K0789} {K0269} {K0270} {K0271} {K0272} {K0273} {K0274} {K0301} {K0321} {K0323} {K0326} {K0328} {K0329} {K0330} {K0334} {K0341} {K0347} {K0348} {K0360} {K0351} {K0364} {K0365} {K0367} {K0368} {K0369} {K0590} {K0743}
+-- {K1080} {K0789} {K0269} {K0270} {K0271} {K0272} {K0273} {K0274} {K0301} {K0321} {K0323} {K0326} {K0328} {K0329} {K0330} {K0334} {K0341} {K0347} {K0348} {K0360} {K0351} {K0364} {K0365} {K0367} {K0368} {K0369} {K0590} {K0743}
 
 local _, vga = ...
 local library = LibVGA
 local colours = library.colours
-local KINDS = {
-    elite = { 0.843, 0.663, 0.271 },
-    worldboss = { 0.843, 0.663, 0.271 },
-    rareelite = { 0.843, 0.663, 0.271 },
-    rare = { 0.769, 0.792, 0.824 },
-}
 local BAR_RADIUS = 2
 local TAB_GROUND = { 0.071, 0.078, 0.094 }
 local BLACK = { 0, 0, 0 }
@@ -49,11 +43,7 @@ local function create_plate(owner)
     plate.mark:SetAllPoints()
     plate.mark:SetFrameLevel(plate:GetFrameLevel() + 4)
     plate.level = library.create_text(plate.mark, "figures_bold")
-    plate.shade = plate.mark:CreateTexture(nil, "ARTWORK", nil, 2)
-    plate.shade:SetTexture(library.media .. "Chevron")
-    plate.shade:SetVertexColor(0, 0, 0, 1)
-    plate.chevron = plate.mark:CreateTexture(nil, "OVERLAY")
-    plate.chevron:SetTexture(library.media .. "Chevron")
+    plate.chevron = library.create_chevron(plate.mark)
     plate.quest = plate.mark:CreateTexture(nil, "OVERLAY")
     plate.quest:SetTexture(library.media .. "QuestBag")
     plate.name = library.create_text(plate, "bold", { 1, 1, 1 })
@@ -70,9 +60,7 @@ local function update_plate_shield(plate, base, tab)
     plate.tab:Show()
     plate.crest:Show()
     local kind, gap = plate.kind_colour, math.floor(base * 0.3 + 0.5)
-    plate.chevron:SetShown(kind ~= nil)
-    plate.chevron:SetSize(math.floor(base * 1.05 + 0.5), math.floor(base * 0.75 + 0.5))
-    if kind then plate.chevron:SetVertexColor(kind[1], kind[2], kind[3], 1) end
+    library.update_chevron(plate.chevron, plate.kind, base)
     plate.level:SetFontObject(library.read_font("figures_bold"))
     plate.level:SetTextColor(unpack(plate.difficulty or { 1, 1, 1 }))
     local chevron = kind and plate.chevron:GetWidth() + gap or 0
@@ -96,13 +84,10 @@ local function update_plate_number(plate, base, tab)
     local air = math.floor(base * 0.18 + 0.5) + 3
     plate.tab:Hide()
     plate.crest:Hide()
-    local kind = plate.kind_colour
     plate.level:SetFontObject(library.read_font(LibVGASettings.plate_outline == "light" and "number_light" or "number"))
     plate.level:ClearAllPoints()
     plate.level:SetPoint("LEFT", plate.bar, "TOPLEFT", 0, tab / 2)
-    plate.chevron:SetShown(kind ~= nil)
-    plate.chevron:SetSize(math.floor(base * 1.05 + 0.5), math.floor(base * 0.75 + 0.5))
-    if kind then plate.chevron:SetVertexColor(kind[1], kind[2], kind[3], 1) end
+    library.update_chevron(plate.chevron, plate.kind, base)
     plate.chevron:ClearAllPoints()
     plate.chevron:SetPoint("LEFT", plate.level, "RIGHT", air, 0)
 end
@@ -124,10 +109,6 @@ local function update_plate_layout(plate)
     else
         update_plate_shield(plate, base, tab)
     end
-    plate.shade:SetShown(plate.chevron:IsShown())
-    plate.shade:SetSize(plate.chevron:GetWidth() + 2, plate.chevron:GetHeight() + 2)
-    plate.shade:ClearAllPoints()
-    plate.shade:SetPoint("CENTER", plate.chevron, "CENTER")
     plate.quest:ClearAllPoints()
     plate.quest:SetSize(tab, tab)
     plate.quest:SetPoint("LEFT", plate.bar, "RIGHT", library.read_size(-4), 0)
@@ -147,8 +128,8 @@ local function update_plate_identity(plate, unit)
     plate.level:SetText((level and level > 0) and level or "??")
     plate.difficulty = library.read_level_colour(unit, nil)
     plate.step = library.read_level_colour(unit, nil)
-    local kind = KINDS[UnitClassification(unit)]
-    plate.kind_colour = kind
+    plate.kind = UnitClassification(unit)
+    plate.kind_colour = library.read_chevron_colour(plate.kind)
     local related = C_QuestLog and C_QuestLog.UnitIsRelatedToActiveQuest and C_QuestLog.UnitIsRelatedToActiveQuest(unit)
     plate.quest:SetShown(not (issecretvalue and issecretvalue(related)) and related == true)
     library.update_bar_kind(plate.bar, read_reaction(unit))

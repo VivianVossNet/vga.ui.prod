@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the minimap's filters, as the accepted draft draws them (manual/view/vga-minimap-filters.html B, K0952): the magnifier opens our list - LibVGA's list of switches on the widgets' frame and head, »Verfolgen« (K0954), its ground at three quarters (K0956), each row with its sign - instead of the game's menu, holding what the game's menu holds, each tracking known by its picture's number, not its name (K0951): the searches of a race or a class - every tracking of the kind »spell« the player has - first, under »Suchen«, in a round cell with the game's own picture; then »Reisen«, »Dienste«, »Lehrer und Quests«. What vga.ui draws itself - flight masters, inns, auction, repair, trainers, the low quests - is switched in our own state (LibVGASettings.map_filters, its first value the game's) and kept off in the game; bank, mailbox, stable and battle masters are ours too, from Questie (K0957); the searches switch the game's own tracking, and while one of them is on the game's signs are shown on the minimap, so the finds of a search appear as the game's yellow points, the game's arrow beneath ours. vga.check_minimap_kind_shown answers the minimap's signs - never a quest under way, whose »?« the game sets in the middle of its area and would read as a place to hand it in; a quest's »?« stands only where it is handed in (K0967) -; vga.read_game_signs_shown the scale of the game's signs.
+-- Scope: the minimap's filters, as the accepted draft draws them (manual/view/vga-minimap-filters.html B, K0952): the magnifier opens our list - LibVGA's list of switches on the widgets' frame and head, »Verfolgen« (K0954), its ground at three quarters (K0956), each row with its sign - instead of the game's menu, holding what the game's menu holds, each tracking known by its picture's number, not its name (K0951): the searches of a race or a class - every tracking of the kind »spell« the player has - first, under »Suchen«, in a round cell with the game's own picture; then »Reisen«, »Dienste«, »Lehrer und Quests«. What vga.ui draws itself - flight masters, inns, auction, repair, trainers, the low quests - is switched in our own state (LibVGASettings.map_filters, each on until the player turns it off, whatever the game's tracking was - the values once taken from the game cleared a single time, LibVGASettings.map_filters_started marking it (K1077)) and kept off in the game; bank, mailbox, stable and battle masters are ours too, from Questie (K0957); the searches switch the game's own tracking, and while one of them is on the game's signs are shown on the minimap, so the finds of a search appear as the game's yellow points, the game's arrow beneath ours. vga.check_minimap_kind_shown answers the minimap's signs - never a quest under way, whose »?« the game sets in the middle of its area and would read as a place to hand it in; a quest's »?« stands only where it is handed in (K0967) -; vga.read_game_signs_shown the scale of the game's signs.
 
--- {K0967} {K0957} {K0956} {K0954} {K0952} {K0951}
+-- {K1077} {K0967} {K0957} {K0956} {K0954} {K0952} {K0951}
 
 local _, vga = ...
 local library = LibVGA
@@ -32,18 +32,22 @@ local function read_trackings()
     return found
 end
 
-local function read_own(texture, tracking)
+local function read_filters()
+    if not LibVGASettings.map_filters_started then LibVGASettings.map_filters, LibVGASettings.map_filters_started = {}, true end
     LibVGASettings.map_filters = LibVGASettings.map_filters or {}
-    local own = LibVGASettings.map_filters[texture]
-    if own == nil then own = tracking.active == true end
-    LibVGASettings.map_filters[texture] = own
-    return own
+    return LibVGASettings.map_filters
+end
+
+local function read_own(texture)
+    local filters = read_filters()
+    if filters[texture] == nil then filters[texture] = true end
+    return filters[texture]
 end
 
 local function write_game_ours_off(trackings)
     for texture, tracking in pairs(trackings) do
         if OURS[texture] then
-            read_own(texture, tracking)
+            read_own(texture)
             if tracking.active and C_Minimap.SetTracking then C_Minimap.SetTracking(tracking.index, false) end
         end
     end
@@ -74,15 +78,14 @@ local function write_filter(texture, on)
     local tracking = read_trackings()[texture]
     if not tracking then return end
     if OURS[texture] then
-        LibVGASettings.map_filters = LibVGASettings.map_filters or {}
-        LibVGASettings.map_filters[texture] = on
+        read_filters()[texture] = on
         return
     end
     if C_Minimap.SetTracking then C_Minimap.SetTracking(tracking.index, on) end
 end
 
 local function read_row(texture, kind, tracking)
-    local row = { key = texture, word = tracking.name, on = OURS[texture] and read_own(texture, tracking) or tracking.active }
+    local row = { key = texture, word = tracking.name, on = OURS[texture] and read_own(texture) or tracking.active }
     row.picture, row.tint, row.faint = library.read_map_mark_picture(kind)
     return row
 end

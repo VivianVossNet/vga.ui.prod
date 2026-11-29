@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's frame in the tooltip's look, its rim and ground down to nothing, its place kept with both its own point and the screen's it is measured from - a frame that grows, as the quest tracker, always by its upper corner on its side of the screen, so it grows down and towards the middle, a place kept otherwise moved once to that corner -, so it stands after a reload exactly where it was let go, fixed but in the edit mode - its own and Blizzard's, whose start and end it follows; while arranging, the handles stand above every element of the game's own; its own, begun by »Anordnen …«, shows a large »Fertig« in VGA's orange in the middle of the screen that ends it; a widget let go is placed freely or, as the settings say, on a grid of eight by eight pixels. A frame that grows towards the middle may keep its place by its outer corner, the upper right on the right half of the screen. Two, six and fifteen seconds after entering the world every placed frame is checked against its saved place and set back where it stands elsewhere, each drift written down for finding its cause, marked where setting it back changes nothing because the screen's edge holds the frame. A place is kept from the nearest edges: the screen is cut into nine fields - corners, edges, middle - and a frame keeps its distance to the edges of its field, the middle to the middle, the distance kept in the owner's screen units and grown or shrunk with the screen like every size, so on another screen it stands in the same relation; a place kept the old way, from the lower left corner, is turned once into the new. A frame that grows from its outer top corner - the quest tracker - is set by that corner whenever it is placed: a place saved by another point, as older layouts and profiles keep, is turned into the top corner at once (K0546), so the frame never moves as it grows or shrinks.
+-- Scope: LibVGA's frame in the tooltip's look, its rim and ground down to nothing, its place kept with both its own point and the screen's it is measured from - a frame that grows, as the quest tracker, always by its upper corner on its side of the screen, so it grows down and towards the middle, a place kept otherwise moved once to that corner -, so it stands after a reload exactly where it was let go, fixed but in the edit mode - its own and Blizzard's, whose start and end it follows; while arranging, the handles stand above every element of the game's own; its own, begun by »Anordnen …«, shows a large »Fertig« in VGA's orange in the middle of the screen that ends it; a widget let go is placed freely or, as the settings say, on a grid of eight by eight pixels. A frame that grows towards the middle may keep its place by its outer corner, the upper right on the right half of the screen. Two, six and fifteen seconds after entering the world every placed frame is checked against its saved place and set back where it stands elsewhere, each drift written down for finding its cause, marked where setting it back changes nothing because the screen's edge holds the frame. A place is kept from the nearest edges: the screen is cut into nine fields - corners, edges, middle - and a frame keeps its distance to the edges of its field, the middle to the middle, the distance kept in the owner's screen units and grown or shrunk with the screen like every size, so on another screen it stands in the same relation; a place kept the old way, from the lower left corner, is turned once into the new. A frame that grows from its outer top corner - the quest tracker - is set by that corner whenever it is placed: a place saved by another point, as older layouts and profiles keep, is turned into the top corner at once (K0546), so the frame never moves as it grows or shrinks. A frame may name when its place holds (frame.place_when): while it does not, its saved place is not laid and its handle not shown under »Anordnen«, and its owner places it - the bars above the widget stand on it in a fixed form and move freely only in the free one (K1073); library.update_place lays one frame's place.
 
--- {K0791} {K0258} {K0299} {K0330} {K0334} {K0383} {K0426} {K0430} {K0446} {K0448} {K0546}
+-- {K1073} {K0791} {K0258} {K0299} {K0330} {K0334} {K0383} {K0426} {K0430} {K0446} {K0448} {K0546}
 
 local library = LibVGA
 local colours = library.colours
@@ -130,7 +130,12 @@ end
 
 local update_outer_kept
 
+local function check_place_holds(frame)
+    return not frame.place_when or frame.place_when()
+end
+
 local function update_place(frame)
+    if not check_place_holds(frame) then return end
     local place = LibVGASettings and LibVGASettings.places and LibVGASettings.places[frame.place_key]
     local spot = frame.place_default
     frame:ClearAllPoints()
@@ -142,6 +147,14 @@ local function update_place(frame)
     else
         frame:SetPoint(spot[1], spot[2], spot[3], spot[4], spot[5])
     end
+end
+
+function library.read_place_mover(frame)
+    return movers[frame.place_key]
+end
+
+function library.update_place(frame)
+    update_place(frame)
 end
 
 function library.update_places()
@@ -227,8 +240,9 @@ function library.update_places_back()
     for _, mover in pairs(movers) do
         local frame = mover:GetParent()
         local spot = frame.place_default
-        frame:ClearAllPoints()
-        frame:SetPoint(spot[1], spot[2], spot[3], spot[4], spot[5])
+        if not check_place_holds(frame) then spot = nil end
+        if spot then frame:ClearAllPoints() end
+        if spot then frame:SetPoint(spot[1], spot[2], spot[3], spot[4], spot[5]) end
     end
 end
 
@@ -260,7 +274,7 @@ function library.update_edit(on, own)
     if InCombatLockdown() then return end
     library.editing = on
     for _, mover in pairs(movers) do
-        mover:SetShown(on)
+        mover:SetShown(on and check_place_holds(mover:GetParent()))
         update_unit_watch(mover:GetParent(), on)
     end
     update_done(on and own or false)

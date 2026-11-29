@@ -1,18 +1,20 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the work bar, as manual/view/vga-bank-view.html draws it (K1019, K1020): a row of keys in the stance keys' look - LibVGA's cells, thirty draft pixels, three apart - standing four pixels above the bars' widget, its right edge sixteen draft pixels in from the widget's, the stance bar's place mirrored, at the bars' scale: at the right the key of the bank as last seen (vga.create_bank_key), then, four gaps away (K1024), a key for every learnt profession - every one of the five places GetProfessions answers, a place left empty, first aid say, never ending the reading, gathering professions too (K1024) -, a protected key of our own for each active ability of the profession - its spells stand together in the spell book from the profession's offset, as many as GetProfessionInfo counts, a second one such as disenchanting or smelting with its own picture (K1026), save the fishing's »Köder und Angelzubehör« (spell 1278067), which needs no key of its own (K1030) - (GetProfessionInfo, C_SpellBook.GetSpellBookItemInfo), casting it, as the game's professions book does through C_SpellBook.CastSpellBookItem (read in Forever's Blizzard_ProfessionsBook), its picture the profession's, the game's tooltip of the spell and the profession's rank under the mouse. The protected keys hang from the bar itself, never from the bank's plain key, as the game allows (manual/16 R2.3). Keys are set and the bar placed only out of a fight; a change in a fight waits for its end.
+-- Scope: the work bar, as manual/view/vga-bank-view.html draws it (K1019, K1020): a row of keys in the stance keys' look - LibVGA's cells, thirty draft pixels, three apart - standing four pixels above the bars' widget, its right edge sixteen draft pixels in from the widget's, the stance bar's place mirrored, at the bars' scale: at the right the key of the bank as last seen (vga.create_bank_key), then, four gaps away (K1024), a key for every learnt profession - every one of the five places GetProfessions answers, a place left empty, first aid say, never ending the reading, gathering professions too (K1024) -, a protected key of our own for each active ability of the profession - its spells stand together in the spell book from the profession's offset, as many as GetProfessionInfo counts, a second one such as disenchanting or smelting with its own picture (K1026), save the fishing's »Köder und Angelzubehör« (spell 1278067), which needs no key of its own (K1030) - (GetProfessionInfo, C_SpellBook.GetSpellBookItemInfo), casting it, as the game's professions book does through C_SpellBook.CastSpellBookItem (read in Forever's Blizzard_ProfessionsBook), its picture the profession's, the game's tooltip of the spell and the profession's rank under the mouse. The protected keys hang from the bar itself, never from the bank's plain key, as the game allows (manual/16 R2.3). Keys are set and the bar placed only out of a fight; a change in a fight waits for its end. In the free form of the bars it is a bar of its own: moved under »Anordnen« and kept at its place, shown or hidden by »Arbeitsleiste« on »Aktionsleisten«, on by default (LibVGASettings.workbar_shown); in a fixed form it stands on the widget (K1073). Its first free place is thirty-two pixels right of bar one, at its foot, reckoned from bar one's place at each layout, since a protected bar may hang from no other frame (manual/16 R2.3, K1075). A change of its keys lays the minibars' row anew (K1078).
 
--- {K1030} {K1026} {K1024} {K1020} {K1019}
+-- {K1078} {K1075} {K1073} {K1030} {K1026} {K1024} {K1020} {K1019}
 
 local _, vga = ...
 local library = LibVGA
 local KEY = 30
 local GAP = 3
 local ABOVE = 4
+local LOOSE_GAP = 32
 local INWARD = 16
 local MOST = 12
 local PROFESSION_PLACES = 5
 local APART = 4
+local extent = 0
 local SKIPPED = { [1278067] = true }
 local BOOK = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
 local bar
@@ -82,10 +84,27 @@ local function update_keys(size, gap)
             right = right + size + gap
         end
     end
+    extent = right > size + APART * gap and right - gap or size
+end
+
+function vga.read_work_width()
+    return extent
+end
+
+local function check_loose()
+    return vga.bars ~= nil and vga.bars.read_loose()
+end
+
+local function update_loose_place(scale)
+    local first = vga.read_loose_area("bar1")
+    if not (first and first:GetRight()) then return end
+    bar.place_default = { "BOTTOMLEFT", UIParent, "BOTTOMLEFT", (first:GetRight() + LOOSE_GAP) / scale, first:GetBottom() / scale }
+    library.update_place(bar)
 end
 
 local function update_bar()
     if not bar or InCombatLockdown() then return end
+    bar:SetShown(LibVGASettings.workbar_shown ~= false)
     local size, gap = library.read_draft_size(KEY), library.read_draft_size(GAP)
     vga.update_bank_kept_button(size)
     bar.bank:ClearAllPoints()
@@ -96,12 +115,16 @@ local function update_bar()
     local scale = VGAActionBar and VGAActionBar:GetScale() or 1
     bar:SetScale(scale)
     bar:SetSize(size, size)
+    if check_loose() then return update_loose_place(scale) end
     bar:ClearAllPoints()
     bar:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMLEFT", widget:GetRight() / scale - library.read_draft_size(INWARD), (widget:GetTop() + ABOVE) / scale)
+    if vga.update_minibar_middle then vga.update_minibar_middle() end
 end
 
 local function create_bar()
     bar = CreateFrame("Frame", "VGAWorkbar", UIParent)
+    bar.place_when = check_loose
+    library.create_place(bar, "workbar", "BOTTOMRIGHT", UIParent, 0, 0)
     bar.bank = vga.create_bank_key(bar)
     bar.professions = {}
     for index = 1, MOST do bar.professions[index] = create_key(index) end

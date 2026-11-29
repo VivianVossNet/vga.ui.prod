@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The settings' tab »Leisten« as the accepted drafts order it (manual/view/vga-settings.html, vga-settings-one.html): the form as three picture tiles - Eine Reihe, Zwei Reihen, Frei -, under Eine Reihe the number of bars; a row 1 to 8 choosing a bar, and beneath it, in a fieldset named after it, that bar's own settings - Anzeigen, Tasten je Reihe as pictures of the shape, Größe, Hintergrund -, what the form fixes for bars 1 to 3 greyed with its fixed value; under Frei the game menu and the bag bar as widgets; a bar's gold corner choosing it. Its settings rows with a popup, pictures or a slider are LibVGA's (library.create_popup_row, library.create_pictures_row, library.create_slider_row, K0872).
+-- Scope: The settings' tab »Leisten« as the accepted drafts order it (manual/view/vga-settings.html, vga-settings-one.html): the form as three picture tiles - Eine Reihe, Zwei Reihen, Frei -, under Eine Reihe the number of bars; a row 1 to 8 choosing a bar, and beneath it, in a fieldset named after it, that bar's own settings - Anzeigen, Tasten je Reihe as pictures of the shape, Größe, Hintergrund -, what the form fixes for bars 1 to 3 greyed with its fixed value; under Frei the game menu and the bag bar as widgets; a bar's gold corner choosing it. Its settings rows with a popup, pictures or a slider are LibVGA's (library.create_popup_row, library.create_pictures_row, library.create_slider_row, K0872). The form's last rows switch the emote bar on or off, on by default (»Emote-Leiste«, K1071), and, in the free form only, the stance and work bars (»Haltungsleiste«, »Arbeitsleiste«, K1073).
 
--- {K0872} {K0382} {K0383} {K0384} {K0385}
+-- {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
 
 local _, vga = ...
 local library = LibVGA
@@ -135,6 +135,20 @@ local function write_menu_icons(index)
     library.update_choice_setting("menu_icons", index == 2 and "ours" or "game")
 end
 
+local function write_emote_bar(index)
+    LibVGASettings.emote_bar = index == 2 and false or nil
+    if vga.update_emote_bar then vga.update_emote_bar() end
+end
+
+local function create_bar_switch(label, key)
+    local row = library.create_choice_row(page, label, { library.texts.on, library.texts.off }, LibVGASettings[key] ~= false and 1 or 2, function(index)
+        LibVGASettings[key] = index == 2 and false or nil
+        library.update_elements()
+    end)
+    row.when = vga.bars.read_loose
+    return row
+end
+
 local function create_form_rows(texts)
     local labels, pictures = { texts.one_row, texts.two_rows, texts.free }, {}
     for index, rects in ipairs(FORM_PICTURES) do pictures[index] = { box = FORM_BOX, rects = rects, label = labels[index] } end
@@ -144,9 +158,12 @@ local function create_form_rows(texts)
     page.end_left = create_end_row(texts, texts.end_left, "bar_end_left")
     page.end_right = create_end_row(texts, texts.end_right, "bar_end_right")
     page.menu_icons = library.create_choice_row(page, texts.menu_icons, { texts.game_pictures, texts.vga_icons }, LibVGASettings.menu_icons == "ours" and 2 or 1, write_menu_icons)
+    page.emotes = library.create_choice_row(page, texts.emote_bar, { texts.on, texts.off }, LibVGASettings.emote_bar ~= false and 1 or 2, write_emote_bar)
+    page.stances = create_bar_switch(texts.stance_bar, "stancebar_shown")
+    page.works = create_bar_switch(texts.work_bar, "workbar_shown")
     local heading = library.create_row(page, texts.form, "heading")
-    heading.members = { form, page.count, page.end_left, page.end_right, page.menu_icons }
-    return { heading, form, page.count, page.end_left, page.end_right, page.menu_icons }
+    heading.members = { form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.works }
+    return { heading, form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.works }
 end
 
 local function create_bar_rows(texts)

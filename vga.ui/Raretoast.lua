@@ -1,0 +1,103 @@
+-- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
+-- SPDX-License-Identifier: BSD-3-Clause
+-- Scope: the toast of a rare creature that SilverDragon announces, as manual/view/vga-rare-toast.html draws it (K1080), where SilverDragon is installed: LibVGA's toast of the kind »rare«, in the form of the place toast - bare and centred, no head word, no picture -, the creature's name alone, the whole in light blue (»sky«: rim, tint and name), LibVGA's chevron of its kind before the name at the font's size - silver for a rare, gold for a rare elite, as the nameplates, silver where the game does not tell; held at the top until the player stands more than 100 yards from the creature, read twice a second while one is held, or until SilverDragon reports it dead; a creature already dead is not told. Its place is SilverDragon's, turned into the world's yards by C_Map.GetWorldPosFromMapPos, the player's alike; where SilverDragon gives no place, the player's own when it was announced. SilverDragon is read, never copied (manual/16 R6.4): its callbacks »Announce« - fired after its own filters - and »Seen_Raw« for the dead, its NameForMob for the name; while the kind »rare« is on, on the tab »Hinweise«, its own popup (its module »ClickTarget«) is passed over, wrapped in memory and nothing of its saved settings written, so it comes back as soon as ours is switched off.
+
+-- {K1080}
+
+local _, vga = ...
+local library = LibVGA
+local AWAY = 100
+local EVERY = 0.5
+local OWNER = "vga.ui rare toast"
+local POPUP = "ClickTarget"
+local rares = {}
+local since = 0
+local joined
+local announce_kept
+
+local function read_world(map, x, y)
+    if not (map and x and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return nil end
+    local instance, point = C_Map.GetWorldPosFromMapPos(map, CreateVector2D(x, y))
+    if not point then return nil end
+    return { instance, point.x, point.y }
+end
+
+local function read_player_world()
+    local map = C_Map.GetBestMapForUnit("player")
+    local spot = map and C_Map.GetPlayerMapPosition(map, "player")
+    if not spot or (issecretvalue and issecretvalue(spot.x)) then return nil end
+    return read_world(map, spot.x, spot.y)
+end
+
+local function check_far(place, player)
+    if not (place and player) then return false end
+    if place[1] ~= player[1] then return true end
+    local across, down = place[2] - player[2], place[3] - player[3]
+    return across * across + down * down > AWAY * AWAY
+end
+
+local function update_released(id)
+    rares[id] = nil
+    library.update_toast_released("rare:" .. id)
+end
+
+function vga.update_rares_near()
+    local player = read_player_world()
+    for id, place in pairs(rares) do
+        if check_far(place, player) then update_released(id) end
+    end
+end
+
+local function read_place(map, x, y)
+    if x and y and (x > 0 or y > 0) then return read_world(map, x, y) end
+    return read_player_world()
+end
+
+local function read_kind(unit)
+    local kind = unit and UnitClassification and UnitClassification(unit)
+    return library.read_chevron_colour(kind) and kind or "rare"
+end
+
+local function render_rare(_, id, map, x, y, dead, _, unit)
+    if dead or not id then return end
+    local name = SilverDragon:NameForMob(id)
+    if not name then return end
+    rares[id] = read_place(map, x, y)
+    library.render_toast({ key = "rare:" .. id, kind = "rare", line = name, centred = true, held = true, tinted = true, chevron = read_kind(unit) })
+end
+
+local function update_dead(_, id, _, _, _, dead)
+    if dead and rares[id] then update_released(id) end
+end
+
+local function update_announce(popup, ...)
+    if library.read_notice_on("rare") then return end
+    return announce_kept(popup, ...)
+end
+
+local function update_popup_passed()
+    local popup = SilverDragon.GetModule and SilverDragon:GetModule(POPUP, true)
+    if not (popup and popup.Announce) then return end
+    announce_kept = popup.Announce
+    popup.Announce = update_announce
+end
+
+function vga.update_silver_dragon_joined()
+    if not (SilverDragon and SilverDragon.RegisterCallback) or joined == SilverDragon then return end
+    joined = SilverDragon
+    SilverDragon.RegisterCallback(OWNER, "Announce", render_rare)
+    SilverDragon.RegisterCallback(OWNER, "Seen_Raw", update_dead)
+    update_popup_passed()
+end
+
+local function update_watch(_, elapsed)
+    since = since + elapsed
+    if since < EVERY then return end
+    since = 0
+    if next(rares) then library.update_safely("rare toast", vga.update_rares_near) end
+end
+
+local events = CreateFrame("Frame")
+library.update_events(events, { "PLAYER_LOGIN" })
+events:SetScript("OnEvent", function() library.update_safely("rare toast join", vga.update_silver_dragon_joined) end)
+events:SetScript("OnUpdate", update_watch)

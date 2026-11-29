@@ -1,13 +1,14 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's own pet bar: ten protected keys of our own on the pet's actions, dressed as the main bar's keys - rounded, a black line, the icon cropped, edged as the bags' slots - three pixels with gently rounded corners over the icon, the slot's grey, gold while an action is on or casts by itself -, bound to the player's own pet keys, a click taken on press and on release, as the game's setting to act on key down asks; shown while there is a pet with a bar; standing centred four pixels above the main bar's widget, at the bars' scale, free to be placed in the edit mode. Blizzard's pet bar is put away; nothing protected is moved in a fight. Each key shows the game's tooltip of its action (K0726).
+-- Scope: vga.ui's own pet bar: ten protected keys of our own on the pet's actions, dressed as the main bar's keys - rounded, a black line, the icon cropped, edged as the bags' slots - three pixels with gently rounded corners over the icon, the slot's grey, gold while an action is on or casts by itself -, bound to the player's own pet keys, a click taken on press and on release, as the game's setting to act on key down asks; shown while there is a pet with a bar; standing four pixels above the main bar's widget - in the forms of one and two rows the four minibars stand side by side above the bars' widget, stance, pet, emotes, work, the outer two at its edges and the pet and emote bars between them so that every gap is the same at every scale, at least eight draft pixels, else the pet bar stands centred one row above the other three (vga.read_minibar_place, K1078); in the free form first left of the first bar, eight draft pixels above the stance bar, its right edge 32 from the first bar as the stance bar's (update_loose_place, K1079); its own place reckoned as if a pet were there, so a pet called in combat finds its place, the emote bar making room even in combat - , at the bars' scale, free to be placed in the edit mode. Blizzard's pet bar is put away; nothing protected is moved in a fight. Each key shows the game's tooltip of its action (K0726).
 
--- {K0781} {K0377} {K0726}
+-- {K1079} {K1078} {K0781} {K0377} {K0726}
 
 local _, vga = ...
 local library = LibVGA
 local KEYS = 10
-local ABOVE = 4
+local LOOSE_GAP = 32
+local LOOSE_ABOVE = 8
 local petbar
 
 local read_draft = library.read_draft_size
@@ -45,13 +46,22 @@ local function update_layout()
     end
 end
 
+local function update_loose_place(scale)
+    local first = vga.read_loose_area("bar1")
+    if not (first and first:GetLeft() and VGAStancebar) then return end
+    petbar.place_default = { "BOTTOMRIGHT", UIParent, "BOTTOMLEFT", (first:GetLeft() - LOOSE_GAP) / scale, first:GetBottom() / scale + VGAStancebar:GetHeight() + read_draft(LOOSE_ABOVE) }
+    library.update_place(petbar)
+end
+
 local function update_place()
     local widget = vga.read_bars_anchor and vga.read_bars_anchor()
-    if (LibVGASettings.places or {}).petbar or not widget or not widget:GetLeft() then return end
+    if not widget or not widget:GetLeft() then return end
     local scale = VGAActionBar and VGAActionBar:GetScale() or 1
     petbar:SetScale(scale)
+    if vga.bars and vga.bars.read_loose() then return update_loose_place(scale) end
+    if (LibVGASettings.places or {}).petbar then return end
     petbar:ClearAllPoints()
-    petbar:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", (widget:GetLeft() + widget:GetRight()) / 2 / scale, (widget:GetTop() + ABOVE) / scale)
+    petbar:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", vga.read_minibar_place("VGAPetbar"))
 end
 
 local function update_bindings()
@@ -79,6 +89,7 @@ end
 local function update_petbar()
     if not petbar then return end
     update_keys()
+    if vga.update_emote_bar then vga.update_emote_bar() end
     if InCombatLockdown() then return end
     update_put_away()
     update_layout()
