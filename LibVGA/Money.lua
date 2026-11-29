@@ -1,14 +1,17 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's money as the accepted draft draws it (manual/view/vga-windows.html .money): gold, silver and copper, each figure followed by its coin, the coin centred on the figure's line, two draft pixels between figure and coin and six between the groups, closer than the draft's four and twelve since the owner's word of 20 November 2026 (K0539), so a separator beside the money reads as one; leading empty groups left out, the copper always shown; shared by every element that shows money; read as text with the coins as inline pictures for lines of text and tooltips (library.read_money_text, K0632); greyed, its figures in LibVGA's grey and its coins without colour and darkened, as a loot entry taken shows it (library.update_money_greyed, K0874). library.update_money_tinted sets the figures in a colour of their own, red where the player cannot pay, its own ink again without one (K0994).
+-- Scope: LibVGA's money as the accepted draft draws it (manual/view/vga-windows.html .money): gold, silver and copper, each figure followed by its coin, the coin centred on the figure's line, two draft pixels between figure and coin and six between the groups, closer than the draft's four and twelve since the owner's word of 20 November 2026 (K0539), so a separator beside the money reads as one; leading empty groups left out, the copper always shown; shared by every element that shows money; read as text with the coins as inline pictures for lines of text and tooltips (library.read_money_text, K0632) - the money in text a meta-object fed by the amount, the text's face and the gap between units (K1063, manual/view/vga-money-text.html): each coin as tall as the face, two draft pixels after its figure, the units eight apart by default, never fewer than four, the gaps clear pictures of their width, so figures and coins never run into each other; greyed, its figures in LibVGA's grey and its coins without colour and darkened, as a loot entry taken shows it (library.update_money_greyed, K0874). library.update_money_tinted sets the figures in a colour of their own, red where the player cannot pay, its own ink again without one (K0994).
 
--- {K0994} {K0874} {K0789} {K0258} {K0388} {K0403} {K0539} {K0632}
+-- {K1063} {K0994} {K0874} {K0789} {K0258} {K0388} {K0403} {K0539} {K0632}
 
 local library = LibVGA
 local DRAFT_BASE = 13
 local NEAR = 2
 local DIMMED = 0.6
 local APART = 6
+local TEXT_COIN_GAP = 2
+local TEXT_UNIT_GAP = 8
+local TEXT_LEAST_GAP = 4
 local COINS = { { 10000, "CoinGold" }, { 100, "CoinSilver" }, { 1, "CoinCopper" } }
 
 function library.create_money(parent, colour)
@@ -66,12 +69,25 @@ function library.update_money_greyed(money, greyed)
     end
 end
 
-function library.read_money_text(copper)
+local function read_face_size(kind)
+    local _, size = library.read_font(kind or "body"):GetFont()
+    return math.floor((size or library.read_size(0)) + 0.5)
+end
+
+local function read_text_gap(pixels)
+    return "|T" .. library.media .. "Clear:1:" .. math.floor(library.read_draft_size(pixels) + 0.5) .. "|t"
+end
+
+function library.read_money_text(copper, plan)
+    plan = plan or {}
+    local size = read_face_size(plan.kind)
     local parts = {}
     for index, coin in ipairs(COINS) do
         local count = math.floor(copper / coin[1])
         if index > 1 then count = count % 100 end
-        if count > 0 or (index == #COINS and #parts == 0) then parts[#parts + 1] = count .. "|T" .. library.media .. coin[2] .. ":0|t" end
+        if count > 0 or (index == #COINS and #parts == 0) then
+            parts[#parts + 1] = count .. read_text_gap(TEXT_COIN_GAP) .. "|T" .. library.media .. coin[2] .. ":" .. size .. ":" .. size .. "|t"
+        end
     end
-    return table.concat(parts, " ")
+    return table.concat(parts, read_text_gap(math.max(plan.gap or TEXT_UNIT_GAP, TEXT_LEAST_GAP)))
 end

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's toast, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Toast«, K0772, K0775) after vga-auctions.html's toast with the tooltip's gold corner: a small notice of what must be reported - a picture at its left, its head word in small gold capitals, its line beneath and a second where one is given, each broken over as many lines as its words need, never cut off, the toast growing with them, only the head kept to one line (K1022) -, on the dark ground in a fine line, its corners rounded parallel to its gold corner's arc (library.read_corner_parallel_radius, K1051), 360 wide; at the top centre of the screen, at most three, the newest on top, each going after a few seconds, fading out. A toast given a key (plan.key) that is still shown is counted on in its place, its words new and its time begun again, never a second stacked - a quest's objective, a profession's rank (K1038). A toast of a thing done, and done well, carries LibVGA's green tick at its right, kept while it shows (plan.done, library.update_tick_kept); its room is kept in every toast so nothing moves (K1039, K1042). It stays as long as the tab »Hinweise« says - two, four or six seconds, four by default (LibVGASettings.toast_stay, library.read_toast_stays, K1041). Its user names its kind (plan.kind), and the kind gives the rim, after manual/view/vga-toast-colours.html (K1034): white for a known place entered (K1044), blue for the rest area, the map's features and the mail, gold for a quest, a discovery and the character's rise, copper for PvP and a duel, wine red for damaged gear and full bags, green for trade (K1040), and for every other notice the light grey, quiet, which stands off the black outline as clearly as the colours (K1033). A place toast and its discovery stand bare and centred (plan.centred), the centring set before the words and the words held at both sides, so every place toast is centred, counted on or not (K1050, K1051): no head word, no picture, their words in the middle across and down, twice as large - LibVGA's faces »grand«, three steps of the scale above body, and »grand_small«, a third smaller than three steps above small (K1046, K1047). A discovery runs, once, the bags' shimmer round its rim, its light ending in a star flashing at the top left corner (plan.shimmer, library.render_rim_run, K1048). A discovery and a level reached carry (plan.ornate), centred above and beneath, the book ornament of Z1 in the rim's colour, four pixels clear of the rim, the one beneath turned over, and the toasts stacked keep room for it (Media/Ornament.tga, tools/questmark/ornament.py, K1037). Each kind can be silenced on the settings' tab »Hinweise«: library.render_toast shows nothing of a kind switched off (LibVGASettings.notices, library.read_notice_on, library.write_notice, K1035); library.read_toast_rim gives the tab each kind's colour. Its user names picture, head, line, second line and kind and calls library.render_toast; nothing else (K0794).
+-- Scope: LibVGA's toast, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Toast«, K0772, K0775) after vga-auctions.html's toast with the tooltip's gold corner: a small notice of what must be reported - a picture at its left, its head word in small gold capitals, its line beneath and a second where one is given, each broken over as many lines as its words need, never cut off, the toast growing with them, only the head kept to one line (K1022) -, on the dark ground, as opaque as »Hintergrund« on the tab »Hinweise« says - 25, 50, 75 or 100 per cent, 75 by default (LibVGASettings.toast_ground, library.read_toast_grounds, K1062; a trial at half, K1061, before 0.95) -, tinted a tenth in its kind's colour above it at every step (K1065), in a fine line - its rim and the black outline round it rings with nothing inside, so a ground not wholly opaque never shows the rim's colour through it (library.create_ring with a rounding, K1064) -, its corners rounded parallel to its gold corner's arc (library.read_corner_parallel_radius, K1051), 360 wide; at the top centre of the screen, at most three, the newest on top, each going after a few seconds, fading out. A toast given a key (plan.key) that is still shown is counted on in its place, its words new and its time begun again, never a second stacked - a quest's objective, a profession's rank (K1038). A toast of a thing done, and done well, carries LibVGA's green tick at its right, kept while it shows (plan.done, library.update_tick_kept); its room is kept in every toast so nothing moves (K1039, K1042). It stays as long as the tab »Hinweise« says - two, four or six seconds, four by default (LibVGASettings.toast_stay, library.read_toast_stays, K1041). Its user names its kind (plan.kind), and the kind gives the rim, after manual/view/vga-toast-colours.html (K1034): white for a known place entered (K1044), blue for the rest area, the map's features and the mail, gold for a quest, a discovery and the character's rise, copper for PvP and a duel, wine red for damaged gear and full bags, green for trade (K1040), and for every other notice the light grey, quiet, which stands off the black outline as clearly as the colours (K1033). A place toast and its discovery stand bare and centred (plan.centred), the centring set before the words and the words held at both sides, so every place toast is centred, counted on or not (K1050, K1051): no head word, no picture, their words in the middle across and down, twice as large - LibVGA's faces »grand«, three steps of the scale above body, and »grand_small«, a third smaller than three steps above small (K1046, K1047). A discovery runs, once, the bags' shimmer round its rim, its light ending in a star flashing at the top left corner (plan.shimmer, library.render_rim_run, K1048). A discovery and a level reached carry (plan.ornate), centred above and beneath, the book ornament of Z1 in the rim's colour, four pixels clear of the rim, the one beneath turned over, and the toasts stacked keep room for it (Media/Ornament.tga, tools/questmark/ornament.py, K1037). Each kind can be silenced on the settings' tab »Hinweise«: library.render_toast shows nothing of a kind switched off (LibVGASettings.notices, library.read_notice_on, library.write_notice, K1035); library.read_toast_rim gives the tab each kind's colour. Its user names picture, head, line, second line and kind and calls library.render_toast; nothing else (K0794).
 
--- {K1051} {K1050} {K1048} {K1047} {K1046} {K1044} {K1042} {K1041} {K1040} {K1039} {K1038} {K1037} {K1035} {K1034} {K1033} {K1032} {K1022} {K0794} {K0772} {K0775}
+-- {K1065} {K1064} {K1062} {K1061} {K1051} {K1050} {K1048} {K1047} {K1046} {K1044} {K1042} {K1041} {K1040} {K1039} {K1038} {K1037} {K1035} {K1034} {K1033} {K1032} {K1022} {K0794} {K0772} {K0775}
 
 local library = LibVGA
 local colours = library.colours
@@ -16,11 +16,22 @@ local STAY = 4
 local STAYS = { 2, 4, 6 }
 local FADE = 0.6
 local GROUND = { 0.039, 0.043, 0.051 }
+local GROUNDS = { 0.25, 0.5, 0.75, 1 }
+local GROUND_DEFAULT = 0.75
+local TINT = 0.1
 local BLACK = { 0, 0, 0 }
 local KINDS = { quest = "gold", place = "ink", discovery = "gold", rise = "gold", rest = "blue", map = "blue", mail = "blue", pvp = "copper", duel = "copper", gear = "wine", bags = "wine", trade = "green", other = "quiet" }
 local ORNAMENT = { 144, 18 }
 local CLEAR = 4
 local toasts = {}
+
+function library.read_toast_grounds()
+    return GROUNDS
+end
+
+function library.read_toast_ground()
+    return LibVGASettings and LibVGASettings.toast_ground or GROUND_DEFAULT
+end
 
 function library.read_toast_stays()
     return STAYS
@@ -41,9 +52,12 @@ local function create_one()
     local toast = CreateFrame("Frame", nil, UIParent)
     toast:SetFrameStrata("HIGH")
     toast:EnableMouse(false)
-    toast.outline = library.create_surface(toast, "BACKGROUND", 0)
-    toast.edge = library.create_surface(toast, "BACKGROUND", 1)
+    toast.outline_place = CreateFrame("Frame", nil, toast)
+    toast.edge_place = CreateFrame("Frame", nil, toast)
+    toast.outline = library.create_ring(toast, "BACKGROUND", 0, toast.outline_place)
+    toast.edge = library.create_ring(toast, "BACKGROUND", 1, toast.edge_place)
     toast.ground = library.create_surface(toast, "BACKGROUND", 2)
+    toast.tint = library.create_surface(toast, "BACKGROUND", 3)
     toast.picture = toast:CreateTexture(nil, "ARTWORK")
     toast.head = library.create_text(toast, "caption", colours.gold)
     toast.line = library.create_text(toast, "body", colours.ink)
@@ -109,6 +123,19 @@ local function update_text(text, kind, words, left, width, across)
     text:SetPoint("TOPLEFT", text:GetParent(), "TOPLEFT", left, 0)
 end
 
+local function update_ring_place(place, toast, out)
+    local away = library.read_whole_pixels(out, toast)
+    place:ClearAllPoints()
+    place:SetPoint("TOPLEFT", toast, "TOPLEFT", -away, away)
+    place:SetPoint("BOTTOMRIGHT", toast, "BOTTOMRIGHT", away, -away)
+end
+
+local function update_rings(toast, radius)
+    update_ring_place(toast.outline_place, toast, 2)
+    update_ring_place(toast.edge_place, toast, 1)
+    library.update_ring(toast.outline, 1, BLACK, 1, radius + 2)
+end
+
 local function update_toast_tick(toast, plan, pad)
     library.update_tick(toast.tick)
     toast.tick:ClearAllPoints()
@@ -119,12 +146,13 @@ end
 local function update_look(toast, plan)
     local draft = library.read_draft_size
     local width, pad, picture, radius = draft(WIDTH), draft(PAD), draft(PICTURE), library.read_corner_parallel_radius()
-    library.update_surface(toast.outline, -2, radius + 2, BLACK, BLACK)
+    update_rings(toast, radius)
     local rim = library.read_toast_rim(plan.kind)
-    library.update_surface(toast.edge, -1, radius + 1, rim, rim)
+    library.update_ring(toast.edge, 1, rim, 1, radius + 1)
     toast.ornate = plan.ornate == true
     update_ornaments(toast, toast.ornate, rim)
-    library.update_surface(toast.ground, 0, radius, GROUND, GROUND, 0.95)
+    library.update_surface(toast.ground, 0, radius, GROUND, GROUND, library.read_toast_ground())
+    library.update_surface(toast.tint, 0, radius, rim, rim, TINT)
     toast.picture:SetTexture(plan.picture or library.media .. "Mark")
     toast.picture:SetSize(picture, picture)
     toast.picture:ClearAllPoints()

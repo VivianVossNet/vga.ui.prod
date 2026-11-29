@@ -97,7 +97,7 @@ end
 
 local function update_note(page, entry)
     local deposit = read_deposit(page, entry)
-    page.note:SetText(string.format(library.texts.sell_note, deposit and library.read_money_text(deposit) or "–"))
+    page.note:SetText(string.format(library.texts.sell_note, deposit and library.read_money_text(deposit, { kind = "small" }) or "–"))
 end
 
 local function update_result(page, entry)

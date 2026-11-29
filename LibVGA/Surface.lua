@@ -1,10 +1,11 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's rounded surfaces, drawn of a corner texture and three bands; notches, the inverse corners that round whatever lies beneath them; thin rings, a line with rounded corners and nothing inside, or bold ones whose corners round by twice their width ({K0413}); and the gold corner that opens an element's options. A cell's picture - an action key's, a bag's, a menu button's - fills the cell up to its edge's inner side, its square corners under the edge's rounding (read_cell_inset, update_cell_picture; K0536, K0544). Every inset, radius and thickness is laid on whole screen pixels in its frame's own scale (read_whole_pixels, the game's PixelUtil), so lines keep one width and the pieces of a surface meet without a seam (K0562). The gold corner's arc is three eighths of its size - measured in GoldCornerSmall and GoldCornerLarge, 24 of 64 pixels - and it sits three pixels inside its frame; library.read_corner_parallel_radius gives the radius a frame's own corners take to run parallel to that arc, its arc plus those three pixels (K1051).
+-- Scope: LibVGA's rounded surfaces, drawn of a corner texture and three bands; notches, the inverse corners that round whatever lies beneath them; thin rings, a line with rounded corners and nothing inside, or bold ones whose corners round by twice their width ({K0413}), or, given a rounding, rings of any radius, their corners the ring picture nearest the radius over the line's width - CornerRing6, 8, 10 and 12 besides the thin and the bold, made by tools/questmark/cornerring.py (K1064); and the gold corner that opens an element's options. A cell's picture - an action key's, a bag's, a menu button's - fills the cell up to its edge's inner side, its square corners under the edge's rounding (read_cell_inset, update_cell_picture; K0536, K0544). Every inset, radius and thickness is laid on whole screen pixels in its frame's own scale (read_whole_pixels, the game's PixelUtil), so lines keep one width and the pieces of a surface meet without a seam (K0562). The gold corner's arc is three eighths of its size - measured in GoldCornerSmall and GoldCornerLarge, 24 of 64 pixels - and it sits three pixels inside its frame; library.read_corner_parallel_radius gives the radius a frame's own corners take to run parallel to that arc, its arc plus those three pixels (K1051).
 
--- {K1051} {K0256} {K0267} {K0334} {K0346} {K0349} {K0413} {K0536} {K0544} {K0562}
+-- {K1064} {K1051} {K0256} {K0267} {K0334} {K0346} {K0349} {K0413} {K0536} {K0544} {K0562}
 
 local CORNER_INSET = 3
+local RING_PICTURES = { { 2, "CornerRingBold" }, { 4, "CornerRing" }, { 6, "CornerRing6" }, { 8, "CornerRing8" }, { 10, "CornerRing10" }, { 12, "CornerRing12" } }
 local CORNER_ARC = 0.375
 local library = LibVGA
 local CELL_GAP = 0
@@ -170,15 +171,25 @@ function library.create_ring(frame, layer, level, around, bold)
     return ring
 end
 
-function library.update_ring(ring, thickness, colour, alpha)
+local function read_ring_picture(ratio)
+    local best = RING_PICTURES[1]
+    for _, each in ipairs(RING_PICTURES) do
+        if math.abs(each[1] - ratio) < math.abs(best[1] - ratio) then best = each end
+    end
+    return library.media .. best[2]
+end
+
+function library.update_ring(ring, thickness, colour, alpha, rounding)
     local frame = ring.frame
     thickness = library.read_whole_pixels(thickness, frame)
     local pieces, radius = ring.pieces, ring.ratio * thickness
+    if rounding then radius = library.read_whole_pixels(rounding, frame) end
     for _, corner in ipairs(CORNERS) do
         local piece = pieces[corner[1]]
         piece:ClearAllPoints()
         piece:SetSize(radius, radius)
         piece:SetPoint(corner[1], frame, corner[1])
+        if rounding then piece:SetTexture(read_ring_picture(radius / math.max(thickness, 1))) end
     end
     local edges = {
         EDGETOP = { "TOPLEFT", "TOPRIGHT", radius, 0, -radius, 0, nil, thickness },

@@ -15,7 +15,7 @@ local function render(line, second, done)
 end
 
 local function read_money(copper)
-    return copper and copper > 0 and library.read_money_text(copper) or nil
+    return copper and copper > 0 and library.read_money_text(copper, { kind = "small" }) or nil
 end
 
 local function render_bought(item_id, _, total, way)

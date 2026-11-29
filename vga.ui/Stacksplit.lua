@@ -113,7 +113,7 @@ end
 local function read_meta(item)
     local texts = library.texts
     if not dialog.buying then return string.format(texts.split_in_stack, item.count or dialog.most) end
-    return string.format(texts.buy_per_purchase, dialog.bundle, library.read_money_text(item.price or 0))
+    return string.format(texts.buy_per_purchase, dialog.bundle, library.read_money_text(item.price or 0, { kind = "small" }))
 end
 
 local function read_rows()
