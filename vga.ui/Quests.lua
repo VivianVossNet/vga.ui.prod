@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's quest tracker as the accepted draft draws .qw (manual/view/vga-probe.html), at most half the screen's height, a longer list scrolling under its head (Questscroll.lua, K0548), its most height a slider's between a fifth and half the screen (K0550): a quest whose objectives are all done shows its title alone, its struck objectives hidden unless the tab Quests says to show them; a quest with a time limit shows the time left on a small line under its title, the word first and the time after it, so only the line's end changes, green, yellow in the last two minutes, red in the last thirty seconds; a quest whose targets lie in a dungeon carries the game's word Dungeon after its title, quiet grey - by the game's quest tag, or by Questie's dungeon list for the quest's zone -; a widget in the tooltip's look, at least as wide as the draft and wider where a title or objective needs it, at least 250 draft pixels, up to the most width set on the settings' slider, freely between 250 and 384, the default (K0550), a width chosen before as Schmal, Mittel or Breit kept as 250, 320 or 384; an objective longer than that is broken at its words onto further lines, the count on the first, a pixel between its lines, each line of a done one struck through as long as its words - growing towards the screen's middle: its place is kept by its outer corner - the upper right on the right half of the screen, the upper left on the left -, a place saved before by its upper left moved once to its upper right where it stands right -, the VGA mark, »Quests dieser Zone« in gold and the count shown of all in the log in its head; the watched quests whose next target lies in the player's zone, in the order the settings choose - the nearest first, by difficulty, the easiest first, or as watched in the quest log -, at most eight; each with its title in gold and its distance at the right, before the title a kept place for a mark - a green tick on a finished quest, a line arrow turned towards its target on an open one, gold on the nearest open, grey on the rest; its objectives with their counts, each after a small bead in exactly the game's colour of the quest's difficulty, a white light at its upper left and a faint shade at its lower right laid over it, centred under the arrow and on the middle of its line, its words set in where the title's begin, as the game colours it, a thin gold bar under each still open, the finished struck through; the data source at the foot; a left click on a quest opens it in the game's quest log, as Blizzard's tracker does, out of combat; a click on an open quest's arrow makes it the navigation's target instead of the nearest - a second click on the same arrow lets it go, a click on another's takes that one -, kept for each zone on its own: a quest chosen in one zone counts only there and counts again on returning; while a marker the player set stands on the map, every arrow is grey and the navigation follows the marker, and a click on an arrow takes the marker off and that quest becomes the target (K0748); resting on the arrow explains this in a tooltip. The source is automatic - Questie when it is loaded and ready, else the game's own quest log -; Questie's internal modules are read guarded, the game's data standing where they fail. Blizzard's tracker and Questie's own are hidden while it runs - Blizzard's only faded out, never hidden by our hand, since a hide from our code runs the tracker's own updates tainted and the game then refuses it its auras and the map's pins (K0972). Its text size is chosen on the tab Quests, »Schrift: Klein | Mittel | Groß«, Mittel as it always was, Klein and Groß two pixels smaller and larger in every face it uses; every height is measured from its text, so the rows grow with it and nothing runs into anything (K0710). Its settings rows with a slider are LibVGA's (library.create_slider_row, K0872). A place from Questie keeps the map it lies on (quest.map), since its nearest place may lie in another zone, and the minimap's rim triangle reads it there (K0983).
+-- Scope: vga.ui's quest tracker as the accepted draft draws .qw (manual/view/vga-probe.html), at most half the screen's height, a longer list scrolling under its head (Questscroll.lua, K0548), its most height a slider's between a fifth and half the screen (K0550): a quest whose objectives are all done shows its title alone, its struck objectives hidden unless the tab Quests says to show them; a quest with a time limit shows the time left on a small line under its title, the word first and the time after it, so only the line's end changes, green, yellow in the last two minutes, red in the last thirty seconds; a quest whose targets lie in a dungeon carries after its title, in place of the game's word Dungeon, LibVGA's gold chevron in a glow of the portal's blue - by the game's quest tag, or by Questie's dungeon list for the quest's zone - (K1095); a widget in the tooltip's look, at least as wide as the draft and wider where a title or objective needs it, at least 250 draft pixels, up to the most width set on the settings' slider, freely between 250 and 384, the default (K0550), a width chosen before as Schmal, Mittel or Breit kept as 250, 320 or 384; an objective longer than that is broken at its words onto further lines, the count on the first, a pixel between its lines, each line of a done one struck through as long as its words - growing towards the screen's middle: its place is kept by its outer corner - the upper right on the right half of the screen, the upper left on the left -, a place saved before by its upper left moved once to its upper right where it stands right -, the VGA mark, »Quests dieser Zone« in gold and the count shown of all in the log in its head; the watched quests whose next target lies in the player's zone, in the order the settings choose - the nearest first, by difficulty, the easiest first, or as watched in the quest log -, at most eight; each with its title in gold and its distance at the right, before the title a kept place for a mark - a green tick on a finished quest, a line arrow turned towards its target on an open one, gold on the nearest open, grey on the rest; its objectives with their counts, each after a small bead in exactly the game's colour of the quest's difficulty, a white light at its upper left and a faint shade at its lower right laid over it, centred under the arrow and on the middle of its line, its words set in where the title's begin, as the game colours it, a thin gold bar under each still open, the finished struck through; the data source at the foot; a left click on an open quest makes it the navigation's target as its arrow does, never opening the game's map from our code, since the map so opened runs tainted and the game refuses every pin (manual/16 R1.8, K1093); a click on an open quest's arrow makes it the navigation's target instead of the nearest - a second click on the same arrow lets it go, a click on another's takes that one -, kept for each zone on its own: a quest chosen in one zone counts only there and counts again on returning; while a marker the player set stands on the map, every arrow is grey and the navigation follows the marker, and a click on an arrow takes the marker off and that quest becomes the target (K0748); resting on the arrow explains this in a tooltip. The source is automatic - Questie when it is loaded and ready, else the game's own quest log -; Questie's internal modules are read guarded, the game's data standing where they fail. Blizzard's tracker and Questie's own are hidden while it runs - Blizzard's only faded out, never hidden by our hand, since a hide from our code runs the tracker's own updates tainted and the game then refuses it its auras and the map's pins (K0972). Its text size is chosen on the tab Quests, »Schrift: Klein | Mittel | Groß«, Mittel as it always was, Klein and Groß two pixels smaller and larger in every face it uses; every height is measured from its text, so the rows grow with it and nothing runs into anything (K0710). Its settings rows with a slider are LibVGA's (library.create_slider_row, K0872). A place from Questie keeps the map it lies on (quest.map), since its nearest place may lie in another zone, and the minimap's rim triangle reads it there (K0983). An elite quest - the game's quest tag Elite, else Questie's - carries LibVGA's gold chevron right after its name, as large as the name's face (library.read_chevron_text, K1094); a dungeon's, always elite, carries only the dungeon's chevron (K1095); vga.read_quest_mark and vga.read_marked_title serve the talk's quest card alike.
 
--- {K0983} {K0972} {K0872} {K0802} {K0792} {K0791} {K0789} {K0783} {K0748} {K0710} {K0711} {K0260} {K0370} {K0371} {K0390} {K0401} {K0408} {K0422} {K0424}
+-- {K1095} {K1094} {K1093} {K0983} {K0972} {K0872} {K0802} {K0792} {K0791} {K0789} {K0783} {K0748} {K0710} {K0711} {K0260} {K0370} {K0371} {K0390} {K0401} {K0408} {K0422} {K0424}
 
 local _, vga = ...
 local library = LibVGA
@@ -27,6 +27,7 @@ local TIME_GREEN = { 0.37, 0.82, 0.42 }
 local TIME_YELLOW = { 0.95, 0.79, 0.25 }
 local TIME_RED = { 0.93, 0.27, 0.22 }
 local DUNGEON_TAG = 81
+local ELITE_TAG = 1
 local SPACING = 1
 local OTHERS = { "ObjectiveTrackerFrame", "Questie_BaseFrame" }
 local atan2 = math.atan2 or math.atan
@@ -58,11 +59,6 @@ local function create_objective(parent)
     return objective
 end
 
-local function update_opened(quest, button)
-    if button ~= "LeftButton" or not quest.id or InCombatLockdown() then return end
-    if QuestMapFrame_OpenToQuestDetails then QuestMapFrame_OpenToQuestDetails(quest.id) end
-end
-
 local function update_pin(pin)
     local quest, map = pin:GetParent(), tracker.map
     if not (quest.id and map) then return end
@@ -72,6 +68,11 @@ local function update_pin(pin)
     pins[map] = (marker or pins[map] ~= quest.id) and quest.id or nil
     if marker then vga.update_marker_cleared() end
     library.update_elements()
+end
+
+local function update_followed(quest, button)
+    if button ~= "LeftButton" or not quest.pin:IsShown() then return end
+    update_pin(quest.pin)
 end
 
 local function update_pin_safely(pin)
@@ -96,7 +97,7 @@ local function create_quest()
     local quest = CreateFrame("Frame", nil, tracker.body.content)
     quest.grid = library.create_grid(quest, { columns = { 12, "rest", "auto" }, gaps = { 6, 8 }, padding = { 10, 12, 0, 12 }, row = 0, x = { "left", "left", "right" }, y = { "top", "baseline", "baseline" }, fill = { [2] = true } })
     quest:EnableMouse(true)
-    quest:SetScript("OnMouseUp", function(self, button) library.update_safely("quest opened", update_opened, self, button) end)
+    quest:SetScript("OnMouseUp", function(self, button) library.update_safely("quest followed", update_followed, self, button) end)
     quest.arrow = quest:CreateTexture(nil, "OVERLAY")
     quest.pin = library.create_icon_button(quest, nil, update_pin_safely, { on_enter = render_pin_tip, on_leave = update_pin_left })
     quest.title = library.create_text(quest, "bold", TITLE)
@@ -266,9 +267,35 @@ local function read_map_points(map)
     return points
 end
 
+local function read_quest_tag(id)
+    return C_QuestLog.GetQuestTagInfo and C_QuestLog.GetQuestTagInfo(id)
+end
+
 local function read_dungeon_tag(id)
-    local tag = C_QuestLog.GetQuestTagInfo and C_QuestLog.GetQuestTagInfo(id)
+    local tag = read_quest_tag(id)
     return tag ~= nil and tag.tagID == DUNGEON_TAG
+end
+
+local function read_questie_tag(id)
+    local loader = QuestieLoader
+    if not (loader and id) then return nil end
+    local ok, tag = pcall(function() return loader:ImportModule("QuestieDB").GetQuestTagInfo(id) end)
+    return ok and tag or nil
+end
+
+function vga.read_quest_mark(id)
+    if not id or id == 0 then return nil end
+    local tag = read_quest_tag(id)
+    local tag_id = tag and tag.tagID or read_questie_tag(id)
+    if tag_id == DUNGEON_TAG then return "dungeon" end
+    if tag_id == ELITE_TAG or (tag and tag.isElite == true) then return "elite" end
+    return nil
+end
+
+function vga.read_marked_title(title, mark, font)
+    if not mark then return title end
+    local _, size = font:GetFont()
+    return title .. " " .. library.read_chevron_text(mark, size or library.read_base())
 end
 
 local function read_time_left(id)
@@ -286,7 +313,7 @@ local function read_game_quest(entry, points)
     return {
         id = id, title = entry.title, here = entry.isOnMap, point = points[id], complete = C_QuestLog.IsComplete(id),
         distance = square and math.sqrt(square), objectives = read_objectives(id), level = level, colour = colour,
-        dungeon = read_dungeon_tag(id), left = read_time_left(id),
+        dungeon = read_dungeon_tag(id), mark = vga.read_quest_mark(id), left = read_time_left(id),
     }
 end
 
@@ -510,7 +537,7 @@ local function update_quest(quest, data, top, width, active)
     quest.id = data.id
     quest.title:SetFontObject(read_quest_font("bold"))
     quest.distance:SetFontObject(read_quest_font("small"))
-    quest.title:SetText(data.dungeon and (data.title .. "  |cff8f8f8f" .. (LFG_TYPE_DUNGEON or library.texts.dungeon) .. "|r") or data.title)
+    quest.title:SetText(vga.read_marked_title(data.title, data.dungeon and "dungeon" or data.mark, quest.title))
     quest.distance:SetText(vga.render_distance(data.distance))
     quest.arrow:SetSize(arrow, arrow)
     quest.pin:SetAllPoints(quest.arrow)
