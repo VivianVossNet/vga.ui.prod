@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's money as the accepted draft draws it (manual/view/vga-windows.html .money): gold, silver and copper, each figure followed by its coin, the coin centred on the figure's line, two draft pixels between figure and coin and six between the groups, closer than the draft's four and twelve since the owner's word of 20 November 2026 (K0539), so a separator beside the money reads as one; leading empty groups left out, the copper always shown; shared by every element that shows money; read as text with the coins as inline pictures for lines of text and tooltips (library.read_money_text, K0632) - the money in text a meta-object fed by the amount, the text's face and the gap between units (K1063, manual/view/vga-money-text.html): each coin as tall as the face, two draft pixels after its figure, the units eight apart by default, never fewer than four, the gaps clear pictures of their width, so figures and coins never run into each other; greyed, its figures in LibVGA's grey and its coins without colour and darkened, as a loot entry taken shows it (library.update_money_greyed, K0874). library.update_money_tinted sets the figures in a colour of their own, red where the player cannot pay, its own ink again without one (K0994).
+-- Scope: LibVGA's money as the accepted draft draws it (manual/view/vga-windows.html .money): gold, silver and copper, each figure followed by its coin, the coin centred on the figure's line, two draft pixels between figure and coin and six between the groups, closer than the draft's four and twelve since the owner's word of 20 November 2026 (K0539), so a separator beside the money reads as one; leading empty groups left out, the copper always shown; shared by every element that shows money; read as text with the coins as inline pictures for lines of text and tooltips (library.read_money_text, K0632) - the money in text a meta-object fed by the amount, the text's face and the gap between units (K1063, manual/view/vga-money-text.html): each coin as tall as the face, two draft pixels after its figure, the units eight apart by default, never fewer than four, the gaps the wholly clear picture Media/Empty of their width - not Media/Clear, the inputs' cross, which showed as a thin white line (K1086) -, so figures and coins never run into each other; greyed, its figures in LibVGA's grey and its coins without colour and darkened, as a loot entry taken shows it (library.update_money_greyed, K0874). library.update_money_tinted sets the figures in a colour of their own, red where the player cannot pay, its own ink again without one (K0994).
 
--- {K1063} {K0994} {K0874} {K0789} {K0258} {K0388} {K0403} {K0539} {K0632}
+-- {K1086} {K1063} {K0994} {K0874} {K0789} {K0258} {K0388} {K0403} {K0539} {K0632}
 
 local library = LibVGA
 local DRAFT_BASE = 13
@@ -75,7 +75,7 @@ local function read_face_size(kind)
 end
 
 local function read_text_gap(pixels)
-    return "|T" .. library.media .. "Clear:1:" .. math.floor(library.read_draft_size(pixels) + 0.5) .. "|t"
+    return "|T" .. library.media .. "Empty:1:" .. math.floor(library.read_draft_size(pixels) + 0.5) .. "|t"
 end
 
 function library.read_money_text(copper, plan)
