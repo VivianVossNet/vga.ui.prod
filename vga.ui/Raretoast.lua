@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the toast of a rare creature that SilverDragon announces, as manual/view/vga-rare-toast.html draws it (K1080), where SilverDragon is installed: LibVGA's toast of the kind »rare«, in the form of the place toast - bare and centred, no head word, no picture -, the creature's name alone, the whole in ice blue (»sky«, #b4dcf2: rim, tint and name, K1087), LibVGA's chevron of its kind before the name at the font's size - silver for a rare, gold for a rare elite, as the nameplates, silver where the game does not tell; held at the top until the player stands more than 100 yards from the creature, read twice a second while one is held, or until SilverDragon reports it dead; a creature already dead is not told. Its place is SilverDragon's, turned into the world's yards by C_Map.GetWorldPosFromMapPos, the player's alike; where SilverDragon gives no place, the player's own when it was announced. SilverDragon is read, never copied (manual/16 R6.4): its callbacks »Announce« - fired after its own filters - and »Seen_Raw« for the dead, its NameForMob for the name; while the kind »rare« is on, on the tab »Hinweise«, its own popup (its module »ClickTarget«) is passed over, wrapped in memory and nothing of its saved settings written, so it comes back as soon as ours is switched off.
+-- Scope: the toast of a rare creature that SilverDragon announces, as manual/view/vga-rare-toast.html draws it (K1080), where SilverDragon is installed: LibVGA's toast of the kind »rare«, in the form of the place toast - bare and centred, no head word, no picture -, the creature's name alone, the whole in ice blue (»sky«, #b4dcf2: rim, tint and name, K1087), LibVGA's chevron of its kind before the name at the font's size - silver for a rare, gold for a rare elite, as the nameplates, silver where the game does not tell; held at the top until the player stands more than 100 yards from the creature, read twice a second while one is held, or until SilverDragon reports it dead; a creature already dead is not told. Its place is SilverDragon's, turned into the world's yards by C_Map.GetWorldPosFromMapPos, the player's alike; where SilverDragon gives no place, the player's own when it was announced. SilverDragon is read, never copied (manual/16 R6.4): its callbacks »Announce« - fired after its own filters - and »Seen_Raw« for the dead, its NameForMob for the name; while the kind »rare« is on, on the tab »Hinweise«, its own popup (its module »ClickTarget«) is passed over, wrapped in memory and nothing of its saved settings written, so it comes back as soon as ours is switched off. Since K1098 as manual/view/vga-toast-brush.html draws it: on LibVGA's brush stroke, its name on one row, the horned helm with dragon heads above and two spears with a heraldic ribbon beneath (the toast's crest of the kind »rare«), its chevron ice blue for a rare and gold for a rare elite, an elite and a world boss.
 
--- {K1087} {K1080}
+-- {K1098} {K1087} {K1080}
 
 local _, vga = ...
 local library = LibVGA
@@ -55,7 +55,7 @@ end
 
 local function read_kind(unit)
     local kind = unit and UnitClassification and UnitClassification(unit)
-    return library.read_chevron_colour(kind) and kind or "rare"
+    return library.read_chevron_colour(kind) and kind ~= "rare" and kind or "ice"
 end
 
 local function render_rare(_, id, map, x, y, dead, _, unit)

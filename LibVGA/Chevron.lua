@@ -1,13 +1,14 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's chevron of a creature's kind, a meta-object made once (K1080): the picture Media/Chevron in the kind's colour - silver for a rare, gold for a rare elite, an elite and a world boss, as the nameplates first drew it (K0590) - over its black shade a pixel larger all round, sized by one measure, a font's size or the plates' base: its width 1.05 times it, its height 0.75. The nameplates set it beside the level; the toast of a rare creature before its name. A kind without a colour hides it. Read as text (library.read_chevron_text) it is one inline picture, Media/ChevronText - the chevron white over its own black rim, so the kind's tint leaves the rim black -, as large as the object beside a face of that size, carried after a quest's name in the tracker and the talk where the quest is elite (K1094). Asked for »dungeon«, it is the same gold chevron in a strong glow of the portal's blue, Media/ChevronDungeon, untinted, its chevron as large as the elite's (K1095).
+-- Scope: LibVGA's chevron of a creature's kind, a meta-object made once (K1080): the picture Media/Chevron in the kind's colour - silver for a rare, gold for a rare elite, an elite and a world boss, as the nameplates first drew it (K0590) - over its black shade a pixel larger all round, sized by one measure, a font's size or the plates' base: its width 1.05 times it, its height 0.75. The nameplates set it beside the level; the toast of a rare creature before its name. A kind without a colour hides it. Read as text (library.read_chevron_text) it is one inline picture, Media/ChevronText - the chevron white over its own black rim, so the kind's tint leaves the rim black -, as large as the object beside a face of that size, carried after a quest's name in the tracker and the talk where the quest is elite (K1094). Asked for »dungeon«, it is the same gold chevron in a strong glow of the portal's blue, Media/ChevronDungeon, untinted, its chevron as large as the elite's (K1095). Asked for »ice«, it is ice blue, #b4dcf2, the rare toast's own colour (K1098).
 
--- {K1095} {K1094} {K1080} {K0590}
+-- {K1098} {K1095} {K1094} {K1080} {K0590}
 
 local library = LibVGA
 local GOLD = { 0.843, 0.663, 0.271 }
 local SILVER = { 0.769, 0.792, 0.824 }
-local COLOURS = { elite = GOLD, worldboss = GOLD, rareelite = GOLD, rare = SILVER }
+local ICE = { 0.706, 0.863, 0.949 }
+local COLOURS = { elite = GOLD, worldboss = GOLD, rareelite = GOLD, rare = SILVER, ice = ICE }
 local WIDE = 1.05
 local HIGH = 0.75
 local SHADE = 2

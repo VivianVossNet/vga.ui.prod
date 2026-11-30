@@ -401,6 +401,8 @@ local function update_from_command(message)
         library.update_edit(not library.editing, true)
     elseif (message or ""):lower():match("^%s*overlap") then
         library.render_overlaps()
+    elseif (message or ""):lower():match("^%s*toast") then
+        library.render_toast_samples((message or ""):lower():match("^%s*toast%s+(%a+)"))
     elseif (message or ""):lower():match("^%s*outline") then
         library.update_choice_setting("plate_outline", LibVGASettings.plate_outline == "light" and "thick" or "light")
     else
