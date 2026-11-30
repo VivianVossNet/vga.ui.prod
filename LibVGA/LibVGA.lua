@@ -248,6 +248,14 @@ function library.create_text(parent, kind, colour)
     return text
 end
 
+function library.update_text(text, kind, words, across)
+    text:SetFontObject(library.read_font(kind))
+    text:SetJustifyH(across or "LEFT")
+    text:SetWidth(0)
+    text:SetText(words or "")
+    text:SetShown(words ~= nil)
+end
+
 local probe
 
 local function read_probe(text)
