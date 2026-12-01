@@ -4,7 +4,7 @@
 
 -- {K0795} {K0782} {K0751} {K0344} {K0356} {K0357} {K0366} {K0480}
 
-local library = LibVGA
+local VGA = LibVGA
 local STEP = 0.01
 local POINTS = 5
 local row
@@ -12,18 +12,19 @@ local row
 local function create_row()
     local frame = VGAUnitFrame_target
     if not (frame and frame.power) then return end
-    row = library.create_pills(frame, { count = POINTS, fill = library.colours.threat })
+    row = VGA.Pills.create(frame, { count = POINTS, fill = VGA.COLOURS.threat })
     for index, pill in ipairs(row) do
         pill.fill:SetMinMaxValues(20 * (index - 1), 20 * (index - 1) + STEP)
         pill.fill:SetValue(0)
     end
-    frame.extra_height = library.read_pills_room()
+    frame.extra_height = VGA.Pills.read_room()
 end
 
 local function update_row_layout()
     local frame = VGAUnitFrame_target
     if not (row and frame) then return end
-    frame.extra_height = library.update_pills(row, frame.power)
+    VGA.Pills.update(row, { bar = frame.power })
+    frame.extra_height = VGA.Pills.read_room()
 end
 
 local function update_row_value()
@@ -46,8 +47,8 @@ end
 local function update_event(event)
     if event == "PLAYER_LOGIN" then
         create_row()
-        library.create_element("threat", { update = update_threat })
-        library.update_elements()
+        VGA.Module.create({ key = "threat", update = update_threat })
+        VGA.Module.update_all()
     else
         update_row_value()
     end
@@ -58,5 +59,5 @@ for _, name in ipairs({ "PLAYER_LOGIN", "PLAYER_TARGET_CHANGED", "UNIT_THREAT_LI
     pcall(events.RegisterEvent, events, name)
 end
 events:SetScript("OnEvent", function(_, event)
-    library.update_safely("threat " .. event, update_event, event)
+    VGA.Safely.update("threat " .. event, update_event, event)
 end)

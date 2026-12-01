@@ -4,7 +4,7 @@
 
 -- {K0334} {K0335}
 
-local library = LibVGA
+local VGA = LibVGA
 local PIECES, STEP, FALL = 48, 5, 160
 local CUBES = { { 1, 1, 1 }, { 0.973, 0.89, 0.627 }, { 0.894, 0.718, 0.314 }, { 0.976, 0.565, 0.188 } }
 local trail = CreateFrame("Frame", nil, UIParent)
@@ -43,9 +43,9 @@ end
 local function write_piece(x, y, away_x, away_y, spark)
     local piece = trail.pieces[trail.next]
     trail.next = trail.next % PIECES + 1
-    local unit = library.read_size(-6)
+    local unit = VGA.Scale.read_size(-6)
     local colour = spark and CUBES[1] or CUBES[math.random(#CUBES)]
-    piece:SetTexture(spark and library.media .. "Star" or "Interface\\Buttons\\WHITE8X8")
+    piece:SetTexture(spark and VGA.MEDIA .. "Star" or "Interface\\Buttons\\WHITE8X8")
     piece:SetVertexColor(colour[1], colour[2], colour[3], 1)
     piece.spark = spark
     piece.size = spark and unit * (2 + math.random() * 2) or unit * (0.8 + math.random() * 1.2)
@@ -80,7 +80,7 @@ local function update_trail(_, elapsed)
 end
 
 local function update_cursor()
-    local on = library.read_cursor_trail()
+    local on = VGA.Settings.read_cursor_trail()
     trail:SetScript("OnUpdate", on and update_trail or nil)
     trail.x = nil
     if not on then
@@ -88,4 +88,4 @@ local function update_cursor()
     end
 end
 
-library.create_element("cursor", { update = update_cursor })
+VGA.Module.create({ key = "cursor", update = update_cursor })

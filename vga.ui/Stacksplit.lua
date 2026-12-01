@@ -2,14 +2,13 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's own dialog for splitting a stack and for buying an amount, after the accepted draft manual/view/vga-stacksplit.html (K0757): wherever the game opens its split frame - a shift-click on a stack in the bags, on a ware at a merchant - the game's frame is put away at once and this one opens at the same place, always in front: LibVGA's dialog headed »Stapel teilen« or »Menge kaufen«, the item with its picture, its quality's rim and its count, its name in its quality's colour, cut short with »…« where it is too long, beneath it how many are in the stack or how many one purchase gives at what price; LibVGA's stepper for the amount, in steps of one or of the merchant's bundle, from one bundle up to what the game allows; digits typed set it, Backspace takes one back, Enter confirms, Escape cancels; when buying, the price of the chosen amount in our coins; »Abbrechen« and the gold »Teilen« or »Kaufen« in the foot LibVGA's dialog owns, which hand the amount to the game's own SplitStack of the clicked button; the rows laid by LibVGA's grid, each parted by its hairline with eight draft pixels above and below (K0783). The dialog never grows with its content.
 
--- {K0802} {K0793} {K0789} {K0783} {K0757}
+-- {K1164} {K1163} {K1146} {K1142} {K1136} {K0802} {K0793} {K0789} {K0783} {K0757}
 
-local _, vga = ...
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+local colours = VGA.COLOURS
 local WIDTH = 300
 local SLOT = 40
-local SLOT_GROUND = { 0.071, 0.075, 0.09 }
+local SLOT_GROUND = VGA.COLOURS.frame_top
 local SLOT_EDGE = { 0.29, 0.31, 0.341 }
 local UNCOMMON = 2
 local dialog
@@ -53,9 +52,9 @@ end
 
 local function update_amount(amount)
     dialog.amount = read_clamped(amount)
-    library.update_stepper(dialog.stepper, dialog.amount)
+    VGA.Stepper.update(dialog.stepper, { number = dialog.amount })
     if not dialog.buying then return end
-    library.update_money(dialog.price, math.floor((dialog.item.price or 0) * dialog.amount / dialog.bundle + 0.5))
+    VGA.Money.update(dialog.price, { copper = math.floor((dialog.item.price or 0) * dialog.amount / dialog.bundle + 0.5) })
 end
 
 local function render_step(_, step)
@@ -98,22 +97,21 @@ local function update_key(self, key)
 end
 
 local function update_slot(item)
-    local slot, size = dialog.slot, library.read_draft_size(SLOT)
-    local radius = library.read_draft_size(6)
+    local slot, size = dialog.slot, VGA.Scale.read_draft_size(SLOT)
+    local radius = VGA.Scale.read_draft_size(6)
     slot:SetSize(size, size)
-    library.update_surface(slot.ground, 0, radius, SLOT_GROUND, SLOT_GROUND)
     local edge = item.quality and item.quality >= UNCOMMON and read_quality_colour(item.quality) or SLOT_EDGE
-    library.update_ring(slot.edge, library.read_draft_size(3), edge, 1)
+    VGA.CellDress.update(slot, { radius = radius, ground_colour = SLOT_GROUND, thickness = VGA.Scale.read_draft_size(3), colour = edge })
     slot.icon:SetTexture(item.icon)
-    slot.count:SetFontObject(library.read_font("figures_figure"))
+    slot.count:SetFontObject(VGA.Face.read_font("figures_figure"))
     slot.count:SetText(item.count or item.bundle or "")
-    library.update_cell_inside(slot, slot.icon, slot.count, library.read_draft_size(4))
+    VGA.CellDress.update(slot, { picture = slot.icon, count = slot.count, inset = VGA.Scale.read_draft_size(4) })
 end
 
 local function read_meta(item)
-    local texts = library.texts
+    local texts = VGA.TEXTS
     if not dialog.buying then return string.format(texts.split_in_stack, item.count or dialog.most) end
-    return string.format(texts.buy_per_purchase, dialog.bundle, library.read_money_text(item.price or 0, { kind = "small" }))
+    return string.format(texts.buy_per_purchase, dialog.bundle, VGA.Money.read_text(item.price or 0, { kind = "small" }))
 end
 
 local function read_rows()
@@ -124,56 +122,53 @@ end
 
 local function update_item(item, width)
     update_slot(item)
-    dialog.name:SetFontObject(library.read_font("bold"))
+    dialog.name:SetFontObject(VGA.Face.read_font("bold"))
     dialog.name:SetText(read_name(item))
-    dialog.name:SetTextColor(unpack(library.read_quality_colour(item.quality)))
-    dialog.meta:SetFontObject(library.read_font("small"))
+    dialog.name:SetTextColor(unpack(VGA.Item.read_quality_colour(item.quality)))
+    dialog.meta:SetFontObject(VGA.Face.read_font("small"))
     dialog.meta:SetText(read_meta(item))
-    library.update_grid(dialog.item_grid, { { dialog.slot, { stack = { dialog.name, dialog.meta }, gap = { pixels = 2 } } } }, width)
+    VGA.Grid.update(dialog.item_grid, { rows = { { dialog.slot, { stack = { dialog.name, dialog.meta }, gap = { pixels = 2 } } } }, width = width or false, start = 0 })
 end
 
 local function update_layout()
-    local texts, width = library.texts, library.read_draft_size(WIDTH)
-    library.update_dialog(dialog)
-    dialog.title:SetText(dialog.buying and texts.buy_title or texts.split_title)
-    update_item(dialog.item, width - 2 * library.read_size(-4))
+    local texts, width = VGA.TEXTS, VGA.Scale.read_draft_size(WIDTH)
+    VGA.Window.update(dialog)
+    VGA.Window.update(dialog, { title = dialog.buying and texts.buy_title or texts.split_title })
+    update_item(dialog.item, width - 2 * VGA.Scale.read_size(-4))
     dialog.amount_label:SetText(dialog.buying and texts.split_amount or texts.split_take)
     dialog.price_label:SetText(texts.price)
     dialog.price_label:SetShown(dialog.buying)
     dialog.price:SetShown(dialog.buying)
-    library.update_stepper(dialog.stepper, dialog.amount)
-    dialog.confirm.words = dialog.buying and texts.buy or texts.split_do
-    dialog.confirm.text:SetText(dialog.confirm.words)
-    library.update_dialog(dialog)
-    local _, height = library.update_grid(dialog.grid, read_rows(), width - 2 * library.read_size(-4))
-    dialog:SetSize(width, library.read_dialog_frame_height(dialog) + height)
+    VGA.Stepper.update(dialog.stepper, { number = dialog.amount })
+    VGA.Button.update(dialog.confirm, { words = dialog.buying and texts.buy or texts.split_do })
+    VGA.Window.update(dialog)
+    VGA.Grid.update(dialog.grid, { rows = read_rows(), width = (width - 2 * VGA.Scale.read_size(-4)) or false, start = 0 })
+    local _, height = VGA.Grid.read_size(dialog.grid)
+    dialog:SetSize(width, VGA.Window.read_frame_height(dialog) + height)
 end
 
 local function create_dialog()
-    local texts = library.texts
-    dialog = library.create_dialog("VGAStackSplit", "", { buttons = { { texts.cancel, "plain", render_cancel }, { texts.split_do, "gold", render_confirm } } })
+    local texts = VGA.TEXTS
+    dialog = VGA.Window.create({ name = "VGAStackSplit", title = "", buttons = { { words = texts.cancel, kind = "plain", on_click = render_cancel }, { words = texts.split_do, kind = "gold", on_click = render_confirm } } })
     dialog.cancel, dialog.confirm = dialog.foot.buttons[1], dialog.foot.buttons[2]
     dialog.slot = CreateFrame("Frame", nil, dialog.body)
-    library.create_cell_dress(dialog.slot, { ground = 0, edge = 5 })
-    dialog.slot.ground = dialog.slot.vga_ground
+    VGA.CellDress.create(dialog.slot, { ground = 0, edge = 5 })
     dialog.slot.icon = dialog.slot:CreateTexture(nil, "ARTWORK")
-    dialog.slot.edge = dialog.slot.vga_edge
-    dialog.slot.count = library.create_text(dialog.slot, "figures_figure", colours.ink)
-    dialog.name = library.create_text(dialog.body, "bold", colours.ink)
-    dialog.meta = library.create_text(dialog.body, "small", colours.quiet)
+    dialog.slot.count = VGA.Text.create(dialog.slot, { kind = "figures_figure", colour = colours.ink })
+    dialog.name = VGA.Text.create(dialog.body, { kind = "bold", colour = colours.ink })
+    dialog.meta = VGA.Text.create(dialog.body, { kind = "small", colour = colours.quiet })
     for _, text in ipairs({ dialog.name, dialog.meta }) do
         text:SetWordWrap(false)
         text:SetJustifyH("LEFT")
     end
-    dialog.amount_label = library.create_text(dialog.body, "small", colours.label)
-    dialog.price_label = library.create_text(dialog.body, "small", colours.label)
-    dialog.stepper = library.create_stepper(dialog.body, render_step)
-    dialog.price = library.create_money(dialog.body, colours.ink)
-    dialog.price.kind = "small"
-    dialog.item_grid = library.create_grid(dialog.body, { columns = { SLOT, "rest" }, gap = 10, padding = { 14, 14, 0, 14 }, row = SLOT, y = { "top", "middle" }, cut = { [2] = true } })
+    dialog.amount_label = VGA.Text.create(dialog.body, { kind = "small", colour = colours.label })
+    dialog.price_label = VGA.Text.create(dialog.body, { kind = "small", colour = colours.label })
+    dialog.stepper = VGA.Stepper.create(dialog.body, { on_step = render_step })
+    dialog.price = VGA.Money.create(dialog.body, { colour = colours.ink, kind = "small" })
+    dialog.item_grid = VGA.Grid.create(dialog.body, { columns = { SLOT, "rest" }, gap = 10, padding = { 14, 14, 0, 14 }, row = SLOT, y = { "top", "middle" }, cut = { [2] = true } })
     local top = 14 + SLOT + 6
-    dialog.grid = library.create_grid(dialog.body, { columns = { "rest", "auto" }, gap = 10, padding = { top, 14, 6, 14 }, x = { "left", "right" }, lines = "all" })
-    dialog:SetScript("OnKeyDown", function(self, key) library.update_safely("stack split key", update_key, self, key) end)
+    dialog.grid = VGA.Grid.create(dialog.body, { columns = { "rest", "auto" }, gap = 10, padding = { top, 14, 6, 14 }, x = { "left", "right" }, lines = "all" })
+    dialog:SetScript("OnKeyDown", function(self, key) VGA.Safely.update("stack split key", update_key, self, key) end)
     dialog:Hide()
 end
 
@@ -198,7 +193,7 @@ end
 local function create_hook()
     if not (StackSplitFrame and StackSplitFrame.OpenStackSplitFrame) then return end
     hooksecurefunc(StackSplitFrame, "OpenStackSplitFrame", function(game, most, owner, anchor, anchor_to, bundle)
-        library.update_safely("stack split", render_dialog, game, most, owner, anchor, anchor_to, bundle)
+        VGA.Safely.update("stack split", render_dialog, game, most, owner, anchor, anchor_to, bundle)
     end)
 end
 
@@ -209,4 +204,4 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function() library.update_safely("stack split login", create_on_login) end)
+events:SetScript("OnEvent", function() VGA.Safely.update("stack split login", create_on_login) end)

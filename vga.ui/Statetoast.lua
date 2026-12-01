@@ -4,7 +4,7 @@
 
 -- {K1040} {K1035} {K1034} {K1031} {K1018}
 
-local library = LibVGA
+local VGA = LibVGA
 local SEARCH = "spell"
 local REST_PICTURE = "Interface\\Icons\\Spell_Nature_Sleep"
 local BANNERS = { Horde = "Interface\\Icons\\INV_BannerPVP_01", Alliance = "Interface\\Icons\\INV_BannerPVP_02" }
@@ -16,7 +16,7 @@ local BAGS = 4
 local last = {}
 
 local function render(head, line, picture, kind)
-    library.render_toast({ head = head, line = line, picture = picture, kind = kind })
+    VGA.Toast.render({ head = head, line = line, picture = picture, kind = kind })
 end
 
 local function check_changed(key, now)
@@ -27,7 +27,7 @@ end
 
 local function update_searches()
     if not (C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo) then return end
-    local texts = library.texts
+    local texts = VGA.TEXTS
     for index = 1, C_Minimap.GetNumTrackingTypes() do
         local tracking = C_Minimap.GetTrackingInfo(index)
         if tracking and tracking.type == SEARCH and check_changed("search:" .. tostring(tracking.name), tracking.active == true) then
@@ -42,14 +42,14 @@ local function update_pvp(unit)
     if issecretvalue and issecretvalue(flagged) then return end
     flagged = flagged == true
     if not check_changed("pvp", flagged) then return end
-    local texts = library.texts
+    local texts = VGA.TEXTS
     render(texts.toast_pvp, flagged and texts.pvp_on or texts.pvp_off, BANNERS[UnitFactionGroup and UnitFactionGroup("player") or ""], "pvp")
 end
 
 local function update_rest()
     local resting = IsResting and IsResting() == true
     if not check_changed("rest", resting) then return end
-    local texts = library.texts
+    local texts = VGA.TEXTS
     render(texts.toast_rest, resting and texts.rest_in or texts.rest_out, REST_PICTURE, "rest")
 end
 
@@ -58,7 +58,7 @@ local function update_gear_place(index, place)
     local before = last["gear:" .. index]
     last["gear:" .. index] = status
     if before == nil or status <= before or not GEAR[status] then return end
-    local texts = library.texts
+    local texts = VGA.TEXTS
     local picture = GetInventoryItemTexture and GetInventoryItemTexture("player", place[1])
     render(texts.toast_gear, string.format(texts[GEAR[status]], _G[place[2]] or place[2]), picture, "gear")
 end
@@ -70,7 +70,7 @@ end
 
 local function update_mail()
     local waiting = HasNewMail and HasNewMail() == true
-    if check_changed("mail", waiting) and waiting then render(library.texts.toast_mail, library.texts.mail_new, MAIL_PICTURE, "mail") end
+    if check_changed("mail", waiting) and waiting then render(VGA.TEXTS.toast_mail, VGA.TEXTS.mail_new, MAIL_PICTURE, "mail") end
 end
 
 local function read_free()
@@ -81,7 +81,7 @@ end
 
 local function update_bags()
     local full = read_free() == 0
-    if check_changed("bags", full) and full then render(library.texts.toast_bags, library.texts.bags_full, BAGS_PICTURE, "bags") end
+    if check_changed("bags", full) and full then render(VGA.TEXTS.toast_bags, VGA.TEXTS.bags_full, BAGS_PICTURE, "bags") end
 end
 
 local function update_all()
@@ -96,5 +96,5 @@ end
 local HEARD = { PLAYER_ENTERING_WORLD = update_all, MINIMAP_UPDATE_TRACKING = update_searches, PLAYER_FLAGS_CHANGED = update_pvp, UNIT_FACTION = update_pvp, PLAYER_UPDATE_RESTING = update_rest, UPDATE_INVENTORY_ALERTS = update_gear, UPDATE_PENDING_MAIL = update_mail, BAG_UPDATE_DELAYED = update_bags }
 
 local events = CreateFrame("Frame")
-library.update_events(events, { "PLAYER_ENTERING_WORLD", "MINIMAP_UPDATE_TRACKING", "PLAYER_FLAGS_CHANGED", "UNIT_FACTION", "PLAYER_UPDATE_RESTING", "UPDATE_INVENTORY_ALERTS", "UPDATE_PENDING_MAIL", "BAG_UPDATE_DELAYED" })
-events:SetScript("OnEvent", function(_, event, unit) library.update_safely("state toast " .. event, HEARD[event], unit) end)
+VGA.Events.update(events, { "PLAYER_ENTERING_WORLD", "MINIMAP_UPDATE_TRACKING", "PLAYER_FLAGS_CHANGED", "UNIT_FACTION", "PLAYER_UPDATE_RESTING", "UPDATE_INVENTORY_ALERTS", "UPDATE_PENDING_MAIL", "BAG_UPDATE_DELAYED" })
+events:SetScript("OnEvent", function(_, event, unit) VGA.Safely.update("state toast " .. event, HEARD[event], unit) end)

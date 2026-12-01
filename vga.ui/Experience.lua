@@ -1,11 +1,18 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The experience bar as the accepted draft draws it (manual/view/vga-xp.html, V1a): above it the level and the share in the light ink at the left, the rested bonus white at the right, without one a quiet »kein Bonus«, both set in far enough that the gryphons never cover them, after the level and share, in brackets, the time left to the next level, »Stufe 22 · 71 % (~28 m)«, reckoned from the experience of the last fifteen minutes and refreshed every minute or after every fight as the settings say, the brackets left out whole while no time is known; all three to be switched off; then the frame rate, the world latency and the addons' memory, 60 fps · 42 ms · 38 MB - kept only while every two value groups of the line stand at least sixty-four draft pixels apart, dropping first the frame rate, then the latency, then the memory where the room is short; the level, the money, the bags and the rest always stay (vga.update_experience_status, K1076) -, the memory white below 200 MB, yellow from 200 to red at 300 (K0587), and the money with the accepted coins (manual/view/vga-windows.html), each switched on and off, and the bag slots in use of all, »35/40«, yellow with ten or fewer left, orange with fewer than five, red when none is; the row laid as a table of equal columns over the width between the insets - level with its time, values, money and slots together in one column, parted by a small dot as the system values are, »2 · 7/24«, bonus -, the first column's content left-aligned, the last's right-aligned, every middle one's centred, and a column switched off or not needed gone, the others sharing its room; on its own tab of the settings, its colour chosen from the same seven swatches as the reputation bar's - blue, green, silver, violet, gold, orange, bronze -, the player's choice, blue for experience and green for reputation by default, a choice made earlier kept (K0695); the bar the mage's blue by default, without the fine light streaks - any of the seven as the settings say (K0567, K0695) -, its colour darkened a little towards grey while no rested bonus is left, rounded, in a black line, with ten fine divisions, moving like every other bar of LibVGA; the rested bonus, as the game shows it, a fainter underlay of the bar's colour at 0.3 opacity, swept by the bars' slanted shine at the same opacity whenever it grows - resting in a city, an inn or a camp - reaching beyond the fill as far as the bonus goes. While a faction is watched the bar shows its reputation instead, in a colour of its own chosen from three swatches - the hunter's green by default, gold or our orange, never blue -, hatched with light diagonal strokes: »Ruf« with the standing's name and the share at the left, the faction's name at the right, without a time column - or, as the settings say (»Ruf und Erfahrung: Beide«), both at once, each bar half as high, two pixels apart, the experience above with its texts, the reputation beneath (K0549). Laid by the main bar between its rows. Its colour rows are LibVGA's pictures row (library.create_pictures_row, K0872). Its settings name the choice of two bars plainly, »Zwei Balken (Erfahrung und Ruf)«, a switch: on, experience and the watched reputation in two bars; off, the watched reputation in the one bar instead of experience (K0991).
+-- Scope: The experience bar as the accepted draft draws it (manual/view/vga-xp.html, V1a): above it the level and the share in the light ink at the left, the rested bonus white at the right, without one a quiet »kein Bonus«, both set in far enough that the gryphons never cover them, after the level and share, in brackets, the time left to the next level, »Stufe 22 · 71 % (~28 m)«, reckoned from the experience of the last fifteen minutes and refreshed every minute or after every fight as the settings say, the brackets left out whole while no time is known; all three to be switched off; then the frame rate, the world latency and the addons' memory, 60 fps · 42 ms · 38 MB - kept only while every two value groups of the line stand at least sixty-four draft pixels apart, dropping first the frame rate, then the latency, then the memory where the room is short; the level, the money, the bags and the rest always stay (addon.update_experience_status, K1076) -, the memory white below 200 MB, yellow from 200 to red at 300 (K0587), and the money with the accepted coins (manual/view/vga-windows.html), each switched on and off, and the bag slots in use of all, »35/40«, yellow with ten or fewer left, orange with fewer than five, red when none is; the row laid as a table of equal columns over the width between the insets - level with its time, values, money and slots together in one column, parted by a small dot as the system values are, »2 · 7/24«, bonus -, the first column's content left-aligned, the last's right-aligned, every middle one's centred, and a column switched off or not needed gone, the others sharing its room; on its own tab of the settings, its colour chosen from the same seven swatches as the reputation bar's - blue, green, silver, violet, gold, orange, bronze -, the player's choice, blue for experience and green for reputation by default, a choice made earlier kept (K0695); the bar the mage's blue by default, without the fine light streaks - any of the seven as the settings say (K0567, K0695) -, its colour darkened a little towards grey while no rested bonus is left, rounded, in a black line, with ten fine divisions, moving like every other bar of LibVGA; the rested bonus, as the game shows it, a fainter underlay of the bar's colour at 0.3 opacity, swept by the bars' slanted shine at the same opacity whenever it grows - resting in a city, an inn or a camp - reaching beyond the fill as far as the bonus goes. While a faction is watched the bar shows its reputation instead, in a colour of its own chosen from three swatches - the hunter's green by default, gold or our orange, never blue -, hatched with light diagonal strokes: »Ruf« with the standing's name and the share at the left, the faction's name at the right, without a time column - or, as the settings say (»Ruf und Erfahrung: Beide«), both at once, each bar half as high, two pixels apart, the experience above with its texts, the reputation beneath (K0549). Laid by the main bar between its rows. Its colour rows are LibVGA's pictures row (VGA.Row.create_pictures, K0872). Its settings name the choice of two bars plainly, »Zwei Balken (Erfahrung und Ruf)«, a switch: on, experience and the watched reputation in two bars; off, the watched reputation in the one bar instead of experience (K0991).
 
--- {K1076} {K0991} {K0872} {K0799} {K0789} {K0782} {K0298} {K0300} {K0375} {K0378} {K0383} {K0388} {K0397} {K0404} {K0428} {K0430} {K0437} {K0451} {K0483} {K0516} {K0519} {K0526} {K0531} {K0549} {K0567} {K0587} {K0695}
+-- {K1159} {K1149} {K1146} {K1129} {K1076} {K0991} {K0872} {K0799} {K0789} {K0782} {K0298} {K0300} {K0375} {K0378} {K0383} {K0388} {K0397} {K0404} {K0428} {K0430} {K0437} {K0451} {K0483} {K0516} {K0519} {K0526} {K0531} {K0549} {K0567} {K0587} {K0695}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
+VGA.Settings.create({ key = "xp_labels", default = "on", lays = "all" })
+VGA.Settings.create({ key = "xp_system", default = "on", lays = "all" })
+VGA.Settings.create({ key = "xp_money", default = "on", lays = "all" })
+VGA.Settings.create({ key = "xp_colour", default = "mage", lays = "all" })
+VGA.Settings.create({ key = "reputation_colour", default = "hunter", lays = "all" })
+VGA.Settings.create({ key = "xp_both", default = "one", lays = "all" })
+VGA.Settings.create({ key = "xp_pace", default = "minute", lays = "all" })
 local DIVISIONS = 10
 local INSET = 40
 local STATUS_ROOM = 64
@@ -32,11 +39,11 @@ local MEMORY_RED = 300
 local MEMORY_EVERY = 10
 local memory = { used = 0, read = 0 }
 
-local read_draft = library.read_draft_size
+local read_draft = VGA.Scale.read_draft_size
 
 local function create_hatch(bar)
     local hatch = bar:CreateTexture(nil, "ARTWORK", nil, 2)
-    hatch:SetTexture(library.media .. "Hatch", "REPEAT", "REPEAT")
+    hatch:SetTexture(VGA.MEDIA .. "Hatch", "REPEAT", "REPEAT")
     hatch:SetHorizTile(true)
     hatch:SetVertTile(true)
     hatch:SetAllPoints(bar:GetStatusBarTexture())
@@ -44,20 +51,20 @@ local function create_hatch(bar)
     return hatch
 end
 
-function vga.create_experience(parent)
+function addon.create_experience(parent)
     local block = CreateFrame("Frame", nil, parent)
-    block.level = library.create_text(block, "figures_body", LABEL)
-    block.bonus = library.create_text(block, "figures_body", LABEL)
-    block.system = library.create_text(block, "figures_body", LABEL)
+    block.level = VGA.Text.create(block, { kind = "figures_body", colour = LABEL })
+    block.bonus = VGA.Text.create(block, { kind = "figures_body", colour = LABEL })
+    block.system = VGA.Text.create(block, { kind = "figures_body", colour = LABEL })
     block.system:SetJustifyH("CENTER")
     block.purse = CreateFrame("Frame", nil, block)
-    block.money = library.create_money(block.purse, LABEL)
-    block.dot = library.create_text(block.purse, "body", LABEL)
+    block.money = VGA.Money.create(block.purse, { colour = LABEL })
+    block.dot = VGA.Text.create(block.purse, { kind = "body", colour = LABEL })
     block.dot:SetText("·")
-    block.slots = library.create_text(block.purse, "figures_body", LABEL)
+    block.slots = VGA.Text.create(block.purse, { kind = "figures_body", colour = LABEL })
     block.cells = { block.level, block.system, block.purse, block.bonus }
-    vga.experience_block = block
-    block.bar = library.create_bar(block, "gold")
+    addon.experience_block = block
+    block.bar = VGA.Bar.create(block, { kind = "gold" })
     block.divisions = {}
     for index = 1, DIVISIONS - 1 do
         local division = block.bar:CreateTexture(nil, "OVERLAY", nil, 1)
@@ -65,20 +72,20 @@ function vga.create_experience(parent)
         block.divisions[index] = division
     end
     block.hatch = create_hatch(block.bar)
-    block.second = library.create_bar(block, "hunter")
+    block.second = VGA.Bar.create(block, { kind = "hunter" })
     block.second.hatch = create_hatch(block.second)
     block.second:Hide()
-    block.rested = library.create_fill(block.bar, { shine = true })
+    block.rested = VGA.Fill.create(block.bar, { shine = true })
     block.rested:SetAllPoints()
     block.rested.shine:SetAlpha(RESTED_ALPHA)
     block.rested.shine:Hide()
-    vga.create_experience_tips(block)
-    block:SetScript("OnSizeChanged", vga.update_experience)
+    addon.create_experience_tips(block)
+    block:SetScript("OnSizeChanged", addon.update_experience)
     return block
 end
 
-function vga.read_experience_labels()
-    return LibVGASettings.xp_labels ~= "off"
+function addon.read_experience_labels()
+    return VGA.Settings.read("xp_labels") ~= "off"
 end
 
 local function read_memory()
@@ -142,10 +149,11 @@ local function read_slots_colour(free)
 end
 
 local function update_purse(block)
-    block.dot:SetFontObject(library.read_frame_font("body"))
-    block.purse.grid = block.purse.grid or library.create_grid(block.purse, { columns = { "auto", "auto", "auto" }, gap = PURSE_APART, y = "top", row = 0 })
-    local width = library.update_grid(block.purse.grid, { { block.money, block.dot, block.slots } })
-    block.purse:SetSize(width, library.read_size(0) + read_draft(5))
+    block.dot:SetFontObject(VGA.Face.read_frame_font("body"))
+    block.purse.grid = block.purse.grid or VGA.Grid.create(block.purse, { columns = { "auto", "auto", "auto" }, gap = PURSE_APART, y = "top", row = 0 })
+    VGA.Grid.update(block.purse.grid, { rows = { { block.money, block.dot, block.slots } }, width = false, start = 0 })
+    local width = VGA.Grid.read_size(block.purse.grid)
+    block.purse:SetSize(width, VGA.Scale.read_size(0) + read_draft(5))
 end
 
 local function read_cell_width(cell)
@@ -158,7 +166,7 @@ local function read_cell_x(index, count)
     return "middle"
 end
 
-function vga.read_status_gaps(block)
+function addon.read_status_gaps(block)
     local shown = {}
     for _, cell in ipairs(block.cells) do
         if cell:IsShown() then shown[#shown + 1] = cell end
@@ -177,7 +185,7 @@ function vga.read_status_gaps(block)
 end
 
 local function check_status_room(block)
-    for _, gap in ipairs(vga.read_status_gaps(block)) do
+    for _, gap in ipairs(addon.read_status_gaps(block)) do
         if gap < read_draft(STATUS_ROOM) then return false end
     end
     return true
@@ -188,16 +196,15 @@ local function update_columns(block)
     for _, cell in ipairs(block.cells) do
         if cell:IsShown() then shown[#shown + 1] = cell end
     end
-    block.money:SetHeight(library.read_size(0) + read_draft(5))
+    block.money:SetHeight(VGA.Scale.read_size(0) + read_draft(5))
     for index in ipairs(shown) do columns[index], aligned[index] = "rest", read_cell_x(index, #shown) end
-    block.columns_grid = block.columns_grid or library.create_grid(block, { padding = { 0, INSET, 0, INSET }, y = "top", row = 0 })
-    block.columns_grid.plan.columns, block.columns_grid.plan.x = columns, aligned
-    library.update_grid(block.columns_grid, { shown }, block:GetWidth() or 0)
+    block.columns_grid = block.columns_grid or VGA.Grid.create(block, { padding = { 0, INSET, 0, INSET }, y = "top", row = 0 })
+    VGA.Grid.update(block.columns_grid, { columns = columns, x = aligned, rows = { shown }, width = (block:GetWidth() or 0) or false, start = 0 })
 end
 
 
-function vga.update_experience_status(block)
-    local wanted = vga.read_experience_labels() and LibVGASettings.xp_system ~= "off"
+function addon.update_experience_status(block)
+    local wanted = addon.read_experience_labels() and VGA.Settings.read("xp_system") ~= "off"
     for kept = SYSTEM_PARTS, 0, -1 do
         block.system:SetShown(wanted and kept > 0)
         if kept > 0 then block.system:SetText(render_system(kept)) end
@@ -208,16 +215,16 @@ end
 
 local function update_extras(block)
     if not block then return end
-    local shown = vga.read_experience_labels()
-    block.system:SetShown(shown and LibVGASettings.xp_system ~= "off")
-    block.purse:SetShown(shown and LibVGASettings.xp_money ~= "off")
-    library.update_money(block.money, GetMoney())
-    block.slots:SetFontObject(library.read_frame_font("figures_body"))
-    local used, total = vga.read_bag_slots()
+    local shown = addon.read_experience_labels()
+    block.system:SetShown(shown and VGA.Settings.read("xp_system") ~= "off")
+    block.purse:SetShown(shown and VGA.Settings.read("xp_money") ~= "off")
+    VGA.Money.update(block.money, { copper = GetMoney() })
+    block.slots:SetFontObject(VGA.Face.read_frame_font("figures_body"))
+    local used, total = addon.read_bag_slots()
     block.slots:SetText(string.format("%d/%d", used, total))
     block.slots:SetTextColor(unpack(read_slots_colour(total - used)))
     update_purse(block)
-    vga.update_experience_status(block)
+    addon.update_experience_status(block)
 end
 
 local function read_shade(chosen, fallback)
@@ -228,58 +235,63 @@ local function read_shade(chosen, fallback)
     return read_shade(fallback, fallback)
 end
 
-function vga.read_experience_shade()
-    return read_shade(LibVGASettings.xp_colour, "mage")
+function addon.read_experience_shade()
+    return read_shade(VGA.Settings.read("xp_colour"), "mage")
 end
 
-function vga.read_reputation_shade()
-    return read_shade(LibVGASettings.reputation_colour, "hunter")
+function addon.read_reputation_shade()
+    return read_shade(VGA.Settings.read("reputation_colour"), "hunter")
 end
 
 local function create_shade_row(page, title, shades, chosen, key)
     local swatches = {}
     for index, shade in ipairs(shades) do swatches[index] = { colour = SWATCHES[shade] } end
-    return library.create_pictures_row(page, title, swatches, chosen, function(index)
-        library.update_choice_setting(key, shades[index])
-    end, "swatch")
+    local function write_shade(_, index)
+        VGA.Settings.write(key, shades[index])
+    end
+    return VGA.Row.create(page, { label = title, control = VGA.PictureChoice, plan = { items = swatches, chosen = chosen, on_choose = write_shade, kind = "swatch" } })
 end
 
 local function check_loose()
-    return LibVGASettings.mainbar_form == "loose"
+    return VGA.Settings.read("mainbar_form") == "loose"
 end
 
-local function write_both(index)
-    library.update_choice_setting("xp_both", index == 1 and "both" or "one")
+local function write_both(_, on)
+    VGA.Settings.write("xp_both", on and "both" or "one")
 end
 
 local function create_experience_page(page)
-    local texts = library.texts
+    local texts = VGA.TEXTS
+    local function write_xp_labels(_, on)
+        VGA.Settings.write("xp_labels", on and "on" or "off")
+    end
+    local function write_system_values(_, on)
+        VGA.Settings.write("xp_system", on and "on" or "off")
+    end
+    local function write_money(_, on)
+        VGA.Settings.write("xp_money", on and "on" or "off")
+    end
+    local function write_xp_time(_, index)
+        VGA.Settings.write("xp_pace", index == 2 and "fight" or "minute")
+    end
     page.rows = {
-        library.create_choice_row(page, texts.xp_labels, { texts.on, texts.off }, vga.read_experience_labels() and 1 or 2, function(index)
-            library.update_choice_setting("xp_labels", index == 1 and "on" or "off")
-        end),
-        library.create_choice_row(page, texts.system_values, { texts.on, texts.off }, LibVGASettings.xp_system == "off" and 2 or 1, function(index)
-            library.update_choice_setting("xp_system", index == 1 and "on" or "off")
-        end),
-        library.create_choice_row(page, texts.money, { texts.on, texts.off }, LibVGASettings.xp_money == "off" and 2 or 1, function(index)
-            library.update_choice_setting("xp_money", index == 1 and "on" or "off")
-        end),
-        create_shade_row(page, texts.xp_colour, SHADES, vga.read_experience_shade(), "xp_colour"),
-        create_shade_row(page, texts.reputation_colour, SHADES, vga.read_reputation_shade(), "reputation_colour"),
-        library.create_choice_row(page, texts.xp_and_reputation, { texts.on, texts.off }, LibVGASettings.xp_both == "both" and 1 or 2, write_both),
-        library.create_choice_row(page, texts.xp_time, { texts.every_minute, texts.after_fight }, LibVGASettings.xp_pace == "fight" and 2 or 1, function(index)
-            library.update_choice_setting("xp_pace", index == 2 and "fight" or "minute")
-        end),
+        VGA.Row.create(page, { label = texts.xp_labels, control = VGA.Switch, plan = { on = addon.read_experience_labels(), on_change = write_xp_labels } }),
+        VGA.Row.create(page, { label = texts.system_values, control = VGA.Switch, plan = { on = VGA.Settings.read("xp_system") ~= "off", on_change = write_system_values } }),
+        VGA.Row.create(page, { label = texts.money, control = VGA.Switch, plan = { on = VGA.Settings.read("xp_money") ~= "off", on_change = write_money } }),
+        create_shade_row(page, texts.xp_colour, SHADES, addon.read_experience_shade(), "xp_colour"),
+        create_shade_row(page, texts.reputation_colour, SHADES, addon.read_reputation_shade(), "reputation_colour"),
+        VGA.Row.create(page, { label = texts.xp_and_reputation, control = VGA.Switch, plan = { on = VGA.Settings.read("xp_both") == "both", on_change = write_both } }),
+        VGA.Row.create(page, { label = texts.xp_time, control = VGA.Choice, plan = { labels = { texts.every_minute, texts.after_fight }, chosen = VGA.Settings.read("xp_pace") == "fight" and 2 or 1, on_choose = write_xp_time } }),
     }
-    for _, row in ipairs(library.create_widget_rows(page, "experience", {
+    for _, row in ipairs(VGA.WidgetRows.create(page, { page_key = "experience", entries = {
         { key = "xpbar", title = texts.xp_bar, sized = true, when = check_loose },
-    })) do page.rows[#page.rows + 1] = row end
+    } })) do page.rows[#page.rows + 1] = row end
 end
 
-library.create_element("experience", { title = library.texts.experience, icon = "TabExperience", tab = create_experience_page })
+VGA.Module.create({ key = "experience", title = VGA.TEXTS.experience, icon = "TabExperience", tab = create_experience_page })
 
-function vga.read_experience_height()
-    return (vga.read_experience_labels() and library.read_size(0) + read_draft(5) or 0) + read_draft(14)
+function addon.read_experience_height()
+    return (addon.read_experience_labels() and VGA.Scale.read_size(0) + read_draft(5) or 0) + read_draft(14)
 end
 
 local function update_marks(block, height)
@@ -296,10 +308,10 @@ local function read_mixed(colour, other, share)
 end
 
 local function update_fill(block, shade, spent)
-    local top, bottom = library.read_bar_colours(shade)
+    local top, bottom = VGA.Bar.read_colours(shade)
     local share = spent and SPENT_SHARE or 0
-    library.update_fill_colour(block.bar, read_mixed(top, SPENT_GREY, share), read_mixed(bottom, SPENT_GREY, share))
-    library.update_fill_colour(block.rested, top, nil, RESTED_ALPHA)
+    VGA.Fill.update(block.bar, { top = read_mixed(top, SPENT_GREY, share), bottom = (read_mixed(bottom, SPENT_GREY, share)) or false, alpha = 1 })
+    VGA.Fill.update(block.rested, { top = top, bottom = false, alpha = RESTED_ALPHA })
 end
 
 local function read_reputation()
@@ -315,7 +327,7 @@ local function read_reputation()
     return nil
 end
 
-vga.read_watched_reputation = read_reputation
+addon.read_watched_reputation = read_reputation
 
 local function read_standing_name(reaction)
     return _G["FACTION_STANDING_LABEL" .. tostring(reaction)] or ""
@@ -323,20 +335,20 @@ end
 
 local function update_reputation_texts(block, faction)
     local share = faction.most > 0 and math.min(faction.have / faction.most, 1) or 1
-    block.level:SetText(string.format("%s %s · %d %%", library.texts.reputation_short, read_standing_name(faction.reaction), math.floor(share * 100)))
+    block.level:SetText(string.format("%s %s · %d %%", VGA.TEXTS.reputation_short, read_standing_name(faction.reaction), math.floor(share * 100)))
     block.bonus:SetText(faction.name)
     block.bonus:SetTextColor(unpack(LABEL))
 end
 
 local function update_progress(block, faction, most, bonus)
-    local _, shade = (faction and vga.read_reputation_shade or vga.read_experience_shade)()
-    library.update_bar_kind(block.bar, shade)
+    local _, shade = (faction and addon.read_reputation_shade or addon.read_experience_shade)()
+    VGA.Bar.update(block.bar, { kind = shade })
     block.mode = faction and "reputation" or "experience"
     block.hatch:SetShown(faction ~= nil)
     if faction then
         update_fill(block, shade, false)
         block.rested:Hide()
-        library.update_bar_value(block.bar, faction.most > 0 and faction.have or 1, faction.most > 0 and faction.most or 1)
+        VGA.Bar.update_value(block.bar, faction.most > 0 and faction.have or 1, faction.most > 0 and faction.most or 1)
         return
     end
     update_fill(block, shade, bonus <= 0)
@@ -345,52 +357,52 @@ local function update_progress(block, faction, most, bonus)
     block.rested:SetMinMaxValues(0, most)
     local rested = math.min(have + bonus * most, most)
     block.rested:SetValue(rested)
-    if bonus > 0 and block.rested_was and rested > block.rested_was then library.render_bar_shine(block.rested) end
+    if bonus > 0 and block.rested_was and rested > block.rested_was then VGA.Bar.render_shine(block.rested) end
     block.rested_was = bonus > 0 and rested or nil
     block.rested:SetFrameLevel(math.max(0, block.bar:GetFrameLevel() - 1))
-    library.update_bar_value(block.bar, have, most)
+    VGA.Bar.update_value(block.bar, have, most)
 end
 
 local function update_second(block, faction, height)
     local second = block.second
     second:SetShown(faction ~= nil)
     if not faction then return end
-    local _, shade = vga.read_reputation_shade()
+    local _, shade = addon.read_reputation_shade()
     second:ClearAllPoints()
     second:SetPoint("BOTTOMLEFT")
     second:SetPoint("BOTTOMRIGHT")
     second:SetHeight(height)
-    library.update_bar_shape(second, math.min(read_draft(4), math.floor(height / 2)))
-    library.update_bar_kind(second, shade)
+    VGA.Bar.update(second, { radius = math.min(read_draft(4), math.floor(height / 2)) })
+    VGA.Bar.update(second, { kind = shade })
     second.hatch:Show()
-    library.update_bar_value(second, faction.most > 0 and faction.have or 1, faction.most > 0 and faction.most or 1)
+    VGA.Bar.update_value(second, faction.most > 0 and faction.have or 1, faction.most > 0 and faction.most or 1)
 end
 
 
 
-function vga.update_experience(block)
+function addon.update_experience(block)
     local most = UnitXPMax("player") or 0
     block:SetShown(most > 0)
     if most <= 0 then return end
     local height = read_draft(14)
     local share = math.min((UnitXP("player") or 0) / most, 1)
     local bonus = (GetXPExhaustion() or 0) / most
-    block.level:SetFontObject(library.read_frame_font("figures_body"))
-    block.bonus:SetFontObject(library.read_frame_font("figures_body"))
+    block.level:SetFontObject(VGA.Face.read_frame_font("figures_body"))
+    block.bonus:SetFontObject(VGA.Face.read_frame_font("figures_body"))
     local watched = read_reputation()
-    local both = watched ~= nil and LibVGASettings.xp_both == "both"
+    local both = watched ~= nil and VGA.Settings.read("xp_both") == "both"
     local faction = not both and watched or nil
-    block.level:SetShown(vga.read_experience_labels())
-    block.bonus:SetShown(vga.read_experience_labels())
-    block.system:SetFontObject(library.read_frame_font("figures_body"))
+    block.level:SetShown(addon.read_experience_labels())
+    block.bonus:SetShown(addon.read_experience_labels())
+    block.system:SetFontObject(VGA.Face.read_frame_font("figures_body"))
     update_extras(block)
     if faction then
         update_reputation_texts(block, faction)
     else
         local estimate = block.estimate and string.format(" (%s)", block.estimate) or ""
-        block.level:SetText(string.format("%s %d · %d %%%s", library.texts.level_short, UnitLevel("player") or 0, math.floor(share * 100), estimate))
-        block.bonus:SetText(bonus > 0 and string.format("%s +%d %%", library.texts.rested, math.floor(bonus * 100 + 0.5)) or library.texts.no_bonus)
-        block.bonus:SetTextColor(unpack(bonus > 0 and LABEL or library.colours.quiet))
+        block.level:SetText(string.format("%s %d · %d %%%s", VGA.TEXTS.level_short, UnitLevel("player") or 0, math.floor(share * 100), estimate))
+        block.bonus:SetText(bonus > 0 and string.format("%s +%d %%", VGA.TEXTS.rested, math.floor(bonus * 100 + 0.5)) or VGA.TEXTS.no_bonus)
+        block.bonus:SetTextColor(unpack(bonus > 0 and LABEL or VGA.COLOURS.quiet))
     end
     update_columns(block)
     local half = both and math.floor((height - BOTH_GAP) / 2) or height
@@ -398,14 +410,14 @@ function vga.update_experience(block)
     block.bar:SetPoint("BOTTOMLEFT", 0, both and half + BOTH_GAP or 0)
     block.bar:SetPoint("BOTTOMRIGHT", 0, both and half + BOTH_GAP or 0)
     block.bar:SetHeight(half)
-    library.update_bar_shape(block.bar, math.min(read_draft(4), math.floor(half / 2)))
+    VGA.Bar.update(block.bar, { radius = math.min(read_draft(4), math.floor(half / 2)) })
     update_progress(block, faction, most, bonus)
     update_marks(block, half)
     update_second(block, both and watched or nil, half)
 end
 
 local function render_left(seconds)
-    local texts = library.texts
+    local texts = VGA.TEXTS
     local hours, minutes = math.floor(seconds / 3600), math.ceil((seconds % 3600) / MINUTE)
     if hours > 0 then return string.format("~%d %s %d %s", hours, texts.hours, minutes, texts.minutes) end
     return string.format("~%d %s", math.max(minutes, 1), texts.minutes)
@@ -420,7 +432,7 @@ local function read_window_total(list, now)
 end
 
 local function update_estimate()
-    local block = vga.experience_block
+    local block = addon.experience_block
     if not block then return end
     local now = GetTime()
     if read_reputation() then return end
@@ -428,7 +440,7 @@ local function update_estimate()
     local elapsed = math.min(WINDOW, now - (seen.since or now))
     local most, have = UnitXPMax("player") or 0, UnitXP("player") or 0
     block.estimate = most > 0 and elapsed > 0 and total > 0 and render_left((most - have) / (total / elapsed)) or nil
-    vga.update_experience(block)
+    addon.update_experience(block)
 end
 
 local function write_gain()
@@ -441,7 +453,7 @@ local function write_gain()
 end
 
 local function update_faction()
-    if vga.experience_block then vga.update_experience(vga.experience_block) end
+    if addon.experience_block then addon.update_experience(addon.experience_block) end
     update_estimate()
 end
 
@@ -451,21 +463,21 @@ events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
         seen.since = GetTime()
         write_gain()
-        C_Timer.After(1, function() library.update_safely("experience estimate", update_estimate) end)
-        C_Timer.NewTicker(1, function() library.update_safely("experience values", update_extras, vga.experience_block) end)
+        C_Timer.After(1, function() VGA.Safely.update("experience estimate", update_estimate) end)
+        C_Timer.NewTicker(1, function() VGA.Safely.update("experience values", update_extras, addon.experience_block) end)
         C_Timer.NewTicker(MINUTE, function()
-            if LibVGASettings.xp_pace ~= "fight" then library.update_safely("experience estimate", update_estimate) end
+            if VGA.Settings.read("xp_pace") ~= "fight" then VGA.Safely.update("experience estimate", update_estimate) end
         end)
     elseif event == "PLAYER_XP_UPDATE" then
         write_gain()
     elseif event == "UPDATE_FACTION" then
-        library.update_safely("experience reputation", update_faction)
+        VGA.Safely.update("experience reputation", update_faction)
     elseif event == "PLAYER_MONEY" then
-        library.update_safely("experience money", update_extras, vga.experience_block)
-    elseif LibVGASettings.xp_pace == "fight" then
-        library.update_safely("experience estimate", update_estimate)
+        VGA.Safely.update("experience money", update_extras, addon.experience_block)
+    elseif VGA.Settings.read("xp_pace") == "fight" then
+        VGA.Safely.update("experience estimate", update_estimate)
     end
 end)
 
-vga.read_system, vga.read_warning_colour = read_system, read_warning_colour
-vga.read_memory_warning = read_memory_warning
+addon.read_system, addon.read_warning_colour = read_system, read_warning_colour
+addon.read_memory_warning = read_memory_warning

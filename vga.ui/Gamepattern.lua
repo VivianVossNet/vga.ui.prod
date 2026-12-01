@@ -4,7 +4,7 @@
 
 -- {K1037} {K1036}
 
-local _, vga = ...
+local _, addon = ...
 local MAGIC = "[%(%)%.%[%]%*%+%-%?%^%$]"
 local made = {}
 
@@ -24,7 +24,7 @@ local function read_made(format)
     return made[format]
 end
 
-function vga.read_game_sentence(format, message)
+function addon.read_game_sentence(format, message)
     if type(format) ~= "string" or type(message) ~= "string" then return nil end
     if issecretvalue and issecretvalue(message) then return nil end
     local shape = read_made(format)

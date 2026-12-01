@@ -4,13 +4,13 @@
 
 -- {K1039} {K1038} {K1035}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
 local LINES = { "LE_GAME_ERR_QUEST_ADD_KILL_SII", "LE_GAME_ERR_QUEST_ADD_ITEM_SII", "LE_GAME_ERR_QUEST_ADD_FOUND_SII", "LE_GAME_ERR_QUEST_ADD_PLAYER_KILL_SII", "LE_GAME_ERR_QUEST_OBJECTIVE_COMPLETE_S", "LE_GAME_ERR_QUEST_UNKNOWN_COMPLETE" }
 local counts
 
 local function render_step(entry, index, objective)
-    library.render_toast({ head = entry.title, line = objective.text, picture = library.media .. library.read_sign_picture("offer"), kind = "quest", key = "progress:" .. entry.questID .. ":" .. index, done = objective.finished == true })
+    VGA.Toast.render({ head = entry.title, line = objective.text, picture = VGA.MEDIA .. VGA.Sign.read_picture("offer"), kind = "quest", key = "progress:" .. entry.questID .. ":" .. index, done = objective.finished == true })
 end
 
 local function read_steps(entry, now, told)
@@ -22,7 +22,7 @@ local function read_steps(entry, now, told)
 end
 
 local function update_progress()
-    vga.update_game_lines("quest", LINES)
+    addon.update_game_lines("quest", LINES)
     local now = {}
     for index = 1, C_QuestLog.GetNumQuestLogEntries() or 0 do
         local entry = C_QuestLog.GetInfo(index)
@@ -32,5 +32,5 @@ local function update_progress()
 end
 
 local events = CreateFrame("Frame")
-library.update_events(events, { "QUEST_LOG_UPDATE" })
-events:SetScript("OnEvent", function() library.update_safely("quest progress", update_progress) end)
+VGA.Events.update(events, { "QUEST_LOG_UPDATE" })
+events:SetScript("OnEvent", function() VGA.Safely.update("quest progress", update_progress) end)

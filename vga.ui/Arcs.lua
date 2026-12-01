@@ -1,11 +1,17 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: Two transparent arcs either side of the character, wide enough to clear it and centred on its middle, as manual/view/vga-hud.html draws them (D): twelve segments each, lit one by one - or, as the settings say (arc_shape), half arcs, half as high, of six segments for the same values, the beads closer together -; behind each arc, as the settings say (»Rahmen«, off by default), a broad stroke of the frames' own ground and opacity, rounded at its ends, eight draft pixels clear of the segments and beads all round, so the arc reads on a light ground (K0563) - since K0699 the frame of every vga.ui window bent round the figure, after the UX adviser's draft manual/view/vga-arcs-band.html (variant 3): one band of equal width, 119 to 181 draft units about the centre, the segments centred in it, running ten degrees past the arc's ends, its ends cut towards the centre with the frames' corners of eight units, the frames' black edge and line and ground drawn in Media/ArcBandFull and ArcBandHalf at the frames' opacity, the gold corner three and a half units inside its foot; its opacity the arcs' own, set by the slider »Hintergrund« beneath »Rahmen«, else the frames' (K0701); an arc with nothing to show fades slowly out, each on its own, and back in when it has. Each side shows what the settings choose - the range, the threat, the target's cast or its health, the player's own health - filled in green as the target's, with or without a target -, the player's own resource, named as the game names the class's power - Mana, Wut, Energie, for a druid all three -, filling the arc in the power bar's colour, with or without a target, a rogue's or cat's combo points as five beads beside it, lit in VGA's orange when earned -, or nothing -, by default the range at the left and the threat at the right. The range to an attackable target filling from its foot as the target comes nearer - the distance known in steps by the game's own range checks - the player's harmful spells and a few items, each at the range the game gives its spell, and the interact distances of 10 and 28 yards -, shown as the smallest step the target stands within, »>« before the largest when beyond it -, its lit segments in one colour that tells the reach - red when the target stands near, through orange and yellow to a deep green at the edge of the best range of the player's class, by the steps' yards -; every segment grey where it stands beyond that range or beyond every step; the threat drawn from the target fills in red alone, only the number of lit segments telling how much (K0751), the health in green, each segment set by the game from the value even where it is secret; the target's cast fills as it runs, gold while it can be interrupted, grey while not, its spell's name at the head - for the moment to interrupt; while the game keeps the cast's times secret, in a fight, its share is the game's own (the cast's duration object, EvaluateElapsedPercent, or EvaluateRemainingPercent for a channel, scaled to a hundred), each segment lit by the game past its threshold, as the cast bar runs by the game's timer, the name written first so a refusal later never leaves it blank (K0709). Each arc's value stands at its head or its foot, or not at all, as the settings say. At each arc's foot a small gold corner, the only part of the arcs that takes the mouse, opens the settings on the arcs' tab, where every change shows live; there each arc is one row with a pop-up menu whose sections are »Ich« - the resource, the own health - and »Ziel« - range, threat, cast, health -, then none (K0564, K0565). Free to be placed while arranging. As the settings say (»Sichtbar«, »Im Kampf« by default), out of combat both arcs fade slowly out, over three seconds, and ask the game for nothing while they are faded - they read their values only in a fight, with »Immer« or while previewed (K0989) -, and show at once, without a fade, the moment a fight begins; with »Immer« they stand as before; an arc's preview eye shows it out of combat too (K0675). Each arc's gold corner fades with its arc and takes no mouse while the arc is gone (K0677). Its settings rows with a popup or a slider are LibVGA's (library.create_popup_row, library.create_slider_row, K0872).
+-- Scope: Two transparent arcs either side of the character, wide enough to clear it and centred on its middle, as manual/view/vga-hud.html draws them (D): twelve segments each, lit one by one - or, as the settings say (arc_shape), half arcs, half as high, of six segments for the same values, the beads closer together -; behind each arc, as the settings say (»Rahmen«, off by default), a broad stroke of the frames' own ground and opacity, rounded at its ends, eight draft pixels clear of the segments and beads all round, so the arc reads on a light ground (K0563) - since K0699 the frame of every vga.ui window bent round the figure, after the UX adviser's draft manual/view/vga-arcs-band.html (variant 3): one band of equal width, 119 to 181 draft units about the centre, the segments centred in it, running ten degrees past the arc's ends, its ends cut towards the centre with the frames' corners of eight units, the frames' black edge and line and ground drawn in Media/ArcBandFull and ArcBandHalf at the frames' opacity, the gold corner three and a half units inside its foot; its opacity the arcs' own, set by the slider »Hintergrund« beneath »Rahmen«, else the frames' (K0701); an arc with nothing to show fades slowly out, each on its own, and back in when it has. Each side shows what the settings choose - the range, the threat, the target's cast or its health, the player's own health - filled in green as the target's, with or without a target -, the player's own resource, named as the game names the class's power - Mana, Wut, Energie, for a druid all three -, filling the arc in the power bar's colour, with or without a target, a rogue's or cat's combo points as five beads beside it, lit in VGA's orange when earned -, or nothing -, by default the range at the left and the threat at the right. The range to an attackable target filling from its foot as the target comes nearer - the distance known in steps by the game's own range checks - the player's harmful spells and a few items, each at the range the game gives its spell, and the interact distances of 10 and 28 yards -, shown as the smallest step the target stands within, »>« before the largest when beyond it -, its lit segments in one colour that tells the reach - red when the target stands near, through orange and yellow to a deep green at the edge of the best range of the player's class, by the steps' yards -; every segment grey where it stands beyond that range or beyond every step; the threat drawn from the target fills in red alone, only the number of lit segments telling how much (K0751), the health in green, each segment set by the game from the value even where it is secret; the target's cast fills as it runs, gold while it can be interrupted, grey while not, its spell's name at the head - for the moment to interrupt; while the game keeps the cast's times secret, in a fight, its share is the game's own (the cast's duration object, EvaluateElapsedPercent, or EvaluateRemainingPercent for a channel, scaled to a hundred), each segment lit by the game past its threshold, as the cast bar runs by the game's timer, the name written first so a refusal later never leaves it blank (K0709). Each arc's value stands at its head or its foot, or not at all, as the settings say. At each arc's foot a small gold corner, the only part of the arcs that takes the mouse, opens the settings on the arcs' tab, where every change shows live; there each arc is one row with a pop-up menu whose sections are »Ich« - the resource, the own health - and »Ziel« - range, threat, cast, health -, then none (K0564, K0565). Free to be placed while arranging. As the settings say (»Sichtbar«, »Im Kampf« by default), out of combat both arcs fade slowly out, over three seconds, and ask the game for nothing while they are faded - they read their values only in a fight, with »Immer« or while previewed (K0989) -, and show at once, without a fade, the moment a fight begins; with »Immer« they stand as before; an arc's preview eye shows it out of combat too (K0675). Each arc's gold corner fades with its arc and takes no mouse while the arc is gone (K0677). Its settings rows with a popup or a slider are LibVGA's (VGA.Row.create_popup, VGA.Row.create_slider, K0872).
 
--- {K0989} {K0872} {K0789} {K0782} {K0751} {K0392} {K0393} {K0395} {K0400} {K0416} {K0417} {K0418} {K0501} {K0502} {K0563} {K0564} {K0574} {K0581} {K0582} {K0583} {K0699} {K0701} {K0709} {K0675} {K0677}
+-- {K1159} {K1154} {K1146} {K1142} {K1129} {K0989} {K0872} {K0789} {K0782} {K0751} {K0392} {K0393} {K0395} {K0400} {K0416} {K0417} {K0418} {K0501} {K0502} {K0563} {K0564} {K0574} {K0581} {K0582} {K0583} {K0699} {K0701} {K0709} {K0675} {K0677}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
+VGA.Settings.create({ key = "arc_left", default = "range", lays = "all" })
+VGA.Settings.create({ key = "arc_right", default = "threat", lays = "all" })
+VGA.Settings.create({ key = "arc_shape", default = "full", lays = "all" })
+VGA.Settings.create({ key = "arc_band", default = "off", lays = "all" })
+VGA.Settings.create({ key = "arc_values", default = "top", lays = "all" })
+VGA.Settings.create({ key = "arc_shown", default = "combat", lays = "all" })
 local SEGMENTS = 12
 local SPAN = 120
 local RADIUS = 150
@@ -39,7 +45,7 @@ local previews = {}
 local checks = {}
 local arcs
 
-local read_draft = library.read_draft_size
+local read_draft = VGA.Scale.read_draft_size
 
 local function read_mix(from, to, share)
     return { from[1] + (to[1] - from[1]) * share, from[2] + (to[2] - from[2]) * share, from[3] + (to[3] - from[3]) * share }
@@ -53,11 +59,11 @@ local function read_range_colour(yards, best_yards, best)
 end
 
 local function create_segment(side)
-    local segment = library.create_fill(side, { picture = library.media .. "ArcSegment" })
+    local segment = VGA.Fill.create(side, { picture = VGA.MEDIA .. "ArcSegment" })
     segment:SetMinMaxValues(0, STEP)
     segment:SetValue(0)
     segment.track = segment:CreateTexture(nil, "BACKGROUND")
-    segment.track:SetTexture(library.media .. "ArcSegment")
+    segment.track:SetTexture(VGA.MEDIA .. "ArcSegment")
     segment.track:SetAllPoints()
     segment.track:SetVertexColor(TRACK[1], TRACK[2], TRACK[3], TRACK[4])
     return segment
@@ -82,11 +88,11 @@ local function update_fade(side, elapsed)
 end
 
 local function read_count()
-    return LibVGASettings.arc_shape == "half" and SEGMENTS / 2 or SEGMENTS
+    return VGA.Settings.read("arc_shape") == "half" and SEGMENTS / 2 or SEGMENTS
 end
 
 local function read_span()
-    return LibVGASettings.arc_shape == "half" and SPAN / 2 or SPAN
+    return VGA.Settings.read("arc_shape") == "half" and SPAN / 2 or SPAN
 end
 
 local function create_side(mirror)
@@ -97,7 +103,7 @@ local function create_side(mirror)
     side.band = side:CreateTexture(nil, "BACKGROUND")
     side.band:Hide()
     for index = 1, SEGMENTS do side.segments[index] = create_segment(side) end
-    side.value = library.create_text(side, "figures_small", library.colours.ink)
+    side.value = VGA.Text.create(side, { kind = "figures_small", colour = VGA.COLOURS.ink })
     side.wanted = 0
     side:SetAlpha(0)
     side:SetScript("OnUpdate", update_fade)
@@ -105,11 +111,11 @@ local function create_side(mirror)
 end
 
 local function update_band(side)
-    local band, shape = side.band, LibVGASettings.arc_shape == "half" and BANDS.half or BANDS.full
-    band:SetShown(LibVGASettings.arc_band == "on")
+    local band, shape = side.band, VGA.Settings.read("arc_shape") == "half" and BANDS.half or BANDS.full
+    band:SetShown(VGA.Settings.read("arc_band") == "on")
     if not band:IsShown() then return end
-    local ground = library.read_ground("arcs")
-    band:SetTexture(library.media .. shape.file)
+    local ground = VGA.Settings.read_ground("arcs")
+    band:SetTexture(VGA.MEDIA .. shape.file)
     band:SetVertexColor(1, 1, 1, ground)
     band:SetSize(read_draft(shape.width), read_draft(shape.height))
     band:ClearAllPoints()
@@ -122,10 +128,10 @@ local function update_band(side)
     end
 end
 
-local function update_arc_corner(side, radius)
+local function update_arc_corner(side)
     local corner = side.corner
     if not corner then return end
-    local size = library.read_size(-2)
+    local size = VGA.Scale.read_size(-2)
     local reach = read_draft(BAND_OUTER - CORNER_INSET) - size / 2
     local angle = math.rad(-read_span() / 2 - BAND_BEYOND) + math.asin((read_draft(CORNER_INSET) + size / 2) / reach)
     corner:SetSize(size, size)
@@ -149,10 +155,10 @@ local function update_side_layout(side)
         segment.track:SetRotation(turn)
     end
     update_band(side)
-    update_arc_corner(side, radius)
-    local foot = LibVGASettings.arc_values == "bottom"
+    update_arc_corner(side)
+    local foot = VGA.Settings.read("arc_values") == "bottom"
     local head = math.rad((foot and -1 or 1) * read_span() / 2)
-    side.value:SetFontObject(library.read_font("figures_small"))
+    side.value:SetFontObject(VGA.Face.read_font("figures_small"))
     side.value:ClearAllPoints()
     side.value:SetPoint(foot and "TOP" or "BOTTOM", arcs, "CENTER", side.mirror * radius * math.cos(head), radius * math.sin(head) + (foot and -1 or 1) * read_draft(10))
 end
@@ -195,8 +201,7 @@ end
 local function write_steps_measure()
     local steps = {}
     for _, step in ipairs(checks) do steps[#steps + 1] = step[1] end
-    LibVGASettings.measures = LibVGASettings.measures or {}
-    LibVGASettings.measures.range_steps = table.concat(steps, " ")
+    VGA.Settings.write_store("measures", "range_steps", table.concat(steps, " "))
 end
 
 local function write_checks()
@@ -252,7 +257,7 @@ local function update_range(side)
         segment:SetValue(index <= lit and STEP or 0)
     end
     local farthest = checks[#checks] and checks[#checks][1] or 35
-    side.value:SetText(yards and vga.render_distance(yards) or ("> " .. vga.render_distance(farthest)))
+    side.value:SetText(yards and addon.render_distance(yards) or ("> " .. addon.render_distance(farthest)))
 end
 
 local function update_by_game(side, share, colour_of)
@@ -266,7 +271,7 @@ local function update_by_game(side, share, colour_of)
 end
 
 local function read_threat_colour()
-    return library.colours.threat
+    return VGA.COLOURS.threat
 end
 
 local function update_threat(side)
@@ -319,10 +324,10 @@ local function update_cast(side)
     end
     side.wanted = name and 1 or 0
     if not name then return end
-    side.value:SetText(vga.read_cast_label(name))
+    side.value:SetText(addon.read_cast_label(name))
     local secret = read_secret(start) or read_secret(finish)
     local share = secret and read_game_share(channel) or (not secret and read_cast_share(start, finish, channel))
-    local colour = not read_secret(locked) and locked and GREY or library.colours.gold
+    local colour = not read_secret(locked) and locked and GREY or VGA.COLOURS.gold
     for index, segment in ipairs(side.segments) do
         local least = (index - 1) * 100 / read_count()
         segment:SetStatusBarColor(colour[1], colour[2], colour[3], 0.9)
@@ -333,18 +338,18 @@ end
 
 local function update_marks(side, shown)
     local points, held
-    if shown then points, held = vga.read_combo_points() end
+    if shown then points, held = addon.read_combo_points() end
     local radius, size = read_draft(RADIUS + 14), read_draft(7)
     side.marks = side.marks or {}
     for index = 1, COMBO_MARKS do
-        side.marks[index] = side.marks[index] or library.create_bead(side, "OVERLAY", 3)
+        side.marks[index] = side.marks[index] or VGA.Bead.create(side, { layer = "OVERLAY", level = 3 })
         local bead, angle = side.marks[index], math.rad(-read_span() / 2 + (index - 0.5) / COMBO_MARKS * read_span())
-        local colour = points and index <= points and library.colours.orange or held and index <= held and library.colours.orange_low or MARK_OPEN
+        local colour = points and index <= points and VGA.COLOURS.orange or held and index <= held and VGA.COLOURS.orange_low or MARK_OPEN
         bead:SetSize(size, size)
         bead:SetVertexColor(colour[1], colour[2], colour[3], 1)
         bead:ClearAllPoints()
         bead:SetPoint("CENTER", arcs, "CENTER", side.mirror * radius * math.cos(angle), radius * math.sin(angle))
-        library.update_bead_shown(bead, points ~= nil)
+        VGA.Bead.update(bead, { shown = points ~= nil })
     end
 end
 
@@ -356,9 +361,9 @@ end
 
 local function update_resource(side)
     local kind = UnitPowerType("player")
-    local colour = library.read_bar_colour(library.read_power_kind(kind))
+    local colour = VGA.Bar.read_colour(VGA.Unit.read_power_kind(kind))
     local share = UnitPowerPercent and CurveConstants and UnitPowerPercent("player", kind, false, CurveConstants.ScaleTo100)
-    side.wanted = read_resource_wanted(vga.read_combo_points())
+    side.wanted = read_resource_wanted(addon.read_combo_points())
     update_by_game(side, share, function() return colour end)
     update_marks(side, true)
 end
@@ -370,26 +375,26 @@ local function check_target()
 end
 
 local function read_show(side)
-    local chosen = LibVGASettings[side.key] or side.default
+    local chosen = VGA.Settings.read(side.key)
     return SHOWS[chosen] and chosen or nil
 end
 
-local function read_sample_colour(show, index)
+local function read_sample_colour(show)
     if show == "threat" then return read_threat_colour() end
     if show == "range" then return REACH[4] end
-    return show == "cast" and library.colours.gold or HEALTH
+    return show == "cast" and VGA.COLOURS.gold or HEALTH
 end
 
 local function update_preview(side, show, target)
     side.wanted = 1
     if target or show == "resource" or show == "own_health" then return end
-    update_by_game(side, SAMPLE, function(index) return read_sample_colour(show, index) end)
-    if show == "range" then side.value:SetText(vga.render_distance(SAMPLE_YARDS)) end
-    if show == "cast" then side.value:SetText(library.texts.cast_arc) end
+    update_by_game(side, SAMPLE, function() return read_sample_colour(show) end)
+    if show == "range" then side.value:SetText(addon.render_distance(SAMPLE_YARDS)) end
+    if show == "cast" then side.value:SetText(VGA.TEXTS.cast_arc) end
 end
 
 local function update_calm(side)
-    local calm = LibVGASettings.arc_shown ~= "always" and not UnitAffectingCombat("player") and not previews[side.key]
+    local calm = VGA.Settings.read("arc_shown") ~= "always" and not UnitAffectingCombat("player") and not previews[side.key]
     side.fade = calm and FADE_CALM or FADE
     if calm then side.wanted = 0 end
 end
@@ -411,7 +416,7 @@ local function update_values()
     for _, side in ipairs({ arcs.left, arcs.right }) do
         local show = read_show(side)
         side:SetShown(show ~= nil)
-        side.value:SetShown(LibVGASettings.arc_values ~= "off")
+        side.value:SetShown(VGA.Settings.read("arc_values") ~= "off")
         if side.marks and show ~= "resource" then update_marks(side, false) end
         update_calm(side)
         if side.fade ~= FADE_CALM then update_side_read(side, show, target) end
@@ -440,7 +445,7 @@ local function read_resource_name()
     local _, class = UnitClass("player")
     if class == "DRUID" then return (MANA or "Mana") .. "/" .. (RAGE or "Rage") .. "/" .. (ENERGY or "Energy") end
     local _, token = UnitPowerType("player")
-    return token and _G[token] or library.texts.resource_arc
+    return token and _G[token] or VGA.TEXTS.resource_arc
 end
 
 local PLACES = { "top", "bottom", "off" }
@@ -452,80 +457,80 @@ local function read_place(list, wanted, fallback)
     return 1
 end
 
-local function create_side_row(page, side, key, fallback)
-    local texts = library.texts
+local function create_side_row(page, side, key)
+    local texts = VGA.TEXTS
     local sections = {
         { title = texts.arc_own, items = { { "resource", read_resource_name() }, { "own_health", texts.own_health_arc } } },
         { title = texts.arc_target, items = { { "range", texts.range_arc }, { "threat", texts.threat_arc }, { "cast", texts.cast_arc }, { "health", texts.health_arc } } },
         { items = { { "off", texts.off } } },
     }
-    local row = library.create_popup_row(page, side, sections, LibVGASettings[key] or fallback, function(value)
-        library.update_choice_setting(key, value)
-    end)
-    row.eye = library.create_eye(row, function(on)
+    local function write_arc(_, value)
+        VGA.Settings.write(key, value)
+    end
+    local function render_preview(_, on)
         previews[key] = on or nil
         update_values()
-    end)
-    return row
+    end
+    return VGA.Row.create(page, { label = side, control = VGA.Popup, plan = { sections = sections, value = VGA.Settings.read(key), on_choose = write_arc }, on_preview = render_preview })
 end
 
-local function write_band_ground(value)
-    LibVGASettings.grounds = LibVGASettings.grounds or {}
-    LibVGASettings.grounds.arcs = value
+local function write_band_ground(_, value)
+    VGA.Settings.write_ground("arcs", value)
     update_arcs()
 end
 
 local function create_band_ground_row(page)
-    local row = library.create_slider_row(page, library.texts.background, library.ground_stops, library.read_ground("arcs"), write_band_ground)
-    row.control.on_settle = library.update_elements
+    local row = VGA.Row.create(page, { label = VGA.TEXTS.background, control = VGA.Slider, plan = { stops = VGA.Settings.KEYS.ground.stops, value = VGA.Settings.read_ground("arcs"), on_change = write_band_ground, on_settle = VGA.Module.update_all } })
     return row
 end
 
-local function write_arc_band(index)
-    library.update_choice_setting("arc_band", index == 2 and "on" or "off")
+local function write_arc_band(_, on)
+    VGA.Settings.write("arc_band", on and "on" or "off")
 end
 
-local function write_arc_shown(index)
-    library.update_choice_setting("arc_shown", index == 1 and "always" or "combat")
+local function write_arc_shown(_, index)
+    VGA.Settings.write("arc_shown", index == 1 and "always" or "combat")
 end
 
-local function write_arc_shape(index)
-    library.update_choice_setting("arc_shape", index == 2 and "half" or "full")
+local function write_arc_shape(_, index)
+    VGA.Settings.write("arc_shape", index == 2 and "half" or "full")
 end
 
 local function create_arcs_page(page)
-    local texts = library.texts
+    local texts = VGA.TEXTS
+    local function write_values_shown(_, index)
+        VGA.Settings.write("arc_values", PLACES[index])
+    end
     page.rows = {
-        create_side_row(page, texts.left_arc, "arc_left", "range"),
-        create_side_row(page, texts.right_arc, "arc_right", "threat"),
-        library.create_choice_row(page, texts.values_shown, { texts.top, texts.bottom, texts.off }, read_place(PLACES, LibVGASettings.arc_values, "top"), function(index)
-            library.update_choice_setting("arc_values", PLACES[index])
-        end),        library.create_choice_row(page, texts.arc_shape, { texts.full_arc, texts.half_arc }, LibVGASettings.arc_shape == "half" and 2 or 1, write_arc_shape),
-        library.create_choice_row(page, texts.frame, { texts.off, texts.on }, LibVGASettings.arc_band == "on" and 2 or 1, write_arc_band),
+        create_side_row(page, texts.left_arc, "arc_left"),
+        create_side_row(page, texts.right_arc, "arc_right"),
+        VGA.Row.create(page, { label = texts.values_shown, control = VGA.Choice, plan = { labels = { texts.top, texts.bottom, texts.off }, chosen = read_place(PLACES, VGA.Settings.read("arc_values"), "top"), on_choose = write_values_shown } }),
+        VGA.Row.create(page, { label = texts.arc_shape, control = VGA.Choice, plan = { labels = { texts.full_arc, texts.half_arc }, chosen = VGA.Settings.read("arc_shape") == "half" and 2 or 1, on_choose = write_arc_shape } }),
+        VGA.Row.create(page, { label = texts.frame, control = VGA.Switch, plan = { on = VGA.Settings.read("arc_band") == "on", on_change = write_arc_band } }),
         create_band_ground_row(page),
-        library.create_choice_row(page, texts.arcs_shown, { texts.always, texts.in_fight }, LibVGASettings.arc_shown == "always" and 1 or 2, write_arc_shown),
+        VGA.Row.create(page, { label = texts.arcs_shown, control = VGA.Choice, plan = { labels = { texts.always, texts.in_fight }, chosen = VGA.Settings.read("arc_shown") == "always" and 1 or 2, on_choose = write_arc_shown } }),
     }
 end
 
 local function render_arcs_settings()
-    library.update_safely("arcs settings", library.render_settings, "arcs")
+    VGA.Safely.update("arcs settings", VGA.SettingsWindow.render, { key = "arcs" })
 end
 
 local function create_arcs()
     arcs = CreateFrame("Frame", "VGAArcs", UIParent)
     arcs:SetFrameStrata("BACKGROUND")
     arcs.left = create_side(-1)
-    arcs.left.key, arcs.left.default = "arc_left", "range"
+    arcs.left.key = "arc_left"
     arcs.right = create_side(1)
-    arcs.right.key, arcs.right.default = "arc_right", "threat"
-    library.create_place(arcs, "arcs", "CENTER", UIParent, 0, -read_draft(165))
+    arcs.right.key = "arc_right"
+    VGA.Place.create(arcs, { key = "arcs", point = "CENTER", relative = UIParent, x = 0, y = -read_draft(165) })
     for _, side in ipairs({ arcs.left, arcs.right }) do
-        side.corner = library.create_corner(arcs, false, render_arcs_settings)
+        side.corner = VGA.Corner.create(arcs, { large = false, on_click = render_arcs_settings })
     end
-    library.create_element("arcs", { title = library.texts.arcs, icon = "TabArcs", update = update_arcs, tab = create_arcs_page })
+    VGA.Module.create({ key = "arcs", title = VGA.TEXTS.arcs, icon = "TabArcs", update = update_arcs, tab = create_arcs_page })
     write_checks()
-    C_Timer.After(5, function() library.update_safely("arcs checks", write_checks) end)
-    C_Timer.NewTicker(0.2, function() library.update_safely("arcs", update_values) end)
+    C_Timer.After(5, function() VGA.Safely.update("arcs checks", write_checks) end)
+    C_Timer.NewTicker(0.2, function() VGA.Safely.update("arcs", update_values) end)
 end
 
 local events = CreateFrame("Frame")
@@ -535,11 +540,11 @@ events:RegisterEvent("SPELLS_CHANGED")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:SetScript("OnEvent", function(_, event)
-    if event == "PLAYER_LOGIN" then library.update_safely("arcs login", create_arcs) end
-    if event == "SPELLS_CHANGED" and arcs then library.update_safely("arcs checks", write_checks) end
-    if event == "PLAYER_REGEN_DISABLED" and arcs then return library.update_safely("arcs fight", update_fight_begun) end
-    library.update_safely("arcs", update_values)
+    if event == "PLAYER_LOGIN" then VGA.Safely.update("arcs login", create_arcs) end
+    if event == "SPELLS_CHANGED" and arcs then VGA.Safely.update("arcs checks", write_checks) end
+    if event == "PLAYER_REGEN_DISABLED" and arcs then return VGA.Safely.update("arcs fight", update_fight_begun) end
+    VGA.Safely.update("arcs", update_values)
 end)
 
-vga.read_range_colour = read_range_colour
-vga.read_reach_colour = read_reach_colour
+addon.read_range_colour = read_range_colour
+addon.read_reach_colour = read_reach_colour

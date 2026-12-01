@@ -2,11 +2,11 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: The experience line's tooltips: every text on it explains itself when the mouse has rested on it for a second - the level with the time to the next level beside it, the rested bonus, the system values, the money and the bag slots -; the system values' tooltip carries beneath its words three fine graphs of the last sixty minutes, frame rate, latency and memory, measured every thirty seconds and kept across a reload, each stretch coloured as the line colours its value, so a recent trouble shows at a glance. The bars explain themselves too, after the same second: the experience bar its standing in points, »1.234 / 5.600 Punkte«, the reputation bar - the one bar while a faction is watched, or the lower of both - the faction's name and its standing with the share, »Wohlwollend · 25 %« (K0552).
 
--- {K0799} {K0388} {K0404} {K0428} {K0455} {K0552}
+-- {K1159} {K0799} {K0388} {K0404} {K0428} {K0455} {K0552}
 
-local _, vga = ...
-local library = LibVGA
-local colours = library.colours
+local _, addon = ...
+local VGA = LibVGA
+local colours = VGA.COLOURS
 local DWELL = 1
 local waiting, pending
 local EVERY = 30
@@ -22,19 +22,18 @@ local GRAPHS = {
 }
 local graphs
 
-local read_draft = library.read_draft_size
+local read_draft = VGA.Scale.read_draft_size
 
 local function write_sample()
-    local history = LibVGASettings.history or {}
-    LibVGASettings.history = history
-    local frames, latency, used = vga.read_system()
+    local frames, latency, used = addon.read_system()
     local now = time()
-    history[#history + 1] = { now, frames, latency, used }
+    VGA.Settings.write_store("history", #VGA.Settings.read_store("history") + 1, { now, frames, latency, used })
+    local history = VGA.Settings.read_store("history")
     while history[1] and now - history[1][1] > SPAN do table.remove(history, 1) end
 end
 
 local function write_sample_safely()
-    library.update_safely("experience history", write_sample)
+    VGA.Safely.update("experience history", write_sample)
 end
 
 local function create_graph(parent, entry)
@@ -43,7 +42,7 @@ local function create_graph(parent, entry)
     graph.ground = graph:CreateTexture(nil, "BACKGROUND")
     graph.ground:SetAllPoints()
     graph.ground:SetColorTexture(0, 0, 0, 0.35)
-    graph.label = library.create_text(graph, "small", colours.quiet)
+    graph.label = VGA.Text.create(graph, { kind = "small", colour = colours.quiet })
     graph.label:SetText(entry.label)
     graph.lines = {}
     return graph
@@ -69,13 +68,13 @@ local function read_ceiling(entry, history)
 end
 
 local function update_graph(graph, width, height)
-    local entry, history, now = graph.entry, LibVGASettings.history or {}, time()
+    local entry, history, now = graph.entry, VGA.Settings.read_store("history"), time()
     local ceiling, drawn = read_ceiling(entry, history), 0
     for index = 2, #history do
         local before, sample = history[index - 1], history[index]
         if sample[1] - before[1] <= BROKEN then
             drawn = drawn + 1
-            local line, colour = read_line(graph, drawn), vga.read_warning_colour(sample[entry.place], entry.yellow, entry.red, entry.rising)
+            local line, colour = read_line(graph, drawn), addon.read_warning_colour(sample[entry.place], entry.yellow, entry.red, entry.rising)
             line:SetThickness(1)
             line:SetColorTexture(colour[1], colour[2], colour[3], 0.9)
             line:SetStartPoint("BOTTOMLEFT", graph, width * (1 - (now - before[1]) / SPAN), height * before[entry.place] / ceiling)
@@ -84,7 +83,7 @@ local function update_graph(graph, width, height)
         end
     end
     for index = drawn + 1, #graph.lines do graph.lines[index]:Hide() end
-    graph.label:SetFontObject(library.read_font("small"))
+    graph.label:SetFontObject(VGA.Face.read_font("small"))
     graph.label:ClearAllPoints()
     graph.label:SetPoint("TOPLEFT", graph, "TOPLEFT", read_draft(3), -read_draft(2))
 end
@@ -94,13 +93,13 @@ local function update_graphs()
     local width, height, gap, pad = read_draft(GRAPH_WIDTH), read_draft(GRAPH_HEIGHT), read_draft(GRAPH_GAP), read_draft(10)
     local total = #graphs.rows * height + (#graphs.rows - 1) * gap
     local stacked = {}
-    graphs.grid = graphs.grid or library.create_grid(graphs, { columns = { GRAPH_WIDTH }, row = GRAPH_HEIGHT, row_gap = GRAPH_GAP, y = "top" })
+    graphs.grid = graphs.grid or VGA.Grid.create(graphs, { columns = { GRAPH_WIDTH }, row = GRAPH_HEIGHT, row_gap = GRAPH_GAP, y = "top" })
     for index, graph in ipairs(graphs.rows) do
         graph:SetSize(width, height)
         stacked[index] = { graph }
         update_graph(graph, width, height)
     end
-    library.update_grid(graphs.grid, stacked)
+    VGA.Grid.update(graphs.grid, { rows = stacked, width = false, start = 0 })
     GameTooltip:SetWidth(math.max(GameTooltip:GetWidth(), width + 2 * pad))
     GameTooltip:SetHeight(GameTooltip:GetHeight() + total + pad)
     graphs:SetSize(width, total)
@@ -111,7 +110,7 @@ end
 
 local function render_tip(hover)
     if not hover.region:IsShown() then return end
-    local texts = library.texts
+    local texts = VGA.TEXTS
     local reputation = hover.reputation and hover:GetParent().mode == "reputation"
     local title, lines = hover.title, hover.lines
     if reputation then title, lines = hover.reputation[1], { hover.reputation[2] } end
@@ -126,7 +125,7 @@ local function render_tip(hover)
 end
 
 local function render_tip_safely(hover)
-    library.update_safely("experience tip", render_tip, hover)
+    VGA.Safely.update("experience tip", render_tip, hover)
 end
 
 local function render_pending()
@@ -163,8 +162,8 @@ local function render_points(value)
 end
 
 local function read_reputation_tip()
-    local faction = vga.read_watched_reputation()
-    if not faction then return library.texts.reputation_short, {} end
+    local faction = addon.read_watched_reputation()
+    if not faction then return VGA.TEXTS.reputation_short, {} end
     local share = faction.most > 0 and math.min(faction.have / faction.most, 1) or 1
     local standing = _G["FACTION_STANDING_LABEL" .. tostring(faction.reaction)] or ""
     return faction.name, { string.format("%s · %d %%", standing, math.floor(share * 100)) }
@@ -172,7 +171,7 @@ end
 
 local function read_experience_tip()
     local have, most = UnitXP("player") or 0, UnitXPMax("player") or 0
-    return library.texts.experience, { string.format("%s / %s %s", render_points(have), render_points(most), library.texts.points) }
+    return VGA.TEXTS.experience, { string.format("%s / %s %s", render_points(have), render_points(most), VGA.TEXTS.points) }
 end
 
 local function read_bar_tip(block)
@@ -197,5 +196,5 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function() library.update_safely("experience history", create_history) end)
-vga.create_experience_tips = create_hovers
+events:SetScript("OnEvent", function() VGA.Safely.update("experience history", create_history) end)
+addon.create_experience_tips = create_hovers

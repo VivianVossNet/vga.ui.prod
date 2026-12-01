@@ -2,16 +2,15 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's minimap as the accepted draft draws it (manual/view/vga-minimap.html): wide - four by three, then forty pixels wider at the normal size, the same share at the others - or square, as the settings choose, small, normal or large, its corners gently rounded, framed as every widget of ours is - the tooltip's look, its outline, black line, dark ground and gold corner -, the game's round frame art put away; the game's own parts - zoom, mail, the queue - left as they are; the map sized and placed in our frame's own scale even where the game gives the minimap a scale of its own, its mouse area cut to the visible part so the square's hidden bands never take the clicks meant for the rims; the frame kept on the screen by the square's upper band too, so the square never reaches past the screen's top, where the game would cut the picture and squeeze the mask; the game's zoom buttons, plus above minus, in the visible map's lower right corner; the whole placed in the screen's upper right corner by default and moved as one while arranging, kept by its outer corner, the game's zone bar put away; only the VGA badge stays with the map, beneath the frame, four draft pixels down, its right edge two pixels in from the frame's lower right corner; the frame widened above and beneath the map by a line each, which Maprim.lua fills; other addons' pins outside the visible map hidden by Mappins.lua; a compass rose in the map, Maprose.lua; every other addon's small button is caught and set beneath the map, left-aligned at the frame's left edge and gathering to the right in slots of one size, a second row begun before it would reach the VGA badge at the right; each button's own gold border and round ground put away, each slot on the map frame's dark ground, the button brought to the slot's layer so our ring lies above it, its icon - the standard library's own, or else the button's largest picture that is no highlight, pressed or ground picture - set to fill the slot but a small inset and cut to a rounded square, any mask of its own taken off, a grey rounded square of ours laid closely round it, lit gold while the mouse rests on the button, the game's blue highlight put away, a button without an icon not shown at all, its tooltip - the game's or the addon library's own - and menu shown left of the frame, forty-eight pixels apart; the tab »Minimap« in the settings.
 
--- {K0990} {K0799} {K0793} {K0421} {K0423} {K0424} {K0425} {K0427} {K0429} {K0430} {K0431} {K0432} {K0433} {K0434} {K0435} {K0436} {K0438} {K0439} {K0440} {K0441} {K0442} {K0443} {K0444} {K0445} {K0446} {K0447}
+-- {K1159} {K1146} {K1142} {K1129} {K0990} {K0799} {K0793} {K0421} {K0423} {K0424} {K0425} {K0427} {K0429} {K0430} {K0431} {K0432} {K0433} {K0434} {K0435} {K0436} {K0438} {K0439} {K0440} {K0441} {K0442} {K0443} {K0444} {K0445} {K0446} {K0447}
 
-local _, vga = ...
-local library = LibVGA
-local colours = library.colours
+local _, addon = ...
+local VGA = LibVGA
+VGA.Settings.create({ key = "map_shape", default = "wide", lays = "all" })
 local SIDES = { small = 187, normal = 227, large = 280 }
 local SHAPES = { "wide", "square" }
 local SIZES = { "small", "normal", "large" }
 local MASKS = { wide = "MaskWide", square = "MaskSquare" }
-local CORNER = 8 / 170
 local BUTTON = 22
 local GAP = 4
 local RING_INSET = 3
@@ -29,14 +28,14 @@ local SET_POINT, CLEAR_POINTS, SET_PARENT = UIParent.SetPoint, UIParent.ClearAll
 local frame
 local caught = {}
 
-local read_draft = library.read_draft_size
+local read_draft = VGA.Scale.read_draft_size
 
 local function read_shape()
-    return LibVGASettings.map_shape == "square" and "square" or "wide"
+    return VGA.Settings.read("map_shape") == "square" and "square" or "wide"
 end
 
 local function read_side()
-    local _, size = library.read_size_step("map")
+    local _, size = VGA.Scale.read_size_step("map")
     return read_draft(SIDES[size] or SIDES.normal)
 end
 
@@ -112,12 +111,12 @@ local function update_menu_place()
 end
 
 local function update_tip_place_safely(button)
-    library.update_safely("map tip", update_tip_place, button)
-    C_Timer.After(0, function() library.update_safely("map tip", update_tip_place, button) end)
+    VGA.Safely.update("map tip", update_tip_place, button)
+    C_Timer.After(0, function() VGA.Safely.update("map tip", update_tip_place, button) end)
 end
 
 local function update_menu_place_soon()
-    C_Timer.After(0, function() library.update_safely("map menu", update_menu_place) end)
+    C_Timer.After(0, function() VGA.Safely.update("map menu", update_menu_place) end)
 end
 
 local function update_icon_in_button(slot)
@@ -131,7 +130,7 @@ local function update_icon_in_button(slot)
 end
 
 local function update_ring_lit(slot, lit)
-    library.update_cell_lit(slot, lit)
+    VGA.RoundCell.update(slot, { lit = lit })
 end
 
 local function update_lit(button)
@@ -153,13 +152,13 @@ local function update_icon_again(button)
 end
 
 local function update_icon_again_safely(button)
-    library.update_safely("map icon", update_icon_again, button)
+    VGA.Safely.update("map icon", update_icon_again, button)
 end
 
 local function write_caught(button)
     caught[button] = true
     frame.caught[#frame.caught + 1] = button
-    local slot = library.create_cell(frame.widget, { kind = "round", frame = "Frame" })
+    local slot = VGA.RoundCell.create(frame.widget, { frame = "Frame" })
     slot.button = button
     button:HookScript("OnEnter", update_tip_place_safely)
     button:HookScript("OnEnter", update_lit)
@@ -168,7 +167,7 @@ local function write_caught(button)
     button:HookScript("OnMouseUp", update_menu_place_soon)
     update_border_away(button)
     slot.icon = read_icon(button)
-    library.update_cell_round_mask(slot, slot.icon)
+    VGA.RoundCell.update(slot, { masked = slot.icon })
     button:HookScript("OnMouseDown", update_icon_again_safely)
     button:HookScript("OnMouseUp", update_icon_again_safely)
     frame.slots[#frame.slots + 1] = slot
@@ -191,11 +190,11 @@ local function update_catch()
             end
         end
     end
-    if found then library.update_elements() end
+    if found then VGA.Module.update_all() end
 end
 
 local function update_catch_safely()
-    library.update_safely("map catch", update_catch)
+    VGA.Safely.update("map catch", update_catch)
 end
 
 local function read_map_ratio()
@@ -207,7 +206,7 @@ end
 local function update_corner(side, height)
     local pad, ratio = read_draft(PAD), read_map_ratio()
     Minimap:ClearAllPoints()
-    Minimap:SetPoint("TOPRIGHT", frame.widget, "TOPRIGHT", -pad * ratio, (-pad - vga.read_map_line() + (side - height) / 2) * ratio)
+    Minimap:SetPoint("TOPRIGHT", frame.widget, "TOPRIGHT", -pad * ratio, (-pad - addon.read_map_line() + (side - height) / 2) * ratio)
 end
 
 local function update_zoom()
@@ -232,7 +231,7 @@ local function update_map()
     Minimap:SetHitRectInsets(0, 0, (side - height) / 2 * ratio, (side - height) / 2 * ratio)
     update_corner(side, height)
     update_zoom()
-    Minimap:SetMaskTexture(library.media .. MASKS[read_shape()])
+    Minimap:SetMaskTexture(VGA.MEDIA .. MASKS[read_shape()])
     update_blob_rings()
     for _, art in ipairs({ MinimapCompassTexture, MinimapCompassTextureUnderlay }) do art:SetAlpha(0) end
     frame.view:ClearAllPoints()
@@ -264,12 +263,12 @@ local function update_button_in_slot(slot, size)
     CLEAR_POINTS(button)
     SET_POINT(button, "CENTER", slot, "CENTER")
     update_icon_in_button(slot)
-    library.update_round_cell(slot, false, library.read_ground("map"))
+    VGA.RoundCell.update(slot, { lit = false, alpha = VGA.Settings.read_ground("map") })
 end
 
 
 local function read_foot_height()
-    return vga.read_map_line()
+    return addon.read_map_line()
 end
 
 local function read_badge_room()
@@ -292,10 +291,9 @@ local function update_tray(width)
         slot:Show()
         update_button_in_slot(slot, size)
     end
-    frame.tray.grid.plan.columns = columns
     frame.tray:ClearAllPoints()
     frame.tray:SetPoint("TOPLEFT", frame.widget, "BOTTOMLEFT", 0, -read_draft(BADGE_GAP))
-    library.update_grid(frame.tray.grid, rows)
+    VGA.Grid.update(frame.tray.grid, { columns = columns, rows = rows, width = false, start = 0 })
 end
 
 local function update_frame_size()
@@ -304,8 +302,8 @@ local function update_frame_size()
     local width = side + 2 * pad
     frame.widget:SetSize(width, height + 2 * pad + 2 * read_foot_height())
     frame.widget:SetClampRectInsets(0, 0, math.max(0, (side - height) / 2 - pad - read_foot_height()), 0)
-    library.update_frame(frame.widget)
-    vga.update_map_rim(frame.view, pad + read_foot_height())
+    VGA.Frame.update(frame.widget)
+    addon.update_map_rim(frame.view, pad + read_foot_height())
     update_tray(width)
 end
 
@@ -315,17 +313,16 @@ local function update_all()
     update_frame_size()
 end
 
-function vga.read_map_anchor()
+function addon.read_map_anchor()
     return "TOPRIGHT", frame.widget, "BOTTOMRIGHT", -BADGE_SHIFT, -read_draft(BADGE_GAP)
 end
 
-local function write_shape(index)
-    library.update_choice_setting("map_shape", SHAPES[index])
+local function write_shape(_, index)
+    VGA.Settings.write("map_shape", SHAPES[index])
 end
 
-local function write_size(index)
-    LibVGASettings.sizes.map = SIZES[index]
-    library.update_elements()
+local function write_size(_, index)
+    VGA.Scale.write_size_step("map", SIZES[index])
 end
 
 local function read_place(list, wanted)
@@ -336,11 +333,11 @@ local function read_place(list, wanted)
 end
 
 local function create_map_page(page)
-    local texts = library.texts
-    local _, size = library.read_size_step("map")
+    local texts = VGA.TEXTS
+    local _, size = VGA.Scale.read_size_step("map")
     page.rows = {
-        library.create_choice_row(page, texts.form, { "4 : 3", texts.square_shape }, read_place(SHAPES, read_shape()), write_shape),
-        library.create_choice_row(page, texts.size, { texts.small, texts.medium, texts.large }, read_place(SIZES, size), write_size),
+        VGA.Row.create(page, { label = texts.form, control = VGA.Choice, plan = { labels = { "4 : 3", texts.square_shape }, chosen = read_place(SHAPES, read_shape()), on_choose = write_shape } }),
+        VGA.Row.create(page, { label = texts.size, control = VGA.Choice, plan = { labels = { texts.small, texts.medium, texts.large }, chosen = read_place(SIZES, size), on_choose = write_size } }),
     }
 end
 
@@ -350,41 +347,41 @@ end
 
 GetMinimapShape = read_minimap_shape
 
-local function render_options(corner)
-    library.update_safely("options", library.render_widget, corner, "map")
+local function render_options()
+    VGA.Safely.update("options", VGA.WidgetRows.render, { key = "map" })
 end
 
 local function create_map()
     if not (Minimap and MinimapCompassTexture) then return end
     frame = { caught = {}, slots = {} }
     frame.view = CreateFrame("Frame", nil, Minimap:GetParent())
-    frame.widget = library.create_frame("VGAMapFrame", Minimap:GetParent())
+    frame.widget = VGA.Frame.create({ name = "VGAMapFrame", parent = Minimap:GetParent() })
     frame.tray = CreateFrame("Frame", nil, frame.widget)
     frame.tray:SetSize(1, 1)
-    frame.tray.grid = library.create_grid(frame.tray, { columns = {}, gap = GAP, row = BUTTON, row_gap = GAP, y = "top" })
+    frame.tray.grid = VGA.Grid.create(frame.tray, { columns = {}, gap = GAP, row = BUTTON, row_gap = GAP, y = "top" })
     frame.widget:SetFrameLevel(math.max(0, Minimap:GetFrameLevel() - 1))
     frame.widget.ground_key = "map"
     frame.widget.corner:SetScript("OnClick", render_options)
     frame.widget.place_outer = true
-    library.create_place(frame.widget, "map", "TOPRIGHT", UIParent, -read_draft(MARGIN), -read_draft(MARGIN))
-    vga.create_map_rim(frame.widget)
-    vga.create_map_pins(frame.view)
-    vga.create_minimap_signs(frame.view)
-    vga.create_map_rose(frame.view)
-    library.read_minimap_anchor = vga.read_map_anchor
+    VGA.Place.create(frame.widget, { key = "map", point = "TOPRIGHT", relative = UIParent, x = -read_draft(MARGIN), y = -read_draft(MARGIN) })
+    addon.create_map_rim(frame.widget)
+    addon.create_map_pins(frame.view)
+    addon.create_minimap_signs(frame.view)
+    addon.create_map_rose(frame.view)
+    VGA.read_minimap_anchor = addon.read_map_anchor
     if MinimapCluster and MinimapCluster.UpdateMinimapConfig then hooksecurefunc(MinimapCluster, "UpdateMinimapConfig", update_all) end
-    library.create_element("map", { title = library.texts.map, icon = "TabMap", update = update_all, tab = create_map_page })
+    VGA.Module.create({ key = "map", title = VGA.TEXTS.map, icon = "TabMap", update = update_all, tab = create_map_page })
     for _, moment in ipairs({ 1, 3, 8, 20 }) do C_Timer.After(moment, update_catch_safely) end
 end
 
-vga.update_map_catch = update_catch_safely
+addon.update_map_catch = update_catch_safely
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("ADDON_LOADED")
 events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
-        library.update_safely("map login", create_map)
+        VGA.Safely.update("map login", create_map)
     elseif frame then
         C_Timer.After(1, update_catch_safely)
     end

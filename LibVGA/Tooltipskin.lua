@@ -2,30 +2,31 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's tooltip skin, as the accepted template draws .vt-tip (manual/view/vga-template.css, K0340) and the catalogue names it (K0775): a game tooltip's own frame hidden, a rounded dark ground at a fixed 0.95 inside a black line and a grey rim, the small gold corner; embedded tooltips left as they are; a tooltip laid bare inside a window of ours - the fixed item tooltip's lines - without any frame or corner (K0756), each piece of the skin's surfaces hidden on its own (K0758). Moved here from vga.ui's Tooltips.lua, which only hooks the game's tooltips to it (K0795).
 
--- {K0795} {K0340} {K0756} {K0758} {K0775}
+-- {K1163} {K1152} {K1151} {K0795} {K0340} {K0756} {K0758} {K0775}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+VGA.Tooltip = {}
+local colours = VGA.COLOURS
 local TIP_GROUND = 0.95
-local GROUND_TOP = { 0.071, 0.075, 0.09 }
-local GROUND_BOTTOM = { 0.043, 0.047, 0.059 }
+local GROUND_TOP = VGA.COLOURS.frame_top
+local GROUND_BOTTOM = VGA.COLOURS.frame_bottom
 local BLACK = { 0, 0, 0 }
 local skins = setmetatable({}, { __mode = "k" })
 
 local function create_skin(tip)
     local skin = {
-        rim = library.create_surface(tip, "BACKGROUND", -8),
-        line = library.create_surface(tip, "BACKGROUND", -7),
-        ground = library.create_surface(tip, "BACKGROUND", -6),
+        rim = VGA.Surface.create(tip, { layer = "BACKGROUND", level = -8 }),
+        line = VGA.Surface.create(tip, { layer = "BACKGROUND", level = -7 }),
+        ground = VGA.Surface.create(tip, { layer = "BACKGROUND", level = -6 }),
         corner = tip:CreateTexture(nil, "OVERLAY"),
     }
-    skin.corner:SetTexture(library.media .. "GoldCornerSmall")
+    skin.corner:SetTexture(VGA.MEDIA .. "GoldCornerSmall")
     skin.corner:SetVertexColor(unpack(colours.gold))
     skins[tip] = skin
     return skin
 end
 
-function library.update_tooltip_bare(tip)
+local function update_bare(tip)
     tip.vga_bare = true
     if type(tip.NineSlice) == "table" then tip.NineSlice:SetAlpha(0) end
     local skin = skins[tip]
@@ -39,22 +40,32 @@ function library.update_tooltip_bare(tip)
     end
 end
 
-function library.check_tooltip_skinned(tip)
+function VGA.Tooltip.check_skinned(tip)
     local skin = skins[tip]
     return skin ~= nil and (skin.corner:IsShown() or skin.ground.pieces.MIDDLE:IsShown())
 end
 
-function library.update_tooltip_skin(tip, _, embedded)
-    if tip.vga_bare then return library.update_tooltip_bare(tip) end
+local function update_skin(tip, embedded)
+    if tip.vga_bare then return update_bare(tip) end
     if embedded or tip.IsEmbedded or not tip.NineSlice then return end
     local skin = skins[tip] or create_skin(tip)
     tip.NineSlice:SetAlpha(0)
-    local radius = library.read_size(-2)
-    library.update_surface(skin.rim, -2, radius + 2, colours.edge, colours.edge, TIP_GROUND)
-    library.update_surface(skin.line, -1, radius + 1, BLACK, BLACK, TIP_GROUND)
-    library.update_surface(skin.ground, 0, radius, GROUND_TOP, GROUND_BOTTOM, TIP_GROUND)
-    local corner = library.read_size(0)
+    local radius = VGA.Scale.read_size(-2)
+    VGA.Surface.update(skin.rim, { inset = -2, radius = radius + 2, top = colours.edge, bottom = colours.edge, alpha = TIP_GROUND })
+    VGA.Surface.update(skin.line, { inset = -1, radius = radius + 1, top = BLACK, bottom = BLACK, alpha = TIP_GROUND })
+    VGA.Surface.update(skin.ground, { inset = 0, radius = radius, top = GROUND_TOP, bottom = GROUND_BOTTOM, alpha = TIP_GROUND })
+    local corner = VGA.Scale.read_size(0)
     skin.corner:SetSize(corner, corner)
     skin.corner:ClearAllPoints()
-    skin.corner:SetPoint("TOPRIGHT", tip, "TOPRIGHT", -library.read_size(-6), -library.read_size(-6))
+    skin.corner:SetPoint("TOPRIGHT", tip, "TOPRIGHT", -VGA.Scale.read_size(-6), -VGA.Scale.read_size(-6))
+end
+
+VGA.Tooltip.PLAN = {
+    { "bare", "boolean" },
+    { "embedded", "boolean" },
+}
+
+function VGA.Tooltip.update(tip, plan)
+    if plan.bare ~= nil then tip.vga_bare = plan.bare or nil end
+    update_skin(tip, plan.embedded)
 end

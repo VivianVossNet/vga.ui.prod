@@ -2,15 +2,32 @@
 ## Title: LibVGA
 ## Notes: The graphics library of vga.ui: frames, widgets, bars and settings in VGA's look, for every VGA addon.
 ## Author: Vivian Voss
-## Version: 0.9.50
+## Version: 0.10.0
 ## IconTexture: Interface/AddOns/LibVGA/Media/Mark
 ## SavedVariables: LibVGAAccount, LibVGASettings
 ## SavedVariablesPerCharacter: LibVGACharacter
 
 LibVGA.lua
+Safely.lua
+Events.lua
+Settings.lua
+Unit.lua
+Plan.lua
+Scale.lua
+Face.lua
+Motion.lua
+Text.lua
+Module.lua
+Item.lua
 Texts.lua
 Surface.lua
+Ring.lua
+Notches.lua
+Corner.lua
+Hairline.lua
+Fill.lua
 Choice.lua
+Switch.lua
 Popup.lua
 Chip.lua
 Graph.lua
@@ -18,26 +35,31 @@ Daybars.lua
 Unusable.lua
 Scroll.lua
 List.lua
+Sorthead.lua
 Table.lua
 Group.lua
 Grid.lua
+Inputskin.lua
 Input.lua
 Active.lua
 Tooltipblock.lua
 Cooldown.lua
+Progressring.lua
+Celldress.lua
+Roundcell.lua
 Cell.lua
 Slotpage.lua
-Fill.lua
 Sign.lua
+Pointertip.lua
 Itemrow.lua
 Veil.lua
 Routeline.lua
 Chevron.lua
 Ornament.lua
 Brush.lua
+Toast.lua
 Toastnotice.lua
 Toastbanner.lua
-Toast.lua
 Toastsample.lua
 Tick.lua
 Bubble.lua
@@ -60,9 +82,14 @@ Sidebar.lua
 Pagedwindow.lua
 Slider.lua
 Dialog.lua
+Figure.lua
+Row.lua
+Rowlist.lua
 Frame.lua
+Place.lua
 Bar.lua
 Counter.lua
+Ratio.lua
 Classdot.lua
 Unitframe.lua
 Money.lua
@@ -73,21 +100,26 @@ Listpage.lua
 Listdialog.lua
 Bead.lua
 Shimmer.lua
+Runningshimmer.lua
+Swingrun.lua
 Slot.lua
 Confirm.lua
+Debuglistener.lua
 Debuglog.lua
 Debugrow.lua
 Debug.lua
 Actionkey.lua
 Overlaps.lua
-Settings.lua
+Settingswindow.lua
 Gamepanel.lua
+Widgetslider.lua
 Widgets.lua
-Defaults.lua
 Profiles.lua
+Profilespage.lua
 Minimap.lua
 Switches.lua
 Mapcanvas.lua
 Mapmark.lua
+Mapmarks.lua
 Mapfog.lua
 Switchlist.lua

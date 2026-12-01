@@ -1,25 +1,29 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's debug console, a meta-object (K0860) as the accepted draft draws it (manual/view/vga-debug.html B, K0919), grown from the debug dialog (K0917): LibVGA's dialog the size of the talk, 460 by 600 draft pixels, headed »Debug-Protokoll«, in the middle of the screen in front of everything; opened only by the red counter on the VGA badge or by a test writing into it (library.render_debug), never on its own. Its areas are objects of their own: a segmented choice Alle, Fehler, Blockiert, Tests with their counts and, at the right, how many are new; beneath, scrolling, LibVGA's debug rows (library.create_debug_row) for what the debug log gathered (LibVGA/Debuglog.lua), the last seen first, each opening on a click to its copyable field; its room reckoned from the dialog's own size, never asked of a frame not yet laid (K0918). The foot notes the entries and messages and carries »Leeren« and the gold »Alles markieren«, which shows every entry of the filter in one field, marked for Ctrl+C, until a filter is chosen or the field left by Escape. Opening it ends the badge's counter; closing it ends the gold strokes of the new. Test output goes here, never into the chat (K0917). One task: show the debug log.
+-- Scope: LibVGA's debug console, a meta-object (K0860) as the accepted draft draws it (manual/view/vga-debug.html B, K0919), grown from the debug dialog (K0917): LibVGA's dialog the size of the talk, 460 by 600 draft pixels, headed »Debug-Protokoll«, in the middle of the screen in front of everything; opened only by the red counter on the VGA badge or by a test writing into it (VGA.Debug.render), never on its own. Its areas are objects of their own: a segmented choice Alle, Fehler, Blockiert, Tests with their counts and, at the right, how many are new; beneath, scrolling, LibVGA's debug rows (VGA.Debug.create_row) for what the debug log gathered (LibVGA/Debuglog.lua), the last seen first, each opening on a click to its copyable field; its room reckoned from the dialog's own size, never asked of a frame not yet laid (K0918). The foot notes the entries and messages and carries »Leeren« and the gold »Alles markieren«, which shows every entry of the filter in one field, marked for Ctrl+C, until a filter is chosen or the field left by Escape. Opening it ends the badge's counter; closing it ends the gold strokes of the new. Test output goes here, never into the chat (K0917). One task: show the debug log.
 
--- {K0919} {K0918} {K0917} {K0860}
+-- {K1169} {K1163} {K1154} {K1136} {K0919} {K0918} {K0917} {K0860}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+VGA.DebugWindow = {}
+VGA.DebugWindow.PLAN = {
+    { "message", "any" },
+}
+local colours = VGA.COLOURS
 local WIDTH, HEIGHT = 460, 600
 local SIDE, TOOLS = 12, 42
 local FILTERS = { false, "error", "blocked", "test" }
 local dialog, render_toggled
 
 local function read_room()
-    return library.read_draft_size(HEIGHT) - library.read_dialog_frame_height(dialog) - library.read_draft_size(TOOLS)
+    return VGA.Scale.read_draft_size(HEIGHT) - VGA.Window.read_frame_height(dialog) - VGA.Scale.read_draft_size(TOOLS)
 end
 
 local function read_labels()
-    local texts = library.texts
+    local texts = VGA.TEXTS
     local labels = { texts.debug_all }
     for index, name in ipairs({ texts.debug_errors, texts.debug_blocked, texts.debug_tests }) do
-        labels[index + 1] = name .. " " .. #library.read_debug_entries(FILTERS[index + 1])
+        labels[index + 1] = name .. " " .. #VGA.Debug.read_entries(FILTERS[index + 1])
     end
     return labels
 end
@@ -35,24 +39,29 @@ local function update_all_field(width, room)
     field:SetShown(dialog.marking == true)
     if not dialog.marking then return end
     field.words = read_all_words(dialog.shown)
-    dialog.measure:SetFontObject(library.read_font("small"))
+    dialog.measure:SetFontObject(VGA.Face.read_font("small"))
     dialog.measure:SetWidth(width)
     dialog.measure:SetText(field.words)
-    field:SetFontObject(library.read_font("small"))
+    field:SetFontObject(VGA.Face.read_font("small"))
     field:SetText(field.words)
-    field:SetSize(width, math.max(room, math.ceil(library.read_string_height(dialog.measure))))
-    library.update_scroll(dialog.scroll, width, room, field:GetHeight())
+    field:SetSize(width, math.max(room, math.ceil(VGA.Text.read_height(dialog.measure))))
+    VGA.Scroll.update(dialog.scroll, { width = width, room = room, length = field:GetHeight() })
     field:SetFocus()
     field:HighlightText()
+end
+
+local function render_row_toggled(row)
+    VGA.Safely.update("debug opened", render_toggled, row)
 end
 
 local function update_rows(width, room)
     local laid, length = {}, 0
     for index, entry in ipairs(dialog.marking and {} or dialog.shown) do
-        local row = dialog.rows[index] or library.create_debug_row(dialog.scroll.content, function(self) library.update_safely("debug opened", render_toggled, self) end)
+        local row = dialog.rows[index] or VGA.DebugRow.create(dialog.scroll.content, { on_click = render_row_toggled })
         dialog.rows[index] = row
         row.open = dialog.opened[entry] == true
-        local high, deep = library.update_debug_row(row, entry, width)
+        VGA.DebugRow.update(row, { entry = entry, width = width })
+        local high, deep = VGA.DebugRow.read_size(row)
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", dialog.scroll.content, "TOPLEFT", 0, -length)
         row.detail:ClearAllPoints()
@@ -65,40 +74,40 @@ local function update_rows(width, room)
         dialog.rows[index]:Hide()
         dialog.rows[index].detail:Hide()
     end
-    if not dialog.marking then library.update_scroll(dialog.scroll, width, room, length) end
+    if not dialog.marking then VGA.Scroll.update(dialog.scroll, { width = width, room = room, length = length }) end
 end
 
 local function update_tools(width)
-    local side = library.read_draft_size(SIDE)
-    library.update_choice_labels(dialog.choice, read_labels(), dialog.choice.chosen or 1)
-    library.update_choice(dialog.choice)
+    local side = VGA.Scale.read_draft_size(SIDE)
+    VGA.Choice.update(dialog.choice, { labels = read_labels(), chosen = dialog.choice.chosen or 1 })
+    VGA.Choice.update(dialog.choice)
     dialog.choice:ClearAllPoints()
-    dialog.choice:SetPoint("LEFT", dialog.body, "TOPLEFT", side, -library.read_draft_size(TOOLS) / 2)
-    local new = library.read_debug_new()
-    dialog.new_note:SetText(string.format(library.texts.debug_new, new))
+    dialog.choice:SetPoint("LEFT", dialog.body, "TOPLEFT", side, -VGA.Scale.read_draft_size(TOOLS) / 2)
+    local new = VGA.Debug.read_new()
+    dialog.new_note:SetText(string.format(VGA.TEXTS.debug_new, new))
     dialog.new_note:SetShown(new > 0)
     dialog.new_note:ClearAllPoints()
-    dialog.new_note:SetPoint("RIGHT", dialog.body, "TOPRIGHT", -side, -library.read_draft_size(TOOLS) / 2)
+    dialog.new_note:SetPoint("RIGHT", dialog.body, "TOPRIGHT", -side, -VGA.Scale.read_draft_size(TOOLS) / 2)
     dialog.tools_line:ClearAllPoints()
-    dialog.tools_line:SetPoint("TOPLEFT", dialog.body, "TOPLEFT", 0, -library.read_draft_size(TOOLS))
-    dialog.tools_line:SetSize(width, 1)
+    dialog.tools_line:SetPoint("TOPLEFT", dialog.body, "TOPLEFT", 0, -VGA.Scale.read_draft_size(TOOLS))
+    dialog.tools_line:SetWidth(width)
 end
 
 local function update_note()
     local messages = 0
-    for _, entry in ipairs(library.read_debug_entries()) do messages = messages + entry.count end
-    library.update_dialog_foot(dialog, string.format(library.texts.debug_note, #library.read_debug_entries(), messages))
+    for _, entry in ipairs(VGA.Debug.read_entries()) do messages = messages + entry.count end
+    VGA.Window.update(dialog, { note = string.format(VGA.TEXTS.debug_note, #VGA.Debug.read_entries(), messages) })
 end
 
 local function update_console()
     if not (dialog and dialog:IsShown()) then return end
-    local width, room = library.read_draft_size(WIDTH) - 2 * library.read_size(-4), read_room()
-    dialog:SetSize(library.read_draft_size(WIDTH), library.read_draft_size(HEIGHT))
-    library.update_dialog(dialog)
-    dialog.shown = library.read_debug_entries(FILTERS[dialog.choice.chosen or 1] or nil)
+    local width, room = VGA.Scale.read_draft_size(WIDTH) - 2 * VGA.Scale.read_size(-4), read_room()
+    dialog:SetSize(VGA.Scale.read_draft_size(WIDTH), VGA.Scale.read_draft_size(HEIGHT))
+    VGA.Window.update(dialog)
+    dialog.shown = VGA.Debug.read_entries(FILTERS[dialog.choice.chosen or 1] or nil)
     update_tools(width)
     dialog.scroll:ClearAllPoints()
-    dialog.scroll:SetPoint("TOPLEFT", dialog.body, "TOPLEFT", 0, -library.read_draft_size(TOOLS) - 1)
+    dialog.scroll:SetPoint("TOPLEFT", dialog.body, "TOPLEFT", 0, -VGA.Scale.read_draft_size(TOOLS) - 1)
     update_rows(width, room)
     update_all_field(width, room)
     update_note()
@@ -121,7 +130,7 @@ end
 
 local function render_emptied()
     dialog.marking, dialog.opened = false, {}
-    library.write_debug_cleared()
+    VGA.Debug.write_cleared()
 end
 
 local function update_all_left(field, by_user)
@@ -139,31 +148,31 @@ local function create_all_field(parent)
     field:SetAutoFocus(false)
     field:SetTextColor(colours.ink[1], colours.ink[2], colours.ink[3], 1)
     field:SetPoint("TOPLEFT", parent, "TOPLEFT")
-    field:SetScript("OnEscapePressed", function() library.update_safely("debug all ended", render_all_ended) end)
-    field:SetScript("OnTextChanged", function(self, by_user) library.update_safely("debug all kept", update_all_left, self, by_user) end)
+    field:SetScript("OnEscapePressed", function() VGA.Safely.update("debug all ended", render_all_ended) end)
+    field:SetScript("OnTextChanged", function(self, by_user) VGA.Safely.update("debug all kept", update_all_left, self, by_user) end)
     field:Hide()
     return field
 end
 
 local function create_console()
-    local texts = library.texts
-    dialog = library.create_dialog("VGADebug", texts.debug_title, { buttons = { { texts.debug_clear, "plain", render_emptied }, { texts.debug_mark, "gold", render_marked } } })
+    local texts = VGA.TEXTS
+    dialog = VGA.Window.create({ name = "VGADebug", title = texts.debug_title, buttons = { { words = texts.debug_clear, kind = "plain", on_click = render_emptied }, { words = texts.debug_mark, kind = "gold", on_click = render_marked } } })
     dialog.rows, dialog.opened, dialog.shown = {}, {}, {}
-    dialog.choice = library.create_choice(dialog.body, { texts.debug_all }, 1, function(index) library.update_safely("debug filter", render_filtered, index) end)
-    dialog.choice.natural = true
-    dialog.new_note = library.create_text(dialog.body, "small", colours.quiet)
-    dialog.tools_line = library.create_hairline(dialog.body)
-    dialog.scroll = library.create_scroll(dialog.body)
+    local function render_filter_chosen(_, index) VGA.Safely.update("debug filter", render_filtered, index) end
+    dialog.choice = VGA.Choice.create(dialog.body, { labels = { texts.debug_all }, chosen = 1, on_choose = render_filter_chosen, natural = true })
+    dialog.new_note = VGA.Text.create(dialog.body, { kind = "small", colour = colours.quiet })
+    dialog.tools_line = VGA.Hairline.create(dialog.body)
+    dialog.scroll = VGA.Scroll.create(dialog.body)
     dialog.all = create_all_field(dialog.scroll.content)
-    dialog.measure = library.create_text(dialog.body, "small", colours.ink)
+    dialog.measure = VGA.Text.create(dialog.body, { kind = "small", colour = colours.ink })
     dialog.measure:SetWordWrap(true)
     dialog.measure:Hide()
-    dialog:HookScript("OnHide", function() library.update_safely("debug seen", library.update_debug_seen) end)
+    dialog:HookScript("OnHide", function() VGA.Safely.update("debug seen", VGA.Debug.update_seen) end)
     dialog:Hide()
-    library.create_debug_listener(update_console)
+    VGA.DebugListener.create(update_console)
 end
 
-function library.render_debug_opened()
+local function render_opened()
     if not dialog then create_console() end
     if not dialog:IsShown() then
         dialog:ClearAllPoints()
@@ -171,15 +180,16 @@ function library.render_debug_opened()
     end
     dialog:Show()
     dialog:Raise()
-    library.update_debug_opened()
+    VGA.Debug.update_opened()
     update_console()
 end
 
-function library.render_debug(message)
-    library.write_debug("test", library.texts.debug_test, message, tostring(message))
-    library.render_debug_opened()
+function VGA.DebugWindow.render(plan)
+    local message = plan and plan.message
+    if (issecretvalue and issecretvalue(message)) or message ~= nil then VGA.Debug.write("test", VGA.TEXTS.debug_test, message) end
+    render_opened()
 end
 
-function library.read_debug()
+function VGA.DebugWindow.read_window()
     return dialog
 end

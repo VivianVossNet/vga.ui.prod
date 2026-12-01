@@ -1,10 +1,11 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's collision measure in the game (K0512): `/vga overlap` reads the real rectangle of every visible, named frame up to three levels beneath UIParent - ours and Blizzard's alike -, in the screen's units after every scale, and reports each pair that overlaps by more than a unit both ways, unless one holds the other; frames almost as large as the screen and those drawn nearly invisible are left out. The result is written to the chat and kept in LibVGASettings.measures.overlaps under the size setting, with the screen, so it is read after the game has saved.
+-- Scope: LibVGA's collision measure in the game (K0512): `/vga overlap` reads the real rectangle of every visible, named frame up to three levels beneath UIParent - ours and Blizzard's alike -, in the screen's units after every scale, and reports each pair that overlaps by more than a unit both ways, unless one holds the other; frames almost as large as the screen and those drawn nearly invisible are left out. The result is written to the chat and kept in the store measures, entry overlaps, under the size setting, with the screen, so it is read after the game has saved.
 
--- {K0512}
+-- {K1158} {K1154} {K1132} {K0512}
 
-local library = LibVGA
+local VGA = LibVGA
+VGA.Overlaps = {}
 local DEPTH = 3
 local LEAST = 1
 local MOST_SHARE = 0.6
@@ -67,15 +68,15 @@ local function read_overlaps(frames)
     return overlaps
 end
 
-function library.render_overlaps()
+function VGA.Overlaps.render()
     local frames = read_frames(UIParent, 1, {})
     local overlaps = read_overlaps(frames)
-    LibVGASettings.measures = LibVGASettings.measures or {}
-    LibVGASettings.measures.overlaps = LibVGASettings.measures.overlaps or {}
-    LibVGASettings.measures.overlaps[LibVGASettings.size or "medium"] = {
+    local kept = VGA.Settings.read_store("measures").overlaps or {}
+    kept[VGA.Settings.read("size")] = {
         when = date("%Y-%m-%d %H:%M"),
         screen = string.format("%.0f by %.0f", UIParent:GetWidth(), UIParent:GetHeight()), frames = #frames, overlaps = overlaps,
     }
-    DEFAULT_CHAT_FRAME:AddMessage(string.format(library.texts.overlaps_found, #overlaps, #frames))
+    VGA.Settings.write_store("measures", "overlaps", kept)
+    DEFAULT_CHAT_FRAME:AddMessage(string.format(VGA.TEXTS.overlaps_found, #overlaps, #frames))
     for index = 1, math.min(#overlaps, SHOWN_LINES) do DEFAULT_CHAT_FRAME:AddMessage(overlaps[index]) end
 end

@@ -1,11 +1,12 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's debug log, what the debug console shows (K0919): it gathers, always, the Lua errors of every addon and of the game - by an error handler of its own laid before the one it found, which is still called, so Tinkerbox's and the game's own go on -, the actions the game blocked or forbade, the faults LibVGA catches itself (library.update_safely) and the messages of tests (library.render_debug); entries alike in kind, source and text - memory addresses reckoned out - are one entry with a counter, its first and last time and its detail; each knows its source - the first addon in its path or its stack that is neither the game's own nor this log's handler, so an error the game raises for an addon's code names that addon; the game where there is none; LibVGA; a test (K0970). It tells its listeners whenever an entry is written, and counts the errors and blocked actions not yet seen - messages never - until the console is opened, and keeps every entry new until it is closed again. One task: gather what the console shows. Errors and blocked actions are kept across sessions for the account (LibVGAAccount.debug_log): written at logout, the newest two hundred of the last seven days, each with its count and its first and last time as dates, and read back at login with what was still unseen, so the badge counts it again; a time of an earlier day reads its date; tests stay with their session; »Leeren« clears the kept ones too (K0988).
+-- Scope: LibVGA's debug log, what the debug console shows (K0919): it gathers, always, the Lua errors of every addon and of the game - by an error handler of its own laid before the one it found, which is still called, so Tinkerbox's and the game's own go on -, the actions the game blocked or forbade, the faults LibVGA catches itself (VGA.Safely.update) and the messages of tests (VGA.Debug.render); entries alike in kind, source and text - memory addresses reckoned out - are one entry with a counter, its first and last time and its detail; each knows its source - the first addon in its path or its stack that is neither the game's own nor this log's handler, so an error the game raises for an addon's code names that addon; the game where there is none; LibVGA; a test (K0970). It tells its listeners whenever an entry is written, and counts the errors and blocked actions not yet seen - messages never - until the console is opened, and keeps every entry new until it is closed again. One task: gather what the console shows. Errors and blocked actions are kept across sessions for the account (LibVGAAccount.debug_log): written at logout, the newest two hundred of the last seven days, each with its count and its first and last time as dates, and read back at login with what was still unseen, so the badge counts it again; a time of an earlier day reads its date; tests stay with their session; »Leeren« clears the kept ones too (K0988). A value that comes secret - a message, a source, a detail, an error's text, a blocked action's name - is never read: asked issecretvalue first, it is written as »geheimer Wert« in the player's language (K1169); on 28 November 2026 a probe's secret text had made the log itself fault 84 times.
 
--- {K0988} {K0970} {K0919}
+-- {K1169} {K1160} {K1154} {K1125} {K0988} {K0970} {K0919}
 
-local library = LibVGA
-local entries, keyed, listeners = {}, {}, {}
+local VGA = LibVGA
+VGA.Debug = {}
+local entries, keyed = {}, {}
 local unseen, order = 0, 0
 local KEPT_DAYS = 7
 local KEPT_MOST = 200
@@ -14,20 +15,21 @@ local KEPT_KINDS = { error = true, blocked = true }
 local GAME = "Blizzard_"
 local OWN_ADDON, OWN_FILE = "LibVGA", "Debuglog.lua"
 
+local function read_plain(value)
+    if issecretvalue and issecretvalue(value) then return VGA.TEXTS.debug_secret end
+    return value
+end
+
 local function read_source(text)
     local addon = tostring(text):match("AddOns[/\\]([^/\\]+)[/\\]")
     if not addon then return nil end
-    if addon:sub(1, #GAME) == GAME then return library.texts.debug_game end
+    if addon:sub(1, #GAME) == GAME then return VGA.TEXTS.debug_game end
     return addon
 end
 
 local function read_key(kind, source, text)
     local plain = tostring(text):gsub("0x%x+", ""):gsub("table: %x+", "table"):gsub("function: %x+", "function")
     return kind .. "|" .. tostring(source) .. "|" .. plain
-end
-
-local function update_listeners()
-    for _, listener in ipairs(listeners) do library.update_safely("debug listener", listener) end
 end
 
 local function read_clock(at)
@@ -49,14 +51,15 @@ local function write_entry(entry)
     return entry
 end
 
-function library.write_debug(kind, source, text, detail)
+function VGA.Debug.write(kind, source, text, detail)
+    source, text, detail = read_plain(source), read_plain(text), read_plain(detail)
     local now = time()
     local entry = write_entry({ kind = kind, source = source, text = tostring(text), detail = detail or tostring(text), first_at = now })
     order = order + 1
     entry.count, entry.at, entry.order, entry.new = entry.count + 1, now, order, true
     update_entry_clock(entry)
     if kind ~= "test" then unseen = unseen + 1 end
-    update_listeners()
+    VGA.DebugListener.update_all()
     return entry
 end
 
@@ -65,7 +68,7 @@ local function check_later(one, other)
     return one.order > other.order
 end
 
-function library.write_debug_kept()
+function VGA.Debug.write_kept()
     local kept, since = {}, time() - KEPT_DAYS * DAY
     for _, entry in ipairs(entries) do
         if KEPT_KINDS[entry.kind] and entry.at >= since then kept[#kept + 1] = entry end
@@ -78,7 +81,7 @@ function library.write_debug_kept()
     LibVGAAccount.debug_log = { entries = saved, unseen = unseen }
 end
 
-function library.update_debug_restored()
+function VGA.Debug.update_restored()
     local saved = LibVGAAccount and LibVGAAccount.debug_log
     if not saved then return end
     local since = time() - KEPT_DAYS * DAY
@@ -91,10 +94,10 @@ function library.update_debug_restored()
         end
     end
     unseen = unseen + (saved.unseen or 0)
-    update_listeners()
+    VGA.DebugListener.update_all()
 end
 
-function library.read_debug_entries(kind)
+function VGA.Debug.read_entries(kind)
     local found = {}
     for _, entry in ipairs(entries) do
         if not kind or entry.kind == kind then found[#found + 1] = entry end
@@ -103,11 +106,11 @@ function library.read_debug_entries(kind)
     return found
 end
 
-function library.read_debug_unseen()
+function VGA.Debug.read_unseen()
     return unseen
 end
 
-function library.read_debug_new()
+function VGA.Debug.read_new()
     local new = 0
     for _, entry in ipairs(entries) do
         if entry.new then new = new + 1 end
@@ -115,24 +118,20 @@ function library.read_debug_new()
     return new
 end
 
-function library.update_debug_opened()
+function VGA.Debug.update_opened()
     unseen = 0
-    update_listeners()
+    VGA.DebugListener.update_all()
 end
 
-function library.update_debug_seen()
+function VGA.Debug.update_seen()
     for _, entry in ipairs(entries) do entry.new = false end
-    update_listeners()
+    VGA.DebugListener.update_all()
 end
 
-function library.write_debug_cleared()
+function VGA.Debug.write_cleared()
     entries, keyed, unseen = {}, {}, 0
     if LibVGAAccount then LibVGAAccount.debug_log = nil end
-    update_listeners()
-end
-
-function library.create_debug_listener(listener)
-    listeners[#listeners + 1] = listener
+    VGA.DebugListener.update_all()
 end
 
 local function read_stack_source(stack)
@@ -144,10 +143,10 @@ local function read_stack_source(stack)
 end
 
 local function write_error(message)
-    local text = tostring(message)
+    local text = tostring(read_plain(message))
     local stack = debugstack and debugstack(3) or ""
-    local source = read_stack_source(text) or read_stack_source(stack) or read_source(text) or library.texts.debug_game
-    library.write_debug("error", source, text, text .. "\n" .. stack)
+    local source = read_stack_source(text) or read_stack_source(stack) or read_source(text) or VGA.TEXTS.debug_game
+    VGA.Debug.write("error", source, text, text .. "\n" .. stack)
 end
 
 local function create_handler()
@@ -160,15 +159,15 @@ local function create_handler()
 end
 
 local function write_blocked(addon, action)
-    local text = tostring(action) .. " · " .. library.texts.debug_blocked_one
-    library.write_debug("blocked", addon or library.texts.debug_game, text, text)
+    local text = tostring(read_plain(action)) .. " · " .. VGA.TEXTS.debug_blocked_one
+    VGA.Debug.write("blocked", addon or VGA.TEXTS.debug_game, text, text)
 end
 
 create_handler()
 local events = CreateFrame("Frame")
-local HEARD = { PLAYER_LOGIN = library.update_debug_restored, PLAYER_LOGOUT = library.write_debug_kept }
-library.update_events(events, { "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "PLAYER_LOGIN", "PLAYER_LOGOUT" })
+local HEARD = { PLAYER_LOGIN = VGA.Debug.update_restored, PLAYER_LOGOUT = VGA.Debug.write_kept }
+VGA.Events.update(events, { "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "PLAYER_LOGIN", "PLAYER_LOGOUT" })
 events:SetScript("OnEvent", function(_, event, addon, action)
-    if HEARD[event] then return library.update_safely("debug " .. event, HEARD[event]) end
+    if HEARD[event] then return VGA.Safely.update("debug " .. event, HEARD[event]) end
     pcall(write_blocked, addon, action)
 end)

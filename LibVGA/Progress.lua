@@ -2,26 +2,33 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's slim progress as the accepted draft draws .bar (manual/view/vga-auctions.html, K0632): four draft pixels high, fully rounded, a grey track and the done share in gold over it.
 
--- {K0632}
+-- {K1146} {K0632}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+VGA.Progress = {}
+local colours = VGA.COLOURS
 local HEIGHT = 4
 
-function library.create_progress(parent)
+function VGA.Progress.create(parent)
     local progress = CreateFrame("Frame", nil, parent)
-    progress.track = library.create_surface(progress, "BACKGROUND", 0)
+    progress.track = VGA.Surface.create(progress, { layer = "BACKGROUND", level = 0 })
     progress.done = CreateFrame("Frame", nil, progress)
     progress.done:SetPoint("TOPLEFT")
     progress.done:SetPoint("BOTTOMLEFT")
-    progress.fill = library.create_surface(progress.done, "ARTWORK", 0)
+    progress.fill = VGA.Surface.create(progress.done, { layer = "ARTWORK", level = 0 })
     return progress
 end
 
-function library.update_progress(progress, share, width)
-    local height = math.max(2, library.read_draft_size(HEIGHT))
+VGA.Progress.PLAN = {
+    { "share", "number" },
+    { "width", "number" },
+}
+
+function VGA.Progress.update(progress, plan)
+    local share, width = plan.share, plan.width
+    local height = math.max(2, VGA.Scale.read_draft_size(HEIGHT))
     progress:SetSize(width, height)
     progress.done:SetWidth(math.max(height, width * math.min(math.max(share, 0), 1)))
-    library.update_surface(progress.track, 0, height / 2, colours.edge, colours.edge)
-    library.update_surface(progress.fill, 0, height / 2, colours.gold, colours.gold)
+    VGA.Surface.update(progress.track, { inset = 0, radius = height / 2, top = colours.edge, bottom = colours.edge, alpha = 1 })
+    VGA.Surface.update(progress.fill, { inset = 0, radius = height / 2, top = colours.gold, bottom = colours.gold, alpha = 1 })
 end

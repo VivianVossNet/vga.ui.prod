@@ -1,14 +1,15 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's segmented choice, the chosen part in gold; one size for every part, the weight alone changing, every part as wide as the widest in its bold state, or as a given width allows, so a choice moves nothing; a part may show an icon in place of its word, the word then its tooltip; the parts joined over a black ground, its outer corners rounded, as vga-scale.html and vga-probe.html's .vt-seg draw it. A choice of off and on is a switch instead, in the way of macOS: a rounded track, gold while on, a light knob at its end (K0565). Its parts can be named anew and their number changed (library.update_choice_labels), and a choice marked natural gives each part its own width where equal parts would not fit (K0634). Given a most width, a choice wider than that gives every part an equal share and its word ends in »…« (K0637). Every part's width, place and the seam between parts lie on whole screen pixels, so no part slides half over its neighbour and leaves a hairline (K0653).
+-- Scope: LibVGA's segmented choice, the chosen part in gold; one size for every part, the weight alone changing, every part as wide as the widest in its bold state, or as a given width allows, so a choice moves nothing; a part may show an icon in place of its word, the word then its tooltip; the parts joined over a black ground, its outer corners rounded, as vga-scale.html and vga-probe.html's .vt-seg draw it. A choice of off and on is a switch instead, in the way of macOS: a rounded track, gold while on, a light knob at its end (K0565). Its parts can be named anew and their number changed (VGA.Choice.update with labels), and a choice marked natural gives each part its own width where equal parts would not fit (K0634). Given a most width, a choice wider than that gives every part an equal share and its word ends in »…« (K0637). Every part's width, place and the seam between parts lie on whole screen pixels, so no part slides half over its neighbour and leaves a hairline (K0653).
 
--- {K0794} {K0256} {K0330} {K0334} {K0337} {K0409} {K0565} {K0634} {K0637} {K0653}
+-- {K1142} {K1129} {K1128} {K1125} {K0794} {K0256} {K0330} {K0334} {K0337} {K0409} {K0565} {K0634} {K0637} {K0653}
 
-local library = LibVGA
-local SWITCH_RATIO = 1.65
-local update_switch_look
-local SWITCH_OFF = { 0.173, 0.184, 0.208 }
-local colours = library.colours
+local VGA = LibVGA
+VGA.Choice = {}
+VGA.Choice.IN_ROW = "fill"
+local colours = VGA.COLOURS
+local PART_LOW = { 0.125, 0.133, 0.153 }
+local CHOSEN_LOW = { 0.765, 0.588, 0.184 }
 
 local function render_tip(button)
     GameTooltip:SetOwner(button, "ANCHOR_TOP")
@@ -22,7 +23,7 @@ end
 
 local function create_icon(button, label)
     button.icon = button:CreateTexture(nil, "ARTWORK")
-    button.icon:SetTexture(library.media .. label.icon)
+    button.icon:SetTexture(VGA.MEDIA .. label.icon)
     button.icon:SetPoint("CENTER")
     button.tip = label.tip
     button:SetScript("OnEnter", render_tip)
@@ -30,16 +31,18 @@ local function create_icon(button, label)
 end
 
 local function read_part_width(button, pad)
-    if button.icon then return library.read_size(1) + 2 * pad end
-    return math.ceil(button.text:GetStringWidth()) + 2 * pad
+    if button.icon then return VGA.Scale.read_size(1) + 2 * pad end
+    return math.ceil(VGA.Text.read_sample_width(VGA.Face.read_font("caption"), button.text:GetText() or "")) + 2 * pad
 end
+
+local update_laid
 
 local function render_part(button)
     local choice = button:GetParent()
     choice.chosen = button.index
-    library.update_choice(choice)
-    choice.on_choose(button.index)
-    library.render_control_changed(choice)
+    update_laid(choice)
+    if choice.on_choose then choice.on_choose(choice, button.index) end
+    VGA.Tick.render({ control = choice })
 end
 
 local function create_part(choice, index, label)
@@ -48,7 +51,7 @@ local function create_part(choice, index, label)
     button.face = button:CreateTexture(nil, "BACKGROUND")
     button.face:SetAllPoints()
     button.face:SetColorTexture(1, 1, 1, 1)
-    button.text = library.create_text(button, "small")
+    button.text = VGA.Text.create(button, { kind = "small" })
     button.text:SetPoint("CENTER")
     if type(label) == "table" then create_icon(button, label) else button.text:SetText(label) end
     button:SetScript("OnClick", render_part)
@@ -61,119 +64,116 @@ local function read_parts(choice)
     return parts
 end
 
-function library.update_choice_labels(choice, labels, chosen)
-    for index, label in ipairs(labels) do
-        choice.buttons[index] = choice.buttons[index] or create_part(choice, index, label)
-        choice.buttons[index].text:SetText(label)
-        choice.buttons[index]:Show()
-    end
-    for index = #labels + 1, #choice.buttons do choice.buttons[index]:Hide() end
-    choice.count, choice.chosen = #labels, chosen
-end
-
-function library.create_choice(parent, labels, chosen, on_choose)
-    local choice = CreateFrame("Frame", nil, parent)
-    choice.ground = library.create_surface(choice, "BACKGROUND", 0)
-    choice.rounding = CreateFrame("Frame", nil, choice)
-    choice.rounding:SetAllPoints()
-    choice.rounding:SetFrameLevel(choice:GetFrameLevel() + 3)
-    choice.notches = library.create_notches(choice.rounding, "OVERLAY", 0)
-    choice.buttons, choice.on_choose = {}, on_choose
-    for index, label in ipairs(labels) do choice.buttons[index] = create_part(choice, index, label) end
-    choice.count = #labels
-    choice.chosen = chosen
-    return choice
-end
-
-function library.read_choice_width(choice)
-    local pad, widest = library.read_size(-2), 0
+function VGA.Choice.read_width(choice)
+    local pad, widest = VGA.Scale.read_size(-2), 0
     local parts, total = read_parts(choice), 0
     for _, button in ipairs(parts) do
-        button.text:SetFontObject(library.read_font("caption"))
-        widest = math.max(widest, read_part_width(button, pad))
-        total = total + read_part_width(button, pad)
+        local own = read_part_width(button, pad)
+        widest, total = math.max(widest, own), total + own
     end
     if choice.natural then return total + #parts - 1 end
     return widest * #parts + #parts - 1
 end
 
-function library.update_choice(choice, wanted)
-    if choice.switch then
-        if choice.chosen then choice.on = choice.chosen == choice.on_index end
-        update_switch_look(choice)
-        return
-    end
-    choice.wanted = wanted or choice.wanted
-    wanted = choice.wanted
+local function update_part_look(button, chosen)
+    local low, high, ink = PART_LOW, colours.edge, colours.quiet
+    if chosen then low, high, ink = CHOSEN_LOW, colours.gold_high, colours.dark_ink end
+    button.text:SetFontObject(VGA.Face.read_font(chosen and "caption" or "small"))
+    button.face:SetGradient("VERTICAL", VGA.Surface.read_game_colour(low), VGA.Surface.read_game_colour(high))
+    button.text:SetTextColor(unpack(ink))
+    if not button.icon then return end
+    button.icon:SetVertexColor(ink[1], ink[2], ink[3], 1)
+    button.icon:SetSize(VGA.Scale.read_size(1), VGA.Scale.read_size(1))
+end
+
+local function update_part_cut(button, own, pad)
+    button.text:SetWidth(own - 2 * pad)
+    button.text:SetWordWrap(false)
+end
+
+local function update_part_placed(choice, button, own, x, height)
+    button:ClearAllPoints()
+    button:SetSize(own, VGA.Scale.read_whole_pixels(height, choice))
+    button:SetPoint("LEFT", choice, "LEFT", x, 0)
+end
+
+local function update_ground(choice)
+    local radius = VGA.Scale.read_size(-6)
+    VGA.Surface.update(choice.ground, { inset = -1, radius = radius + 1, top = colours.black, bottom = colours.black, alpha = 1 })
+    VGA.Notches.update(choice.notches, { around = choice, radius = radius, colour = colours.black })
+end
+
+function update_laid(choice)
     local parts = read_parts(choice)
-    local height, count, pad = library.read_size(2), #parts, library.read_size(-2)
-    local width = math.floor((math.max(wanted or 0, library.read_choice_width(choice)) - (count - 1)) / count)
-    for _, button in ipairs(parts) do button.text:SetWidth(0) end
-    local too_wide = choice.most and library.read_choice_width(choice) > choice.most
-    local x, seam = 0, library.read_whole_pixels(1, choice)
+    local height, count, pad = VGA.Scale.read_size(2), #parts, VGA.Scale.read_size(-2)
+    local needed = VGA.Choice.read_width(choice)
+    local width = math.floor((math.max(choice.wanted or 0, needed) - (count - 1)) / count)
+    local cut = choice.most and needed > choice.most and math.floor((choice.most - (count - 1)) / count)
+    local x, seam = 0, VGA.Scale.read_whole_pixels(1, choice)
     for index, button in ipairs(parts) do
-        button.text:SetFontObject(library.read_font("caption"))
         button.text:SetWidth(0)
-        local own = choice.natural and read_part_width(button, pad) or width
-        if too_wide then
-            own = math.floor((choice.most - (count - 1)) / count)
-            button.text:SetWidth(own - 2 * pad)
-            button.text:SetWordWrap(false)
-        end
-        own = library.read_whole_pixels(own, choice)
-        button.text:SetFontObject(library.read_font(index == choice.chosen and "caption" or "small"))
-        button:ClearAllPoints()
-        button:SetSize(own, library.read_whole_pixels(height, choice))
-        button:SetPoint("LEFT", choice, "LEFT", x, 0)
+        local own = cut or (choice.natural and read_part_width(button, pad)) or width
+        if cut then update_part_cut(button, own, pad) end
+        own = VGA.Scale.read_whole_pixels(own, choice)
+        update_part_look(button, index == choice.chosen)
+        update_part_placed(choice, button, own, x, height)
         x = x + own + seam
-        if index == choice.chosen then
-            button.face:SetGradient("VERTICAL", CreateColor(0.765, 0.588, 0.184, 1), CreateColor(colours.gold_high[1], colours.gold_high[2], colours.gold_high[3], 1))
-            button.text:SetTextColor(0.102, 0.082, 0.043)
-            if button.icon then button.icon:SetVertexColor(0.102, 0.082, 0.043, 1) end
-        else
-            button.face:SetGradient("VERTICAL", CreateColor(0.125, 0.133, 0.153, 1), CreateColor(0.173, 0.184, 0.208, 1))
-            button.text:SetTextColor(unpack(colours.quiet))
-            if button.icon then button.icon:SetVertexColor(colours.quiet[1], colours.quiet[2], colours.quiet[3], 1) end
-        end
-        if button.icon then button.icon:SetSize(library.read_size(1), library.read_size(1)) end
     end
-    choice:SetSize(x - seam, library.read_whole_pixels(height, choice))
-    local radius = library.read_size(-6)
-    library.update_surface(choice.ground, -1, radius + 1, { 0, 0, 0 }, { 0, 0, 0 })
-    library.update_notches(choice.notches, choice, radius, { 0, 0, 0 })
+    choice:SetSize(x - seam, VGA.Scale.read_whole_pixels(height, choice))
+    update_ground(choice)
 end
 
-function update_switch_look(switch)
-    local height = library.read_size(1)
-    local width, knob = math.floor(height * SWITCH_RATIO + 0.5), height - 4
-    switch:SetSize(width, height)
-    local track = switch.on and colours.gold or SWITCH_OFF
-    library.update_surface(switch.track, 0, height / 2, track, track)
-    switch.knob:SetSize(knob, knob)
-    switch.knob:ClearAllPoints()
-    switch.knob:SetPoint(switch.on and "RIGHT" or "LEFT", switch, switch.on and "RIGHT" or "LEFT", switch.on and -2 or 2, 0)
-    library.update_surface(switch.knob.face, 0, knob / 2, colours.ink, colours.ink)
+local function update_labels(choice, labels)
+    for index, label in ipairs(labels) do
+        if not choice.buttons[index] then
+            choice.buttons[index] = create_part(choice, index, label)
+        elseif type(label) == "string" then
+            choice.buttons[index].text:SetText(label)
+        end
+        choice.buttons[index]:Show()
+    end
+    for index = #labels + 1, #choice.buttons do choice.buttons[index]:Hide() end
+    choice.count = #labels
 end
 
-local function render_switched(switch)
-    switch.on = not switch.on
-    if switch.on_index then switch.chosen = switch.on and switch.on_index or 3 - switch.on_index end
-    update_switch_look(switch)
-    switch.on_change(switch.on)
-    library.render_control_changed(switch)
+local function update_chosen(choice, chosen)
+    choice.chosen = chosen
 end
 
-function library.create_switch(parent, on, on_change)
-    local switch = CreateFrame("Button", nil, parent)
-    switch.switch, switch.on, switch.on_change = true, on and true or false, on_change
-    switch.track = library.create_surface(switch, "BACKGROUND", 0)
-    switch.knob = CreateFrame("Frame", nil, switch)
-    switch.knob.face = library.create_surface(switch.knob, "ARTWORK", 0)
-    switch:SetScript("OnClick", render_switched)
-    update_switch_look(switch)
-    return switch
+local function update_natural(choice, natural)
+    choice.natural = natural
 end
 
-function library.update_switch(switch)
-    update_switch_look(switch)
+local function update_most(choice, most)
+    choice.most = most or nil
+end
+
+local function update_width(choice, width)
+    choice.wanted = width
+end
+
+VGA.Choice.PLAN = {
+    { "on_choose", "function" },
+    { "labels", "table", update_labels },
+    { "chosen", "number", update_chosen },
+    { "natural", "boolean", update_natural },
+    { "most", "number|false", update_most },
+    { "width", "number", update_width },
+}
+
+function VGA.Choice.create(parent, plan)
+    local choice = CreateFrame("Frame", nil, parent)
+    choice.ground = VGA.Surface.create(choice, { layer = "BACKGROUND", level = 0 })
+    choice.rounding = CreateFrame("Frame", nil, choice)
+    choice.rounding:SetAllPoints()
+    choice.rounding:SetFrameLevel(choice:GetFrameLevel() + 3)
+    choice.notches = VGA.Notches.create(choice.rounding, { layer = "OVERLAY", level = 0 })
+    choice.buttons, choice.on_choose = {}, plan.on_choose
+    VGA.Plan.update(choice, plan, VGA.Choice.PLAN)
+    return choice
+end
+
+function VGA.Choice.update(choice, plan)
+    VGA.Plan.update(choice, plan, VGA.Choice.PLAN)
+    update_laid(choice)
 end

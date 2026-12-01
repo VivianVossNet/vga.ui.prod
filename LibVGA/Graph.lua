@@ -2,19 +2,20 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's history graph as the accepted draft draws it (manual/view/vga-auctions.html, K0603, K0617), built of the game's lines the way the experience bar's tooltip draws its graphs: bars along the foot for a quantity, a band between two series - the day's lowest and median - drawn smooth as trapezoids from day to day, and lines for series, solid or dashed in true dashes of four draft pixels and gaps of three along their length, as the draft draws them (K0640); the values scaled between the lowest and the highest shown, the band's included, so nothing is drawn outside the graph, which clips its pieces too, the bars to the lower third; an optional note in its middle where there is too little to draw (K0628) - then none of the few real values is drawn, only a faint sample graph behind the note, so nothing looks broken and the player sees what is to come (K0634).
 
--- {K0617} {K0628} {K0634} {K0640}
+-- {K1146} {K0617} {K0628} {K0634} {K0640}
 
-local library = LibVGA
+local VGA = LibVGA
+VGA.Graph = {}
 local BAR_SHARE = 0.3
 local DASH, DASH_GAP = 4, 3
 
-function library.create_graph(parent)
+function VGA.Graph.create(parent)
     local graph = CreateFrame("Frame", nil, parent)
     graph.ground = graph:CreateTexture(nil, "BACKGROUND")
     graph.ground:SetAllPoints()
     graph.ground:SetColorTexture(0, 0, 0, 0)
     graph:SetClipsChildren(true)
-    graph.note = library.create_text(graph, "small", library.colours.quiet)
+    graph.note = VGA.Text.create(graph, { kind = "small", colour = VGA.COLOURS.quiet })
     graph.note:SetPoint("CENTER")
     graph.lines, graph.bars, graph.band = {}, {}, {}
     return graph
@@ -56,7 +57,7 @@ local function write_segment(graph, from, to, colour, thickness)
 end
 
 local function write_dashes(graph, from, to, colour, thickness)
-    local dash, gap = library.read_draft_size(DASH), library.read_draft_size(DASH_GAP)
+    local dash, gap = VGA.Scale.read_draft_size(DASH), VGA.Scale.read_draft_size(DASH_GAP)
     local x, y = to[1] - from[1], to[2] - from[2]
     local length = math.sqrt(x * x + y * y)
     local done = graph.dash_left or 0
@@ -139,7 +140,14 @@ local function read_sample(data)
     return { count = #SAMPLE, series = series, band = band, bars = bar }
 end
 
-function library.update_graph(graph, data, width, height)
+VGA.Graph.PLAN = {
+    { "data", "table" },
+    { "width", "number" },
+    { "height", "number" },
+}
+
+function VGA.Graph.update(graph, plan)
+    local data, width, height = plan.data, plan.width, plan.height
     local note = data.note
     if note then data = read_sample(data) end
     graph:SetSize(width, height)
@@ -150,7 +158,7 @@ function library.update_graph(graph, data, width, height)
     local step = width / graph.count
     local foot = height * BAR_SHARE
     local function read_place(index, value)
-        return { (index - 0.5) * step, foot + (height - foot - library.read_size(-4)) * (value - least) / (most - least) }
+        return { (index - 0.5) * step, foot + (height - foot - VGA.Scale.read_size(-4)) * (value - least) / (most - least) }
     end
     if data.bars then update_bars(graph, data.bars, height, step) end
     if data.band then update_band(graph, data.band, read_place) end

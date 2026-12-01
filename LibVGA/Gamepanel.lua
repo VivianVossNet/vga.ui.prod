@@ -2,47 +2,47 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui in the game's own settings, under AddOns: a page with a short line and the gold »vga.ui-Einstellungen öffnen …«, which closes the game's settings and opens ours.
 
--- {K0431}
+-- {K1154} {K0431}
 
-local library = LibVGA
+local VGA = LibVGA
 local panel
 
 local function render_ours()
     if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
     if InterfaceOptionsFrame and InterfaceOptionsFrame:IsShown() then HideUIPanel(InterfaceOptionsFrame) end
-    library.render_settings()
+    VGA.SettingsWindow.render()
 end
 
 local function render_ours_safely()
-    library.update_safely("game panel", render_ours)
+    VGA.Safely.update("game panel", render_ours)
 end
 
 local function update_panel()
-    local pad = library.read_size(2)
-    panel.title:SetFontObject(library.read_font("title"))
+    local pad = VGA.Scale.read_size(2)
+    panel.title:SetFontObject(VGA.Face.read_font("title"))
     panel.title:ClearAllPoints()
     panel.title:SetPoint("TOPLEFT", panel, "TOPLEFT", pad, -pad)
-    panel.line:SetFontObject(library.read_font("body"))
+    panel.line:SetFontObject(VGA.Face.read_font("body"))
     panel.line:ClearAllPoints()
-    panel.line:SetPoint("TOPLEFT", panel.title, "BOTTOMLEFT", 0, -library.read_size(-2))
-    library.update_button(panel.open)
+    panel.line:SetPoint("TOPLEFT", panel.title, "BOTTOMLEFT", 0, -VGA.Scale.read_size(-2))
+    VGA.Button.update(panel.open)
     panel.open:ClearAllPoints()
     panel.open:SetPoint("TOPLEFT", panel.line, "BOTTOMLEFT", 0, -pad)
 end
 
 local function update_panel_safely()
-    library.update_safely("game panel", update_panel)
+    VGA.Safely.update("game panel", update_panel)
 end
 
 local function create_panel()
-    local texts = library.texts
+    local texts = VGA.TEXTS
     panel = CreateFrame("Frame")
     panel.name = "vga.ui"
-    panel.title = library.create_text(panel, "title", library.colours.gold)
+    panel.title = VGA.Text.create(panel, { kind = "title", colour = VGA.COLOURS.gold })
     panel.title:SetText("vga.ui")
-    panel.line = library.create_text(panel, "body", library.colours.ink)
+    panel.line = VGA.Text.create(panel, { kind = "body", colour = VGA.COLOURS.ink })
     panel.line:SetText(texts.panel_line)
-    panel.open = library.create_button(panel, texts.open_settings, "gold", render_ours_safely)
+    panel.open = VGA.Button.create(panel, { words = texts.open_settings, kind = "gold", on_click = render_ours_safely })
     panel:SetScript("OnShow", update_panel_safely)
     update_panel()
     if Settings and Settings.RegisterCanvasLayoutCategory then
@@ -54,4 +54,4 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function() library.update_safely("game panel", create_panel) end)
+events:SetScript("OnEvent", function() VGA.Safely.update("game panel", create_panel) end)

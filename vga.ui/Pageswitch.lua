@@ -4,8 +4,8 @@
 
 -- {K0792} {K0789} {K0511} {K0521} {K0522} {K0538} {K0726}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
 local WIDTH = 24
 local HEIGHT = 38
 local APART = 5
@@ -14,40 +14,40 @@ local CHEVRON_TOP, CHEVRON_FOOT = 0.25, 0.75
 local NAMES = { "A", "B" }
 local TOGGLE = "1, 2"
 
-local read_draft = library.read_draft_size
+local read_draft = VGA.Scale.read_draft_size
 
 local function read_page()
     return GetActionBarPage and GetActionBarPage() or 1
 end
 
 local function update_number()
-    local switch = vga.page_switch
+    local switch = addon.page_switch
     if switch then switch.number:SetText(NAMES[read_page()] or tostring(read_page())) end
 end
 
 local function create_arrow(switch, point, turned)
-    local arrow = library.create_icon_button(switch, "NaviChevron", nil, { template = "SecureActionButtonTemplate", tint = library.colours.ink })
+    local arrow = VGA.IconButton.create(switch, { picture = "NaviChevron", template = "SecureActionButtonTemplate", tint = VGA.COLOURS.ink })
     arrow:SetAttribute("type", "actionbar")
     arrow:SetAttribute("action", TOGGLE)
     arrow:RegisterForClicks("AnyUp", "AnyDown")
     arrow.picture:SetTexCoord(0, 1, CHEVRON_TOP, CHEVRON_FOOT)
     if turned then arrow.picture:SetRotation(math.pi) end
     arrow.point = point
-    vga.create_text_tip(arrow, library.texts.page_switch_tip)
+    addon.create_text_tip(arrow, VGA.TEXTS.page_switch_tip)
     return arrow
 end
 
-function vga.read_page_switch_reach()
+function addon.read_page_switch_reach()
     return read_draft(APART) + read_draft(WIDTH)
 end
 
-function vga.update_page_switch(bar)
-    local switch = vga.page_switch
+function addon.update_page_switch(bar)
+    local switch = addon.page_switch
     switch:SetParent(bar)
     switch:SetSize(read_draft(WIDTH), read_draft(HEIGHT))
     switch:ClearAllPoints()
     switch:SetPoint("LEFT", bar, "RIGHT", read_draft(APART), 0)
-    switch.number:SetFontObject(library.read_font("figures_small"))
+    switch.number:SetFontObject(VGA.Face.read_font("figures_small"))
     for _, arrow in ipairs({ switch.up, switch.down }) do
         arrow:SetSize(read_draft(ARROW), math.floor(read_draft(ARROW) * (CHEVRON_FOOT - CHEVRON_TOP) + 0.5))
         arrow:ClearAllPoints()
@@ -58,7 +58,7 @@ end
 
 local function create_page_switch()
     local switch = CreateFrame("Frame", "VGAPageSwitch", UIParent)
-    switch.number = library.create_text(switch, "figures_small", library.colours.gold)
+    switch.number = VGA.Text.create(switch, { kind = "figures_small", colour = VGA.COLOURS.gold })
     switch.number:SetPoint("CENTER")
     switch.up = create_arrow(switch, "TOP", false)
     switch.down = create_arrow(switch, "BOTTOM", true)
@@ -67,4 +67,4 @@ local function create_page_switch()
     return switch
 end
 
-vga.page_switch = create_page_switch()
+addon.page_switch = create_page_switch()

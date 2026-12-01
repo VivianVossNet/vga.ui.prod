@@ -2,9 +2,10 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's scrolling body, first built for the quest tracker (K0548) and lifted here as an element of its own (K0631): a scroll frame with its content, scrolled by the mouse wheel and by dragging a slender bar at the right in the way of macOS - a rounded thumb, white at a third of full strength, its length the share of the content in view, with no track behind it, shown only while the content is longer than the room, always the topmost layer, above every row and its ring (K0648); whoever uses it sets its room and the content's length, and may hear of every scroll (body.on_scroll). The list element (LibVGA/List.lua) brings it with it.
 
--- {K0548} {K0631} {K0648}
+-- {K1136} {K0548} {K0631} {K0648}
 
-local library = LibVGA
+local VGA = LibVGA
+VGA.Scroll = {}
 local THUMB = 4
 local THUMB_ALPHA = 0.35
 local INSET = 3
@@ -13,7 +14,7 @@ local THUMB_SHORTEST = 24
 local TOP_LEVEL = 200
 
 local function read_draft(pixels)
-    return library.read_draft_size(pixels)
+    return VGA.Scale.read_draft_size(pixels)
 end
 
 local function update_thumb(body)
@@ -30,10 +31,10 @@ local function update_thumb(body)
     body.thumb:SetSize(width, size)
     body.thumb:ClearAllPoints()
     body.thumb:SetPoint("TOPRIGHT", body, "TOPRIGHT", -inset, -inset - travel)
-    library.update_surface(body.thumb.face, 0, width / 2, { 1, 1, 1 }, { 1, 1, 1 }, THUMB_ALPHA)
+    VGA.Surface.update(body.thumb.face, { inset = 0, radius = width / 2, top = { 1, 1, 1 }, bottom = { 1, 1, 1 }, alpha = THUMB_ALPHA })
 end
 
-function library.update_scrolled(body, offset)
+local function update_scrolled(body, offset)
     local most = math.max((body.length or 0) - body:GetHeight(), 0)
     body:SetVerticalScroll(math.min(math.max(offset, 0), most))
     update_thumb(body)
@@ -41,7 +42,7 @@ function library.update_scrolled(body, offset)
 end
 
 local function update_wheel(body, delta)
-    library.update_scrolled(body, body:GetVerticalScroll() - delta * read_draft(WHEEL))
+    update_scrolled(body, body:GetVerticalScroll() - delta * read_draft(WHEEL))
 end
 
 local function update_drag(thumb)
@@ -50,11 +51,11 @@ local function update_drag(thumb)
     cursor = cursor / thumb:GetEffectiveScale()
     local room = body:GetHeight() - 2 * read_draft(INSET) - thumb:GetHeight()
     local moved = (thumb.grab - cursor) / math.max(room, 1)
-    library.update_scrolled(body, thumb.from + moved * math.max((body.length or 0) - body:GetHeight(), 0))
+    update_scrolled(body, thumb.from + moved * math.max((body.length or 0) - body:GetHeight(), 0))
 end
 
 local function update_drag_safely(thumb)
-    library.update_safely("scroll drag", update_drag, thumb)
+    VGA.Safely.update("scroll drag", update_drag, thumb)
 end
 
 local function update_grab(thumb)
@@ -67,14 +68,14 @@ local function update_release(thumb)
     thumb:SetScript("OnUpdate", nil)
 end
 
-function library.create_scroll(parent)
+function VGA.Scroll.create(parent)
     local body = CreateFrame("ScrollFrame", nil, parent)
     body.content = CreateFrame("Frame", nil, body)
     body:SetScrollChild(body.content)
     body:EnableMouseWheel(true)
     body:SetScript("OnMouseWheel", update_wheel)
     body.thumb = CreateFrame("Frame", nil, body)
-    body.thumb.face = library.create_surface(body.thumb, "OVERLAY", 0)
+    body.thumb.face = VGA.Surface.create(body.thumb, { layer = "OVERLAY", level = 0 })
     body.thumb:EnableMouse(true)
     body.thumb:SetScript("OnMouseDown", update_grab)
     body.thumb:SetScript("OnMouseUp", update_release)
@@ -82,9 +83,21 @@ function library.create_scroll(parent)
     return body
 end
 
-function library.update_scroll(body, width, room, length)
+VGA.Scroll.PLAN = {
+    { "width", "number" },
+    { "room", "number" },
+    { "length", "number" },
+    { "offset", "number" },
+}
+
+local function update_laid(body, width, room, length)
     body:SetSize(width, room)
     body.content:SetSize(width, math.max(length, 1))
     body.length = length
-    library.update_scrolled(body, body:GetVerticalScroll())
+    update_scrolled(body, body:GetVerticalScroll())
+end
+
+function VGA.Scroll.update(body, plan)
+    if plan.width then update_laid(body, plan.width, plan.room, plan.length) end
+    if plan.offset then update_scrolled(body, plan.offset) end
 end

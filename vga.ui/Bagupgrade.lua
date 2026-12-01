@@ -4,7 +4,7 @@
 
 -- {K0723} {K0754}
 
-local _, vga = ...
+local _, addon = ...
 local MAIN_WEIGHT = 1.2
 local PRIMARY = { ITEM_MOD_STRENGTH_SHORT = 1, ITEM_MOD_AGILITY_SHORT = 2, ITEM_MOD_INTELLECT_SHORT = 4 }
 local DAMAGE = "ITEM_MOD_DAMAGE_PER_SECOND_SHORT"
@@ -23,7 +23,7 @@ local PLACES = {
 }
 local TWO_HANDS = { INVTYPE_2HWEAPON = { 16, 17 } }
 
-function vga.read_main_stat()
+function addon.read_main_stat()
     local specs = C_SpecializationInfo
     local chosen = specs and specs.GetSpecialization and specs.GetSpecialization()
     local primary = chosen and select(6, specs.GetSpecializationInfo(chosen))
@@ -39,7 +39,7 @@ local function read_weight(key, main)
     return 1
 end
 
-function vga.read_item_score(link, main)
+function addon.read_item_score(link, main)
     local stats = link and C_Item.GetItemStats(link)
     if not stats then return 0 end
     local score = 0
@@ -49,12 +49,12 @@ end
 
 local function read_worn_score(places, main, together)
     local scores = {}
-    for index, place in ipairs(places) do scores[index] = vga.read_item_score(GetInventoryItemLink("player", place), main) end
+    for index, place in ipairs(places) do scores[index] = addon.read_item_score(GetInventoryItemLink("player", place), main) end
     if together then return scores[1] + (scores[2] or 0) end
     return math.min(unpack(scores))
 end
 
-function vga.read_primary(key)
+function addon.read_primary(key)
     return PRIMARY[key]
 end
 
@@ -62,13 +62,13 @@ local function read_weaker_link(places, main)
     local weaker, least
     for _, place in ipairs(places) do
         local link = GetInventoryItemLink("player", place)
-        local score = vga.read_item_score(link, main)
+        local score = addon.read_item_score(link, main)
         if not least or score < least then weaker, least = link, score end
     end
     return weaker
 end
 
-function vga.read_worn_links(link)
+function addon.read_worn_links(link)
     local _, _, _, slot = C_Item.GetItemInfoInstant(link)
     if TWO_HANDS[slot] then
         local worn = {}
@@ -77,16 +77,16 @@ function vga.read_worn_links(link)
     end
     local places = PLACES[slot]
     if not places then return nil end
-    return { read_weaker_link(places, vga.read_main_stat()) }
+    return { read_weaker_link(places, addon.read_main_stat()) }
 end
 
-function vga.check_item_upgrade(link)
+function addon.check_item_upgrade(link)
     if not link or link == "" then return false end
     local itemID, _, _, slot = C_Item.GetItemInfoInstant(link)
     local places, together = PLACES[slot], TWO_HANDS[slot] ~= nil
     places = places or TWO_HANDS[slot]
     if not places or (C_PlayerInfo and type(itemID) == "number" and not C_PlayerInfo.CanUseItem(itemID)) then return false end
-    local main = vga.read_main_stat()
-    local score = vga.read_item_score(link, main)
+    local main = addon.read_main_stat()
+    local score = addon.read_item_score(link, main)
     return score > 0 and score > read_worn_score(places, main, together)
 end

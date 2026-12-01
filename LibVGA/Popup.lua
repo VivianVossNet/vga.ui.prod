@@ -2,11 +2,13 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's pop-up menu as manual/view/vga-settings-apple.html draws it (K0565), in the way of macOS: a button on a dark rounded ground with the chosen value's word and a small chevron; a click opens beneath it a menu on the dialog's ground, its values in sections under small quiet headings in capitals, the chosen one in gold on a faint ground, the elite's gold chevron turned to the left beside it at the right, pointing at it, the entries with room before and after them (K0571); a click on a value takes it and closes the menu, a click anywhere else closes it unchanged; the menu hangs from the screen, not from the dialog, which clips what reaches past it, so its entries always take the mouse, and it closes when its button hides (K0572). Its sections may be given anew while it stands, as the damage meter's recent fights change (K0721).
 
--- {K0794} {K0565} {K0571} {K0572} {K0721}
+-- {K1142} {K1129} {K1128} {K1125} {K0794} {K0565} {K0571} {K0572} {K0721}
 
-local library = LibVGA
-local colours = library.colours
-local GROUND = { 0.031, 0.035, 0.043 }
+local VGA = LibVGA
+VGA.Popup = {}
+VGA.Popup.IN_ROW = "fit"
+local colours = VGA.COLOURS
+local WHITE = { 1, 1, 1 }
 local MENU = { 0.102, 0.11, 0.129 }
 local CHEVRON_TOP, CHEVRON_FOOT = 0.25, 0.75
 
@@ -28,59 +30,70 @@ local function render_item(item)
     local popup = item.popup
     popup.value = item.value
     update_closed(popup)
-    library.update_popup(popup)
-    popup.on_choose(item.value)
-    library.render_control_changed(popup)
+    VGA.Popup.update(popup)
+    if popup.on_choose then popup.on_choose(popup, item.value) end
+    VGA.Tick.render({ control = popup })
 end
 
-local function create_item(popup, value, label)
+local function create_item(popup)
     local item = CreateFrame("Button", nil, popup.menu)
-    item.popup, item.value = popup, value
-    item.ground = library.create_surface(item, "BACKGROUND", 0)
+    item.popup = popup
+    item.ground = VGA.Surface.create(item, { layer = "BACKGROUND", level = 0 })
     item.tick = item:CreateTexture(nil, "ARTWORK")
-    item.tick:SetTexture(library.media .. "Chevron")
+    item.tick:SetTexture(VGA.MEDIA .. "Chevron")
     item.tick:SetRotation(math.pi / 2)
     item.tick:SetVertexColor(colours.gold[1], colours.gold[2], colours.gold[3], 1)
-    item.text = library.create_text(item, "small", colours.ink)
-    item.text:SetText(label)
+    item.text = VGA.Text.create(item, { kind = "small", colour = colours.ink })
     item:SetScript("OnClick", render_item)
     return item
 end
 
+local function read_widest(popup)
+    local widest, font = 0, VGA.Face.read_font("caption")
+    for _, made in ipairs(popup.made) do
+        for _, item in ipairs(made.items) do widest = math.max(widest, math.ceil(VGA.Text.read_sample_width(font, item.text:GetText() or ""))) end
+    end
+    return widest
+end
+
+local function update_menu_heading(popup, heading, top, pad)
+    heading:SetFontObject(VGA.Face.read_font("caption"))
+    heading:ClearAllPoints()
+    heading:SetPoint("TOPLEFT", popup.menu, "TOPLEFT", 2 * pad, -top - pad)
+    return top + pad + math.ceil(heading:GetStringHeight()) + pad / 2
+end
+
+local function update_menu_item(popup, item, top, width, sizes)
+    local on = item.value == popup.value
+    local ink = on and colours.gold or colours.ink
+    item:ClearAllPoints()
+    item:SetPoint("TOPLEFT", popup.menu, "TOPLEFT", sizes.pad, -top)
+    item:SetSize(width - 2 * sizes.pad, sizes.height)
+    VGA.Surface.update(item.ground, { inset = 0, radius = VGA.Scale.read_size(-6), top = WHITE, bottom = WHITE, alpha = on and 0.06 or 0 })
+    item.tick:SetShown(on)
+    item.tick:SetSize(sizes.mark, sizes.mark)
+    item.tick:ClearAllPoints()
+    item.tick:SetPoint("RIGHT", item, "RIGHT", -sizes.inner, 0)
+    item.text:SetFontObject(VGA.Face.read_font(on and "caption" or "small"))
+    item.text:SetTextColor(ink[1], ink[2], ink[3], 1)
+    item.text:ClearAllPoints()
+    item.text:SetPoint("LEFT", item, "LEFT", sizes.inner, 0)
+    return top + sizes.height + 1
+end
+
 local function update_menu(popup)
     popup.menu:SetScale(popup:GetEffectiveScale() / UIParent:GetEffectiveScale())
-    local pad, height, mark = library.read_size(-4), library.read_size(2), library.read_size(-4)
-    local inner = 3 * pad
-    local top, width = pad, math.max(popup:GetWidth(), popup.widest + 2 * inner + mark + 3 * pad)
+    local pad, mark = VGA.Scale.read_size(-4), VGA.Scale.read_size(-4)
+    local sizes = { pad = pad, height = VGA.Scale.read_size(2), mark = mark, inner = 3 * pad }
+    local top, width = pad, math.max(popup:GetWidth(), read_widest(popup) + 2 * sizes.inner + mark + 3 * pad)
     for _, made in ipairs(popup.made) do
-        if made.heading then
-            made.heading:SetFontObject(library.read_font("caption"))
-            made.heading:ClearAllPoints()
-            made.heading:SetPoint("TOPLEFT", popup.menu, "TOPLEFT", 2 * pad, -top - pad)
-            top = top + pad + math.ceil(made.heading:GetStringHeight()) + pad / 2
-        end
-        for _, item in ipairs(made.items) do
-            local on = item.value == popup.value
-            local ink = on and colours.gold or colours.ink
-            item:ClearAllPoints()
-            item:SetPoint("TOPLEFT", popup.menu, "TOPLEFT", pad, -top)
-            item:SetSize(width - 2 * pad, height)
-            library.update_surface(item.ground, 0, library.read_size(-6), { 1, 1, 1 }, { 1, 1, 1 }, on and 0.06 or 0)
-            item.tick:SetShown(on)
-            item.tick:SetSize(mark, mark)
-            item.tick:ClearAllPoints()
-            item.tick:SetPoint("RIGHT", item, "RIGHT", -inner, 0)
-            item.text:SetFontObject(library.read_font(on and "caption" or "small"))
-            item.text:SetTextColor(ink[1], ink[2], ink[3], 1)
-            item.text:ClearAllPoints()
-            item.text:SetPoint("LEFT", item, "LEFT", inner, 0)
-            top = top + height + 1
-        end
+        if made.heading then top = update_menu_heading(popup, made.heading, top, pad) end
+        for _, item in ipairs(made.items) do top = update_menu_item(popup, item, top, width, sizes) end
     end
     popup.menu:SetSize(width, top + pad)
     popup.menu:ClearAllPoints()
     popup.menu:SetPoint("TOPRIGHT", popup, "BOTTOMRIGHT", 0, -2)
-    library.update_surface(popup.menu.ground, 0, library.read_size(-4), MENU, MENU)
+    VGA.Surface.update(popup.menu.ground, { inset = 0, radius = VGA.Scale.read_size(-4), top = MENU, bottom = MENU, alpha = 1 })
 end
 
 local function render_opened(popup)
@@ -97,35 +110,57 @@ local function update_caught(catcher)
     update_closed(catcher.popup)
 end
 
-local function create_sections(popup, sections)
-    popup.made = {}
+local function read_heading(popup, title)
+    popup.used_headings = popup.used_headings + 1
+    local heading = popup.headings[popup.used_headings] or VGA.Text.create(popup.menu, { kind = "caption", colour = colours.quiet })
+    popup.headings[popup.used_headings] = heading
+    VGA.Text.update(heading, { words = VGA.Text.read_capitals(title), shown = true })
+    return heading
+end
+
+local function read_item(popup, entry)
+    popup.used_items = popup.used_items + 1
+    local item = popup.items[popup.used_items] or create_item(popup)
+    popup.items[popup.used_items] = item
+    item.value = entry[1]
+    item.text:SetText(entry[2])
+    item:Show()
+    return item
+end
+
+local function update_unused(popup)
+    for index = popup.used_headings + 1, #popup.headings do popup.headings[index]:Hide() end
+    for index = popup.used_items + 1, #popup.items do popup.items[index]:Hide() end
+end
+
+local function update_sections(popup, sections)
+    popup.sections, popup.made, popup.used_headings, popup.used_items = sections, {}, 0, 0
     for index, section in ipairs(sections) do
         local made = { items = {} }
-        if section.title then
-            made.heading = library.create_text(popup.menu, "caption", colours.quiet)
-            made.heading:SetText(library.read_capitals(section.title))
-        end
-        for _, entry in ipairs(section.items) do made.items[#made.items + 1] = create_item(popup, entry[1], entry[2]) end
+        if section.title then made.heading = read_heading(popup, section.title) end
+        for _, entry in ipairs(section.items) do made.items[#made.items + 1] = read_item(popup, entry) end
         popup.made[index] = made
     end
+    update_unused(popup)
 end
 
-function library.update_popup_sections(popup, sections, value)
-    for _, made in ipairs(popup.made) do
-        if made.heading then made.heading:Hide() end
-        for _, item in ipairs(made.items) do item:Hide() end
-    end
-    popup.sections, popup.value = sections, value
-    create_sections(popup, sections)
+local function update_value(popup, value)
+    popup.value = value
 end
 
-function library.create_popup(parent, sections, value, on_choose)
+VGA.Popup.PLAN = {
+    { "on_choose", "function" },
+    { "sections", "table", update_sections },
+    { "value", "any", update_value },
+}
+
+function VGA.Popup.create(parent, plan)
     local popup = CreateFrame("Button", nil, parent)
-    popup.popup, popup.sections, popup.value, popup.on_choose = true, sections, value, on_choose
-    popup.ground = library.create_surface(popup, "BACKGROUND", 0)
-    popup.text = library.create_text(popup, "small", colours.ink)
+    popup.popup, popup.on_choose, popup.headings, popup.items = true, plan.on_choose, {}, {}
+    popup.ground = VGA.Surface.create(popup, { layer = "BACKGROUND", level = 0 })
+    popup.text = VGA.Text.create(popup, { kind = "small", colour = colours.ink })
     popup.chevron = popup:CreateTexture(nil, "ARTWORK")
-    popup.chevron:SetTexture(library.media .. "NaviChevron")
+    popup.chevron:SetTexture(VGA.MEDIA .. "NaviChevron")
     popup.chevron:SetTexCoord(0, 1, CHEVRON_TOP, CHEVRON_FOOT)
     popup.chevron:SetRotation(math.pi)
     popup.catcher = CreateFrame("Button", nil, UIParent)
@@ -138,31 +173,24 @@ function library.create_popup(parent, sections, value, on_choose)
     popup.menu:SetFrameStrata("FULLSCREEN_DIALOG")
     popup.menu:SetToplevel(true)
     popup.menu:EnableMouse(true)
-    popup.menu.ground = library.create_surface(popup.menu, "BACKGROUND", 0)
+    popup.menu.ground = VGA.Surface.create(popup.menu, { layer = "BACKGROUND", level = 0 })
     popup.menu:Hide()
-    create_sections(popup, sections)
+    VGA.Plan.update(popup, plan, VGA.Popup.PLAN)
     popup:SetScript("OnClick", render_opened)
     popup:SetScript("OnHide", update_closed)
     return popup
 end
 
-function library.read_popup_width(popup)
-    local pad, widest = library.read_size(-4), 0
-    for _, made in ipairs(popup.made) do
-        for _, item in ipairs(made.items) do
-            item.text:SetFontObject(library.read_font("caption"))
-            widest = math.max(widest, math.ceil(item.text:GetStringWidth()))
-        end
-    end
-    popup.widest = widest
-    return widest + 3 * pad + library.read_size(-2)
+function VGA.Popup.read_width(popup)
+    return read_widest(popup) + 3 * VGA.Scale.read_size(-4) + VGA.Scale.read_size(-2)
 end
 
-function library.update_popup(popup)
-    local pad, height, chevron = library.read_size(-4), library.read_size(2), library.read_size(-4)
-    popup:SetSize(library.read_popup_width(popup), height)
-    library.update_surface(popup.ground, 0, library.read_size(-4), GROUND, GROUND)
-    popup.text:SetFontObject(library.read_font("small"))
+function VGA.Popup.update(popup, plan)
+    VGA.Plan.update(popup, plan, VGA.Popup.PLAN)
+    local pad, height, chevron = VGA.Scale.read_size(-4), VGA.Scale.read_size(2), VGA.Scale.read_size(-4)
+    popup:SetSize(VGA.Popup.read_width(popup), height)
+    VGA.Surface.update(popup.ground, { inset = 0, radius = VGA.Scale.read_size(-4), top = colours.field, bottom = colours.field, alpha = 1 })
+    popup.text:SetFontObject(VGA.Face.read_font("small"))
     popup.text:SetText(read_label(popup, popup.value))
     popup.text:ClearAllPoints()
     popup.text:SetPoint("LEFT", popup, "LEFT", pad * 2, 0)

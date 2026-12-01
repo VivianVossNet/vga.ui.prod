@@ -4,8 +4,8 @@
 
 -- {K0922} {K0915} {K0914} {K0435}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
 local EVERY = 0.1
 local QUESTIE = "QuestieFrame"
 local KEPT = { LibVGAMinimapButton = true, MinimapBackdrop = true }
@@ -73,10 +73,10 @@ local function update_pins_safely(_, elapsed)
     watch.since = (watch.since or 0) + elapsed
     if watch.since < EVERY then return end
     watch.since = 0
-    library.update_safely("map pins", update_pins)
+    VGA.Safely.update("map pins", update_pins)
 end
 
-function vga.create_map_pins(view)
+function addon.create_map_pins(view)
     watch = CreateFrame("Frame", nil, view)
     watch.view = view
     watch:SetScript("OnUpdate", update_pins_safely)

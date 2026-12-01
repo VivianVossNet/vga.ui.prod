@@ -4,8 +4,8 @@
 
 -- {K1098} {K1087} {K1080}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
 local AWAY = 100
 local EVERY = 0.5
 local OWNER = "vga.ui rare toast"
@@ -38,10 +38,10 @@ end
 
 local function update_released(id)
     rares[id] = nil
-    library.update_toast_released("rare:" .. id)
+    VGA.Toast.update_released("rare:" .. id)
 end
 
-function vga.update_rares_near()
+function addon.update_rares_near()
     local player = read_player_world()
     for id, place in pairs(rares) do
         if check_far(place, player) then update_released(id) end
@@ -55,7 +55,7 @@ end
 
 local function read_kind(unit)
     local kind = unit and UnitClassification and UnitClassification(unit)
-    return library.read_chevron_colour(kind) and kind ~= "rare" and kind or "ice"
+    return VGA.Chevron.read_colour(kind) and kind ~= "rare" and kind or "ice"
 end
 
 local function render_rare(_, id, map, x, y, dead, _, unit)
@@ -63,7 +63,7 @@ local function render_rare(_, id, map, x, y, dead, _, unit)
     local name = SilverDragon:NameForMob(id)
     if not name then return end
     rares[id] = read_place(map, x, y)
-    library.render_toast({ key = "rare:" .. id, kind = "rare", line = name, centred = true, held = true, tinted = true, chevron = read_kind(unit) })
+    VGA.Toast.render({ key = "rare:" .. id, kind = "rare", line = name, centred = true, held = true, tinted = true, chevron = read_kind(unit) })
 end
 
 local function update_dead(_, id, _, _, _, dead)
@@ -71,7 +71,7 @@ local function update_dead(_, id, _, _, _, dead)
 end
 
 local function update_announce(popup, ...)
-    if library.read_notice_on("rare") then return end
+    if VGA.Toast.read_notice_on("rare") then return end
     return announce_kept(popup, ...)
 end
 
@@ -82,7 +82,7 @@ local function update_popup_passed()
     popup.Announce = update_announce
 end
 
-function vga.update_silver_dragon_joined()
+function addon.update_silver_dragon_joined()
     if not (SilverDragon and SilverDragon.RegisterCallback) or joined == SilverDragon then return end
     joined = SilverDragon
     SilverDragon.RegisterCallback(OWNER, "Announce", render_rare)
@@ -94,10 +94,10 @@ local function update_watch(_, elapsed)
     since = since + elapsed
     if since < EVERY then return end
     since = 0
-    if next(rares) then library.update_safely("rare toast", vga.update_rares_near) end
+    if next(rares) then VGA.Safely.update("rare toast", addon.update_rares_near) end
 end
 
 local events = CreateFrame("Frame")
-library.update_events(events, { "PLAYER_LOGIN" })
-events:SetScript("OnEvent", function() library.update_safely("rare toast join", vga.update_silver_dragon_joined) end)
+VGA.Events.update(events, { "PLAYER_LOGIN" })
+events:SetScript("OnEvent", function() VGA.Safely.update("rare toast join", addon.update_silver_dragon_joined) end)
 events:SetScript("OnUpdate", update_watch)

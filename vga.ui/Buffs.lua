@@ -2,13 +2,13 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: The player's buffs as the accepted draft draws .buffs and .buff (manual/view/vga-probe.html): icons in a ring with gently rounded corners like the bag slots' - green for a helpful effect, red for a harmful one, white for a lasting search such as Find Minerals or Track Beasts, those following the buffs as a group of their own (K0618) -, the ring's full colour drawing back round the rim as the effect runs out, over a darkened ring of the same width and colour that always stays, driven by the game's own cooldown of the aura so it runs in a fight too, a lasting effect staying full (K0620), the time left small beneath each; from the player frame's left edge above it to the right, as many to a row as the frame's width holds, two rows at most; Blizzard's own buff frame hidden. Above the target frame the same, mirrored as the target frame is, from its right edge to the left: the target's buffs, then on a row of their own its debuffs, red (K0580) - the player's own first, each with the bags' shimmer of a light running round its rim and a star flashing at its corner, the others after them on the same row (K0615). Both are the game's own aura containers (K0584), which the game fills itself, in a fight too, where an addon may not read auras: each icon shows the game's tooltip of its aura under the mouse, and a click on one of the player's own buffs ends it; the time beneath each written short, one letter for its unit, in the smallest face, so neighbours do not run into each other (K0588); a dead target's auras are hidden, and so are the last target's once none is chosen (K0585, K0586); on a change of target the container is told to read its auras anew, which it does not do by itself, so no foe's auras pass to the next (K0591). Every row stands clear of the times beneath the row below it: the height of a time in its face, its drop of two pixels and four draft pixels more, both between a group's own rows (lineSpacing) and where a group begins a row of its own (groupLineSpacing, which the game's aura container keeps apart and which was nought, so a second row ran into the first row's times), and as much between the frame and the first row (K0694). Above the target of target its own small row of debuffs, after manual/view/vga-tot.html: the icons scaled as that frame is to the target frame, no time, only the ring running down, growing from its right edge, a child of that frame so it shows and hides with it (K0696). Besides, at the top of the screen, an area of its own for the player and one for the target, each showing exactly what its frame's shows, in the same look, but every aura, growing downwards: by default straight above its frame at the screen's top edge, a place of its own to be moved; the units' settings choose for each, apart, whether its auras stand at the frame, at the top or both, at the frame by default; at the frame at most two rows a group, as before, at the top up to forty (K0713); a top area made only once it is chosen, so at the frame alone each unit has one aura container, as before (K0718). An aura's stack count lies above the ring that runs down, on a layer of its own, so the ring never covers it (K0735). The game's own buff frame, hidden in play but shown by the game's edit mode, stands left of our map, eight draft pixels from it, laid there again whenever the edit mode begins or ends and whenever the elements are laid, never in a fight (K0742). The player's own debuffs stand above the player frame on a row of their own beneath the buffs, red, and the weapon enchantments - poisons, oils, stones, registered with the game's container (AddItemEnchantment) - follow the buffs; the game's debuff frame, which showed them beside the map, is veiled, never hidden (K1023). The own debuffs' shimmer is laid guarded, so its failure never keeps a debuff from showing - Forever's missing SetCurve hid every own debuff on foes until K0719 (K0719). When the tracking changes (MINIMAP_UPDATE_TRACKING), the player's auras are read anew, so a search switched off leaves the white group at once; that the game's container kept it without this is inferred from the owner's report, not measured (K0997).
 
--- {K1023} {K0997} {K0789} {K0781} {K0261} {K0355} {K0580} {K0584} {K0585} {K0586} {K0588} {K0591} {K0615} {K0618} {K0620} {K0694} {K0696} {K0713} {K0718} {K0719} {K0735} {K0742}
+-- {K1164} {K1163} {K1159} {K1154} {K1146} {K1142} {K1023} {K0997} {K0789} {K0781} {K0261} {K0355} {K0580} {K0584} {K0585} {K0586} {K0588} {K0591} {K0615} {K0618} {K0620} {K0694} {K0696} {K0713} {K0718} {K0719} {K0735} {K0742}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+local colours = VGA.COLOURS
 local ROWS = 2
-local GOOD = { 0.247, 0.749, 0.353 }
-local HARM = { 0.886, 0.404, 0.353 }
+local GOOD = VGA.COLOURS.green
+local HARM = VGA.COLOURS.red
 local STEADY = { 0.92, 0.92, 0.9 }
 local SPENT = 0.32
 local TRACKING = { [1494] = true, [1284017] = true, [2383] = true, [8387] = true, [2481] = true, [2580] = true, [8388] = true, [5225] = true, [19883] = true, [5500] = true, [5502] = true, [5503] = true, [1241115] = true, [19878] = true, [19879] = true, [19880] = true, [19882] = true, [19884] = true, [19885] = true, [43308] = true }
@@ -38,7 +38,7 @@ local function read_scale()
 end
 
 local function read_icon_size(scaled)
-    local size, gap = library.read_size(3), library.read_size(-4)
+    local size, gap = VGA.Scale.read_size(3), VGA.Scale.read_size(-4)
     if scaled then size = math.floor(size * read_scale() + 0.5) end
     return size, gap
 end
@@ -73,9 +73,9 @@ local function update_button_look(button)
         button.drain:SetAllPoints()
         button.drain:SetSwipeColor(colour[1] * SPENT, colour[2] * SPENT, colour[3] * SPENT, 1)
     end
-    library.update_cell_picture(button.art, button, edge)
-    button.time:SetFontObject(library.read_frame_font("figures_tiny"))
-    button.count:SetFontObject(library.read_frame_font("figures_caption"))
+    VGA.CellDress.update(button, { picture = button.art, inset = edge })
+    button.time:SetFontObject(VGA.Face.read_frame_font("figures_tiny"))
+    button.count:SetFontObject(VGA.Face.read_frame_font("figures_caption"))
 end
 
 local function create_button_parts(button, group, strip)
@@ -83,24 +83,24 @@ local function create_button_parts(button, group, strip)
     button.art = button:CreateTexture(nil, "ARTWORK")
     button.art:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     button.ring = button:CreateTexture(nil, "OVERLAY", nil, 2)
-    button.ring:SetTexture(library.media .. "AuraRing")
+    button.ring:SetTexture(VGA.MEDIA .. "AuraRing")
     if button.SetDurationCooldown then
-        button.drain = library.create_cooldown(button, "ring")
+        button.drain = VGA.Cooldown.create(button, { kind = "ring" })
         button:SetDurationCooldown(button.drain)
     end
     button.lift = CreateFrame("Frame", nil, button)
     button.lift:SetAllPoints()
     button.lift:SetFrameLevel(button:GetFrameLevel() + 3)
-    button.count = library.create_text(button.lift, "figures_caption")
+    button.count = VGA.Text.create(button.lift, { kind = "figures_caption" })
     button.count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 1, -1)
-    button.time = library.create_text(button, "figures_small", colours.ink)
+    button.time = VGA.Text.create(button, { kind = "figures_small", colour = colours.ink })
     button.time:SetPoint("TOP", button, "BOTTOM", 0, -TIME_DROP)
     button:SetIcon(button.art)
     button.time:SetShown(not group.timeless)
     if not group.timeless then update_time_text(button) end
     button:SetApplicationCount(button.count)
     if group.cancel then button:SetCancelAuraButtons("LeftButtonUp RightButtonUp") end
-    if group.shimmer then library.update_safely("buffs shimmer", library.create_running_shimmer, button, read_icon_size()) end
+    if group.shimmer then VGA.Safely.update("buffs shimmer", VGA.RunningShimmer.create, button, { side = read_icon_size() }) end
     update_button_look(button)
 end
 
@@ -112,7 +112,7 @@ local function create_initializer(strip, group)
 end
 
 local function read_time_room()
-    return math.ceil(library.read_sample_height(library.read_frame_font("figures_tiny"), "10 s")) + TIME_DROP + library.read_draft_size(ROW_GAP)
+    return math.ceil(VGA.Text.read_sample_height(VGA.Face.read_frame_font("figures_tiny"), "10 s")) + TIME_DROP + VGA.Scale.read_draft_size(ROW_GAP)
 end
 
 local function read_group_layout(index, group, scaled)
@@ -122,7 +122,7 @@ local function read_group_layout(index, group, scaled)
 end
 
 local function check_strip_shown(strip)
-    local chosen = strip.choice and LibVGASettings[strip.choice] or "frame"
+    local chosen = strip.choice and VGA.Settings.read(strip.choice) or "frame"
     if strip.top then return chosen ~= "frame" end
     return chosen ~= "top"
 end
@@ -169,14 +169,14 @@ end
 
 local function update_game_auras_docked()
     if InCombatLockdown() or not (VGAMapFrame and BuffFrame and DebuffFrame) then return end
-    local gap = library.read_draft_size(DOCK_GAP)
+    local gap = VGA.Scale.read_draft_size(DOCK_GAP)
     BuffFrame:ClearAllPoints()
     BuffFrame:SetPoint("TOPRIGHT", VGAMapFrame, "TOPLEFT", -gap, 0)
-    library.update_game_veiled(DebuffFrame, true)
+    VGA.GameVeil.update(DebuffFrame, { veiled = true })
 end
 
 local function update_game_auras_safely()
-    library.update_safely("game auras docked", update_game_auras_docked)
+    VGA.Safely.update("game auras docked", update_game_auras_docked)
 end
 
 local function update_buffs()
@@ -187,10 +187,10 @@ local function update_buffs()
 end
 
 function create_top_place(strip)
-    local frame, edge = _G[strip.frame], library.read_size(-2)
+    local frame, edge = _G[strip.frame], VGA.Scale.read_size(-2)
     local left = strip.corner == "TOPLEFT"
     local x = frame and (left and (frame:GetLeft() or 0) or ((frame:GetRight() or 0) - (UIParent:GetRight() or 0))) or 0
-    library.create_place(strip.container, strip.container:GetName(), strip.corner, UIParent, x, -edge)
+    VGA.Place.create(strip.container, { key = strip.container:GetName(), point = strip.corner, relative = UIParent, x = x, y = -edge })
 end
 
 local function create_enchantments(strip, container)
@@ -226,7 +226,7 @@ end
 function update_top_strips_made()
     if InCombatLockdown() then return end
     for _, shape in ipairs(STRIPS) do
-        local chosen = shape.choice and LibVGASettings[shape.choice]
+        local chosen = shape.choice and VGA.Settings.read(shape.choice)
         if chosen and chosen ~= "frame" and not _G[shape.name .. "Top"] then create_strip(read_top_shape(shape)) end
     end
 end
@@ -239,7 +239,7 @@ local function create_buffs()
         BuffFrame:Hide()
         BuffFrame:SetAlpha(0)
     end
-    library.create_element("buffs", { update = update_buffs })
+    VGA.Module.create({ key = "buffs", update = update_buffs })
     if EventRegistry then
         EventRegistry:RegisterCallback("EditMode.Enter", update_game_auras_safely, DOCKING)
         EventRegistry:RegisterCallback("EditMode.Exit", update_game_auras_safely, DOCKING)
@@ -251,15 +251,15 @@ events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_TARGET_CHANGED")
 pcall(events.RegisterUnitEvent, events, "UNIT_HEALTH", "target")
 pcall(events.RegisterUnitEvent, events, "UNIT_FLAGS", "target")
-library.update_events(events, { "MINIMAP_UPDATE_TRACKING" })
+VGA.Events.update(events, { "MINIMAP_UPDATE_TRACKING" })
 events:SetScript("OnEvent", function(_, event)
     if event == "MINIMAP_UPDATE_TRACKING" then
-        library.update_safely("buffs tracking", update_player_auras)
+        VGA.Safely.update("buffs tracking", update_player_auras)
     elseif event == "PLAYER_LOGIN" then
-        library.update_safely("buffs login", create_buffs)
+        VGA.Safely.update("buffs login", create_buffs)
     elseif event == "PLAYER_TARGET_CHANGED" then
-        library.update_safely("buffs new target", update_new_target)
+        VGA.Safely.update("buffs new target", update_new_target)
     else
-        library.update_safely("buffs dead target", update_dead_target)
+        VGA.Safely.update("buffs dead target", update_dead_target)
     end
 end)

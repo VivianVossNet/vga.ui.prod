@@ -2,12 +2,12 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's world map, a window of its own as the accepted draft draws it (manual/view/vga-map.html, K0804-K0811): LibVGA's dialog »Weltkarte«, fixed by the chosen size - 900 by 680 draft pixels at Mittel -, with its pin and close, a head button that centres on the player, and its status line with the pointer's coordinates in the zone in the figure face and the zone's name; over LibVGA's map canvas the controls float - zoom in and out, centre and the layers at the upper right, at the lower left a switch between the continents, LibVGA's pop-up, and the zone in view beside it -; one view per continent, Kalimdor or the Eastern Kingdoms, never the world as one map, the map cut cleanly at the view's edge, every zone's map fully revealed - its base art and every one of its overlay pieces, explored or not, from vga.ui's table of the game's WorldMapOverlay (Data/Overlays.lua, K0826) - and a city within a zone, Undercity, laid over it as its detail view at close zoom, fading in and kept above the minimap tiles (K0822); every level - continent, zone maps, cities, minimap tiles - fades in by its transparency over wide, overlapping bands of the zoom, the lower ones staying underneath (K0825), the view's rim LibVGA's notches rounding its corners in the dialog's ground with a fine ring and a faint inner shade (K0821); the layers panel holds three groups, Welt, Reisen, Ich und Gruppe, each layer kept in the settings and greyed while it has nothing to show yet. The world is the game's own: each view the plane of its continent's own map, at its art's proportions, its zones placed by the game's rectangles on the continent; far out the continent's own map art, closer in the game's minimap tiles, loaded from the game by their file IDs through vga.ui's table (Data/Minimap.lua) and only those in view (K0807, K0808). Its layers - the player, party, quests, flight masters, own pins and the waypoint, townsfolk - are the owner's signs as LibVGA's map marks (Maplayers.lua, K0815), laid anew five times a second while it shows; the hatching outside the zone (K0812) is off for now (K0821); a Ctrl-click sets an own pin. The game's map key M and its map button open this map instead of the game's, whose map the setting »Karte des Spiels« brings back (K0810).
 
--- {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
+-- {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
 
-local _, vga = ...
-local library = LibVGA
-vga.world_map_parked = true
-local colours = library.colours
+local _, addon = ...
+local VGA = LibVGA
+addon.world_map_parked = true
+local colours = VGA.COLOURS
 local WIDTH, HEIGHT = 900, 680
 local WORLD = 947
 local TILE = 1600 / 3
@@ -131,7 +131,7 @@ end
 
 local function read_overlays(id)
     local art = C_Map.GetMapArtID and C_Map.GetMapArtID(id)
-    return art and vga.map_overlays and vga.map_overlays[art] or {}
+    return art and addon.map_overlays and addon.map_overlays[art] or {}
 end
 
 local function write_overlays(zone, pictures, look)
@@ -169,7 +169,7 @@ local function read_tile_rect(instance, key)
 end
 
 local function write_tiles(instance, pictures, view, alpha)
-    for key, file in pairs(vga.minimap_tiles[instance] or {}) do
+    for key, file in pairs(addon.minimap_tiles[instance] or {}) do
         local rect = read_tile_rect(instance, key)
         if rect and check_meets(rect, view[1], view[2], view[3], view[4]) and #pictures < TILES_AT_ONCE then
             pictures[#pictures + 1] = { file = file, u0 = rect[1], v0 = rect[3], u1 = rect[2], v1 = rect[4], level = 3, alpha = alpha, kind = "tile" }
@@ -187,7 +187,7 @@ end
 local function write_zone_masks()
     local named = {}
     for _, zone in ipairs(read_world().zones) do named[zone.name] = zone end
-    for instance, masks in pairs(vga.zone_masks or {}) do
+    for instance, masks in pairs(addon.zone_masks or {}) do
         for area, mask in pairs(masks) do
             local zone = named[C_Map.GetAreaInfo and C_Map.GetAreaInfo(area) or ""]
             if zone then zone.mask = read_mask_rect(instance, mask) end
@@ -211,8 +211,8 @@ local function write_zones(pictures, view, alphas)
 end
 
 local function read_pictures(canvas)
-    local pictures, view = {}, { library.read_map_view(canvas) }
-    local alphas = read_alphas(library.read_map_depth(canvas))
+    local pictures, view = {}, { VGA.MapCanvas.read_view(canvas) }
+    local alphas = read_alphas(VGA.MapCanvas.read_depth(canvas))
     write_art(window.continent, pictures, { level = 1, alpha = alphas.continent, kind = "continent" })
     write_zones(pictures, view, alphas)
     if alphas.tiles <= 0 then return pictures end
@@ -233,25 +233,25 @@ local function read_place_at(across, down)
 end
 
 local function read_figure(value)
-    return (string.format("%.1f", value):gsub("%.", library.texts.decimal_mark))
+    return (string.format("%.1f", value):gsub("%.", VGA.TEXTS.decimal_mark))
 end
 
 local function render_pointer(_, across, down)
     local zone = read_place_at(across, down)
     local rect = zone and read_plane_rect(zone)
-    if not rect then return library.update_dialog_foot(window, "") end
+    if not rect then return VGA.Window.update(window, { note = "" }) end
     local x, y = (across - rect[1]) / (rect[2] - rect[1]) * 100, (down - rect[3]) / (rect[4] - rect[3]) * 100
-    library.update_dialog_foot(window, read_figure(x) .. " · " .. read_figure(y) .. "   " .. zone.name)
+    VGA.Window.update(window, { note = read_figure(x) .. " · " .. read_figure(y) .. "   " .. zone.name })
 end
 
 local function read_path(canvas)
     local words, maps = {}, {}
     local zone = read_place_at(canvas.u, canvas.v)
-    if zone and library.read_map_depth(canvas) >= FADES.zone[1] then words[1], maps[1] = zone.name, zone end
+    if zone and VGA.MapCanvas.read_depth(canvas) >= FADES.zone[1] then words[1], maps[1] = zone.name, zone end
     return words, maps
 end
 
-function vga.read_map_world_point(map, across, down, plane)
+function addon.read_map_world_point(map, across, down, plane)
     local entry = map and across and (read_world().by_id[map] or { id = map })
     local rect = entry and read_plane_rect(entry, plane)
     if not rect then return end
@@ -262,46 +262,46 @@ local function read_player_point()
     local map = C_Map.GetBestMapForUnit("player")
     local spot = map and C_Map.GetPlayerMapPosition(map, "player")
     if not spot then return end
-    return vga.read_map_world_point(map, spot.x, spot.y)
+    return addon.read_map_world_point(map, spot.x, spot.y)
 end
 
 local function read_tier(canvas)
-    return library.read_map_depth(canvas) >= FADES.zone[2] and "zone" or "continent"
+    return VGA.MapCanvas.read_depth(canvas) >= FADES.zone[2] and "zone" or "continent"
 end
 
 local function update_path(canvas)
     local words, maps = read_path(canvas)
     window.path_maps = maps
-    local size, gap = library.read_draft_size(CONTROL), library.read_draft_size(6)
-    library.update_popup(window.switch)
-    local switch_width = library.read_popup_width(window.switch)
-    local _, height = library.update_grid(window.path.grid, { { window.switch } }, switch_width + 2 * library.read_draft_size(PATH_INSET))
-    window.crumbs.inset = library.read_draft_size(PATH_INSET) + switch_width + gap
-    library.update_crumbs(window.crumbs, words, (size - library.read_size(1) - library.read_size(-4)) / 2)
-    window.path:SetSize(math.max(size, #words > 0 and window.crumbs.width or switch_width + 2 * library.read_draft_size(PATH_INSET)), math.max(size, height))
+    local size, gap = VGA.Scale.read_draft_size(CONTROL), VGA.Scale.read_draft_size(6)
+    VGA.Popup.update(window.switch)
+    local switch_width = VGA.Popup.read_width(window.switch)
+    VGA.Grid.update(window.path.grid, { rows = { { window.switch } }, width = (switch_width + 2 * VGA.Scale.read_draft_size(PATH_INSET)) or false, start = 0 })
+    local _, height = VGA.Grid.read_size(window.path.grid)
+    VGA.Crumbs.update(window.crumbs, { inset = VGA.Scale.read_draft_size(PATH_INSET) + switch_width + gap, words = words, top = (size - VGA.Scale.read_size(1) - VGA.Scale.read_size(-4)) / 2 })
+    window.path:SetSize(math.max(size, #words > 0 and VGA.Crumbs.read_size(window.crumbs) or switch_width + 2 * VGA.Scale.read_draft_size(PATH_INSET)), math.max(size, height))
 end
 
 local function update_layers(canvas)
     local tier = read_tier(canvas)
     local zone = read_place_at(canvas.u, canvas.v)
-    library.update_map_fog(window.fog, nil)
-    vga.update_map_layers(canvas, tier, tier == "zone" and zone or nil)
+    VGA.MapFog.update(window.fog, { rect = false })
+    addon.update_map_layers(canvas, tier, tier == "zone" and zone or nil)
 end
 
 local function render_view(canvas)
-    library.update_map_pictures(canvas, read_pictures(canvas))
+    VGA.MapCanvas.update_pictures(canvas, read_pictures(canvas))
     update_layers(canvas)
     update_path(canvas)
 end
 
-function vga.render_map_layers()
+function addon.render_map_layers()
     if window and window:IsShown() then update_layers(window.canvas) end
 end
 
-local function render_canvas_click(canvas, button, across, down)
+local function render_canvas_click(_, button, across, down)
     if button ~= "LeftButton" or not IsControlKeyDown() then return end
     local zone = read_place_at(across, down)
-    vga.write_map_pin(across, down, zone and zone.name or "")
+    addon.write_map_pin(across, down, zone and zone.name or "")
 end
 
 local function update_tick(_, elapsed)
@@ -315,8 +315,8 @@ local function render_continent(continent)
     window.continent = continent
     window.switch.value = continent.id
     local layer = read_art_layer(continent.id)
-    library.update_map_aspect(window.canvas, layer and layer.layerWidth / layer.layerHeight or 1)
-    library.update_map_bounds(window.canvas, { 0, 1, 0, 1 })
+    VGA.MapCanvas.update(window.canvas, { aspect = layer and layer.layerWidth / layer.layerHeight or 1 })
+    VGA.MapCanvas.update(window.canvas, { bounds = { 0, 1, 0, 1 } })
 end
 
 local function render_fit(map)
@@ -324,11 +324,11 @@ local function render_fit(map)
     local canvas, rect = window.canvas, read_plane_rect(map)
     if not rect then return end
     local zoom = math.min(canvas:GetWidth() / ((rect[2] - rect[1]) * canvas.aspect), canvas:GetHeight() / (rect[4] - rect[3])) * 0.95
-    library.update_map_view(canvas, (rect[1] + rect[2]) / 2, (rect[3] + rect[4]) / 2, zoom)
+    VGA.MapCanvas.update(canvas, { across = (rect[1] + rect[2]) / 2, down = (rect[3] + rect[4]) / 2, zoom = zoom })
 end
 
-local function render_path_chosen(crumb)
-    local map = window.path_maps and window.path_maps[crumb.index]
+local function render_path_chosen(_, index)
+    local map = window.path_maps and window.path_maps[index]
     if map then render_fit(map) end
 end
 
@@ -336,29 +336,29 @@ local function render_centre()
     local across, down = read_player_point()
     local zone = across and read_place_at(across, down)
     if zone then render_fit(zone) end
-    if across then library.update_map_view(window.canvas, across, down) end
+    if across then VGA.MapCanvas.update(window.canvas, { across = across, down = down }) end
 end
 
 local function render_zoom_in()
-    library.update_map_view(window.canvas, nil, nil, window.canvas.zoom * 1.5)
+    VGA.MapCanvas.update(window.canvas, { zoom = window.canvas.zoom * 1.5 })
 end
 
 local function render_zoom_out()
-    library.update_map_view(window.canvas, nil, nil, window.canvas.zoom / 1.5)
+    VGA.MapCanvas.update(window.canvas, { zoom = window.canvas.zoom / 1.5 })
 end
 
 local function render_layers_shown()
     window.layers:SetShown(not window.layers:IsShown())
 end
 
-local function write_layer(key, on)
-    LibVGASettings.map_layers = LibVGASettings.map_layers or {}
-    LibVGASettings.map_layers[key] = on and nil or false
-    vga.render_map_layers()
+local function write_layer(_, key, on)
+    VGA.Settings.write_store("map_layers", key, false)
+    if on then VGA.Settings.write_store("map_layers", key, nil) end
+    addon.render_map_layers()
 end
 
 local function read_layer_groups()
-    local texts, kept, groups = library.texts, LibVGASettings.map_layers or {}, {}
+    local texts, kept, groups = VGA.TEXTS, VGA.Settings.read_store("map_layers"), {}
     for _, group in ipairs(LAYERS) do
         local rows = {}
         for _, key in ipairs(group.keys) do rows[#rows + 1] = { key = key, word = texts["layer_" .. key], on = kept[key] ~= false, enabled = READY[key] or false } end
@@ -372,21 +372,21 @@ local function create_controls()
     controls:SetFrameLevel(window.canvas:GetFrameLevel() + 4)
     controls.buttons = {}
     for _, made in ipairs({ { "Plus", render_zoom_in }, { "Minus", render_zoom_out }, { "Centre", render_centre }, { "Layers", render_layers_shown } }) do
-        controls.buttons[#controls.buttons + 1] = { library.create_icon_button(controls, made[1], made[2], { kind = "head" }) }
+        controls.buttons[#controls.buttons + 1] = { VGA.IconButton.create(controls, { picture = made[1], on_click = made[2], kind = "head" }) }
     end
-    controls.grid = library.create_grid(controls, { columns = { CONTROL }, row = CONTROL, row_gap = 6 })
+    controls.grid = VGA.Grid.create(controls, { columns = { CONTROL }, row = CONTROL, row_gap = 6 })
     return controls
 end
 
 local function read_continent_sections()
     local items = {}
     for _, continent in ipairs(read_world().continents) do
-        if vga.minimap_tiles and INSTANCES_BY_MAP[continent.id] then items[#items + 1] = { continent.id, continent.name } end
+        if addon.minimap_tiles and INSTANCES_BY_MAP[continent.id] then items[#items + 1] = { continent.id, continent.name } end
     end
     return { { items = items } }
 end
 
-local function render_continent_chosen(id)
+local function render_continent_chosen(_, id)
     local continent = read_world().by_id[id]
     if continent then render_fit(continent) end
 end
@@ -394,10 +394,10 @@ end
 local function create_path()
     local area = CreateFrame("Frame", nil, window.canvas)
     area:SetFrameLevel(window.canvas:GetFrameLevel() + 4)
-    area.ground = library.create_surface(area, "BACKGROUND", 0)
-    window.switch = library.create_popup(area, read_continent_sections(), nil, render_continent_chosen)
-    area.grid = library.create_grid(area, { columns = { "auto" }, padding = { 0, PATH_INSET, 0, PATH_INSET }, row = CONTROL })
-    window.crumbs = library.create_crumbs(area, area, 3, render_path_chosen)
+    area.ground = VGA.Surface.create(area, { layer = "BACKGROUND", level = 0 })
+    window.switch = VGA.Popup.create(area, { sections = read_continent_sections(), on_choose = render_continent_chosen })
+    area.grid = VGA.Grid.create(area, { columns = { "auto" }, padding = { 0, PATH_INSET, 0, PATH_INSET }, row = CONTROL })
+    window.crumbs = VGA.Crumbs.create(area, { area = area, count = 3, on_choose = render_path_chosen })
     return area
 end
 
@@ -405,58 +405,59 @@ local function create_rim()
     local rim = CreateFrame("Frame", nil, window.canvas)
     rim:SetAllPoints()
     rim:SetFrameLevel(window.canvas:GetFrameLevel() + 3)
-    rim.corners = library.create_notches(rim, "OVERLAY", 0)
-    rim.line = library.create_ring(rim, "OVERLAY", 1)
-    rim.shade = library.create_ring(rim, "ARTWORK", 0)
+    rim.corners = VGA.Notches.create(rim, { layer = "OVERLAY", level = 0 })
+    rim.line = VGA.Ring.create(rim, { layer = "OVERLAY", level = 1 })
+    rim.shade = VGA.Ring.create(rim, { layer = "ARTWORK", level = 0 })
     return rim
 end
 
 local function update_rim()
-    local rim, round = window.rim, library.read_size(-4)
-    library.update_notches(rim.corners, rim, round, colours.ground)
-    library.update_ring(rim.line, 1, colours.metal_bottom, 1)
-    library.update_ring(rim.shade, library.read_draft_size(4), { 0, 0, 0 }, 0.25)
+    local rim, round = window.rim, VGA.Scale.read_size(-4)
+    VGA.Notches.update(rim.corners, { around = rim, radius = round, colour = colours.ground })
+    VGA.Ring.update(rim.line, { thickness = 1, colour = colours.metal_bottom, alpha = 1, rounding = false })
+    VGA.Ring.update(rim.shade, { thickness = VGA.Scale.read_draft_size(4), colour = { 0, 0, 0 }, alpha = 0.25, rounding = false })
 end
 
 local function create_window()
-    local texts = library.texts
-    window = library.create_dialog("VGAWorldMap", texts.world_map, {})
-    window.centre = library.create_dialog_button(window, "Centre", render_centre)
-    window.canvas = library.create_map_canvas(window.body, { on_view = render_view, on_pointer = render_pointer, on_click = render_canvas_click })
+    local texts = VGA.TEXTS
+    window = VGA.Window.create({ name = "VGAWorldMap", title = texts.world_map, foot = true, head_buttons = { { key = "centre", picture = "Centre", on_click = render_centre } } })
+    window.centre = VGA.Window.read_head_button(window, "centre")
+    window.canvas = VGA.MapCanvas.create(window.body, { on_view = render_view, on_pointer = render_pointer, on_click = render_canvas_click })
     window.canvas:SetAllPoints(window.body)
-    window.fog = library.create_map_fog(window.canvas)
+    window.fog = VGA.MapFog.create(window.canvas)
     window.rim = create_rim()
-    window:SetScript("OnUpdate", function(self, elapsed) library.update_safely("world map tick", update_tick, self, elapsed) end)
+    window:SetScript("OnUpdate", function(self, elapsed) VGA.Safely.update("world map tick", update_tick, self, elapsed) end)
     window.controls = create_controls()
     window.path = create_path()
-    window.layers = library.create_switch_list(window.canvas, read_layer_groups(), write_layer)
+    window.layers = VGA.SwitchList.create(window.canvas, { groups = read_layer_groups(), on_change = write_layer })
     window.layers:SetFrameLevel(window.canvas:GetFrameLevel() + 6)
     window.layers:Hide()
     window:Hide()
 end
 
 local function update_floating()
-    local pad, size = library.read_draft_size(12), library.read_draft_size(CONTROL)
-    for _, cell in ipairs(window.controls.buttons) do library.update_icon_button(cell[1], size) end
-    local width, height = library.update_grid(window.controls.grid, window.controls.buttons)
+    local pad, size = VGA.Scale.read_draft_size(12), VGA.Scale.read_draft_size(CONTROL)
+    for _, cell in ipairs(window.controls.buttons) do VGA.IconButton.update(cell[1], { size = size }) end
+    VGA.Grid.update(window.controls.grid, { rows = window.controls.buttons, width = false, start = 0 })
+    local width, height = VGA.Grid.read_size(window.controls.grid)
     window.controls:SetSize(width, height)
     window.controls:ClearAllPoints()
     window.controls:SetPoint("TOPRIGHT", window.canvas, "TOPRIGHT", -pad, -pad)
-    library.update_switch_list(window.layers)
+    VGA.SwitchList.update(window.layers)
     window.layers:ClearAllPoints()
     window.layers:SetPoint("TOPRIGHT", window.controls, "TOPLEFT", -pad, 0)
     update_rim()
-    library.update_surface(window.path.ground, 0, library.read_size(-4), colours.metal_bottom, colours.metal_bottom, 0.9)
+    VGA.Surface.update(window.path.ground, { inset = 0, radius = VGA.Scale.read_size(-4), top = colours.metal_bottom, bottom = colours.metal_bottom, alpha = 0.9 })
     window.path:ClearAllPoints()
     window.path:SetPoint("BOTTOMLEFT", window.canvas, "BOTTOMLEFT", pad, pad)
 end
 
 local function update_window()
-    library.update_dialog(window)
-    window:SetSize(library.read_draft_size(WIDTH), library.read_draft_size(HEIGHT))
-    library.update_dialog(window)
+    VGA.Window.update(window)
+    window:SetSize(VGA.Scale.read_draft_size(WIDTH), VGA.Scale.read_draft_size(HEIGHT))
+    VGA.Window.update(window)
     update_floating()
-    window.canvas.most = math.min(window.canvas:GetWidth(), window.canvas:GetHeight()) * MOST_ZOOM
+    VGA.MapCanvas.update(window.canvas, { most = math.min(window.canvas:GetWidth(), window.canvas:GetHeight()) * MOST_ZOOM })
 end
 
 local function read_player_continent()
@@ -472,27 +473,27 @@ local function render_opened()
     if continent then render_fit(continent) end
 end
 
-function vga.render_world_map()
+function addon.render_world_map()
     if not window then create_window() end
     if window:IsShown() then return window:Hide() end
-    library.update_dialog_placed(window)
+    VGA.Window.update(window, { placed = true })
     window:Show()
-    library.update_safely("world map opened", render_opened)
+    VGA.Safely.update("world map opened", render_opened)
 end
 
 local function render_game_toggle()
-    if LibVGASettings.game_map then return end
+    if VGA.Settings.read("game_map") then return end
     if WorldMapFrame and WorldMapFrame:IsShown() then WorldMapFrame:Hide() end
-    vga.render_world_map()
+    addon.render_world_map()
 end
 
 local function create_on_login()
-    if vga.world_map_parked then return end
-    if ToggleWorldMap then hooksecurefunc("ToggleWorldMap", function() library.update_safely("world map key", render_game_toggle) end) end
+    if addon.world_map_parked then return end
+    if ToggleWorldMap then hooksecurefunc("ToggleWorldMap", function() VGA.Safely.update("world map key", render_game_toggle) end) end
 end
 
 local HEARD = { PLAYER_LOGIN = create_on_login }
 
 local events = CreateFrame("Frame")
-library.update_events(events, { "PLAYER_LOGIN" })
-events:SetScript("OnEvent", function(_, event) library.update_safely("world map " .. event, HEARD[event]) end)
+VGA.Events.update(events, { "PLAYER_LOGIN" })
+events:SetScript("OnEvent", function(_, event) VGA.Safely.update("world map " .. event, HEARD[event]) end)

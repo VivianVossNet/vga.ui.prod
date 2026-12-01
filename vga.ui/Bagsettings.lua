@@ -1,11 +1,12 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The settings' tab »Taschen«: the bags' size - small, normal, large -, and the order the bags show their items in: as they lie - the game's own places, the default -; by value, rising or falling, a stack counted at what it sells for; or by type, the type worth most in all first, within it the dearest first; the empty slots always last when sorted. The loot's moment after a quick loot, 0, 1 or 2 seconds, one by default (K0906). Only the view is sorted; no item is moved in the bags. Whatever the order, the fixed items stand at its end, after the empty slots - or, chosen on the page Komfort, at its start (LibVGASettings.bag_pins_place) -: the player's own pins first, in the order pinned (LibVGAAccount.bag_pins, by item number), then the tools of the professions as Forever knows them (measured, K0898), the hearthstone the very last - mirrored at the start, the hearthstone the very first. The hearthstone and the tools are always fixed; the player adds or removes only items of their own (vga.write_bag_pin).
+-- Scope: The settings' tab »Taschen«: the bags' size - small, normal, large -, and the order the bags show their items in: as they lie - the game's own places, the default -; by value, rising or falling, a stack counted at what it sells for; or by type, the type worth most in all first, within it the dearest first; the empty slots always last when sorted. The loot's moment after a quick loot, 0, 1 or 2 seconds, one by default (K0906). Only the view is sorted; no item is moved in the bags. Whatever the order, the fixed items stand at its end, after the empty slots - or, chosen on the page Komfort, at its start (the setting bag_pins_place) -: the player's own pins first, in the order pinned (LibVGAAccount.bag_pins, by item number), then the tools of the professions as Forever knows them (measured, K0898), the hearthstone the very last - mirrored at the start, the hearthstone the very first. The hearthstone and the tools are always fixed; the player adds or removes only items of their own (addon.write_bag_pin).
 
--- {K0906} {K0898} {K0414} {K0415}
+-- {K1159} {K1132} {K1129} {K0906} {K0898} {K0414} {K0415}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
+VGA.Settings.create({ key = "bag_order", default = "laid" })
 local ORDERS = { "laid", "value_up", "value_down", "kind" }
 local FIXED = { 2901, 778, 756, 1959, 7005, 5956, 6256, 6365, 6366, 6367, 12225, 19022, 19970, 4471, 6219, 10498, 6218, 6339, 11130, 11145, 16207, 9149, 5060, 6948 }
 local SIZES = { "small", "normal", "large" }
@@ -50,8 +51,8 @@ local function read_sorter(order, worth)
     return check_before
 end
 
-function vga.read_bag_order()
-    return LibVGASettings.bag_order or "laid"
+function addon.read_bag_order()
+    return VGA.Settings.read("bag_order")
 end
 
 local function read_pin_ranks()
@@ -61,19 +62,19 @@ local function read_pin_ranks()
     return ranks
 end
 
-function vga.check_bag_pinned(item)
+function addon.check_bag_pinned(item)
     return item ~= nil and read_pin_ranks()[item.itemID] ~= nil
 end
 
-function vga.check_bag_pin_fixed(id)
+function addon.check_bag_pin_fixed(id)
     for _, fixed in ipairs(FIXED) do
         if fixed == id then return true end
     end
     return false
 end
 
-function vga.write_bag_pin(id)
-    if vga.check_bag_pin_fixed(id) then return end
+function addon.write_bag_pin(id)
+    if addon.check_bag_pin_fixed(id) then return end
     LibVGAAccount.bag_pins = LibVGAAccount.bag_pins or {}
     local own = LibVGAAccount.bag_pins
     for index, pinned in ipairs(own) do
@@ -83,7 +84,7 @@ function vga.write_bag_pin(id)
 end
 
 local function read_sorted(entries)
-    local order = vga.read_bag_order()
+    local order = addon.read_bag_order()
     if order == "laid" then return entries end
     for _, entry in ipairs(entries) do
         entry.value = read_value(entry.item)
@@ -98,7 +99,7 @@ local function check_pin_before(one, other)
     return check_laid_before(one, other)
 end
 
-function vga.update_bag_order(entries)
+function addon.update_bag_order(entries)
     local ranks, rest, pinned = read_pin_ranks(), {}, {}
     for _, entry in ipairs(read_sorted(entries)) do
         entry.rank = entry.item and ranks[entry.item.itemID]
@@ -106,26 +107,24 @@ function vga.update_bag_order(entries)
         list[#list + 1] = entry
     end
     table.sort(pinned, check_pin_before)
-    local start = LibVGASettings.bag_pins_place == "start"
+    local start = VGA.Settings.read("bag_pins_place") == "start"
     local ordered = start and {} or rest
     for index = start and #pinned or 1, start and 1 or #pinned, start and -1 or 1 do ordered[#ordered + 1] = pinned[index] end
     if start then for _, entry in ipairs(rest) do ordered[#ordered + 1] = entry end end
     return ordered
 end
 
-local function write_order(index)
-    LibVGASettings.bag_order = ORDERS[index]
-    library.update_elements()
+local function write_order(_, index)
+    VGA.Settings.write("bag_order", ORDERS[index])
+    VGA.Module.update_all()
 end
 
-local function write_size(index)
-    LibVGASettings.sizes.bags = SIZES[index]
-    library.update_elements()
+local function write_size(_, index)
+    VGA.Scale.write_size_step("bags", SIZES[index])
 end
 
-local function write_loot_size(index)
-    LibVGASettings.sizes.loot = SIZES[index]
-    library.update_elements()
+local function write_loot_size(_, index)
+    VGA.Scale.write_size_step("loot", SIZES[index])
 end
 
 local function read_place(list, wanted)
@@ -137,22 +136,22 @@ end
 
 local function read_linger_labels()
     local labels = {}
-    for index, seconds in ipairs(library.loot_linger_stops) do labels[index] = string.format(library.texts.seconds_short, seconds) end
+    for index, seconds in ipairs(VGA.Settings.KEYS.loot_linger.stops) do labels[index] = string.format(VGA.TEXTS.seconds_short, seconds) end
     return labels
 end
 
-local function write_loot_linger(index)
-    LibVGASettings.loot_linger = library.loot_linger_stops[index]
+local function write_loot_linger(_, index)
+    VGA.Settings.write("loot_linger", VGA.Settings.KEYS.loot_linger.stops[index])
 end
 
-function vga.create_bags_page(page)
-    local texts = library.texts
-    local _, size = library.read_size_step("bags")
-    local _, loot_size = library.read_size_step("loot")
+function addon.create_bags_page(page)
+    local texts = VGA.TEXTS
+    local _, size = VGA.Scale.read_size_step("bags")
+    local _, loot_size = VGA.Scale.read_size_step("loot")
     page.rows = {
-        library.create_choice_row(page, texts.size, { texts.small, texts.medium, texts.large }, read_place(SIZES, size), write_size),
-        library.create_choice_row(page, texts.loot, { texts.small, texts.medium, texts.large }, read_place(SIZES, loot_size), write_loot_size),
-        library.create_choice_row(page, texts.loot_linger, read_linger_labels(), read_place(library.loot_linger_stops, LibVGASettings.loot_linger or library.loot_linger_default), write_loot_linger),
-        library.create_choice_row(page, texts.sorting, { texts.as_laid, texts.value_up, texts.value_down, texts.by_kind }, read_place(ORDERS, vga.read_bag_order()), write_order),
+        VGA.Row.create(page, { label = texts.size, control = VGA.Choice, plan = { labels = { texts.small, texts.medium, texts.large }, chosen = read_place(SIZES, size), on_choose = write_size } }),
+        VGA.Row.create(page, { label = texts.loot, control = VGA.Choice, plan = { labels = { texts.small, texts.medium, texts.large }, chosen = read_place(SIZES, loot_size), on_choose = write_loot_size } }),
+        VGA.Row.create(page, { label = texts.loot_linger, control = VGA.Choice, plan = { labels = read_linger_labels(), chosen = read_place(VGA.Settings.KEYS.loot_linger.stops, VGA.Settings.read("loot_linger")), on_choose = write_loot_linger } }),
+        VGA.Row.create(page, { label = texts.sorting, control = VGA.Choice, plan = { labels = { texts.as_laid, texts.value_up, texts.value_down, texts.by_kind }, chosen = read_place(ORDERS, addon.read_bag_order()), on_choose = write_order } }),
     }
 end

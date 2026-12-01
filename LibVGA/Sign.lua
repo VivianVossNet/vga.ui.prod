@@ -1,15 +1,16 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's sign (K0857): the vaulted metal signs the talk with a figure carries, every one in gold and in silver - gold for what can be used now, silver for what runs, as the game colours its signs (K0854) -, the exclamation mark in orange too, for the bags' item that starts a quest (K0851); the quest signs' gold, »!« and »?«, a golden yellow apart from the merchants' gold (tools/questmark/questgold.py, K1060): offer »!«, question »?«, coins, book, gryphon, hearthstone, temple, chat, anvil. Each is a picture of LibVGA's media, Media/Sign/<Name><Colour>.tga, made by tools/questmark/talksigns.py from the owner's pictures by Grok (K0852, K0853); library.read_sign_picture gives its name for any place that lays a picture - an item row's icon, a sidebar's entry -, and the sign object lays it on its own, 20 draft pixels square by default, its word as its tooltip, a click on it its owner's (create_sign, update_sign; before in the item row, K0855).
+-- Scope: LibVGA's sign (K0857): the vaulted metal signs the talk with a figure carries, every one in gold and in silver - gold for what can be used now, silver for what runs, as the game colours its signs (K0854) -, the exclamation mark in orange too, for the bags' item that starts a quest (K0851); the quest signs' gold, »!« and »?«, a golden yellow apart from the merchants' gold (tools/questmark/questgold.py, K1060): offer »!«, question »?«, coins, book, gryphon, hearthstone, temple, chat, anvil. Each is a picture of LibVGA's media, Media/Sign/<Name><Colour>.tga, made by tools/questmark/talksigns.py from the owner's pictures by Grok (K0852, K0853); VGA.Sign.read_picture gives its name for any place that lays a picture - an item row's icon, a sidebar's entry -, and the sign object lays it on its own, 20 draft pixels square by default, its word as its tooltip, a click on it its owner's (create_sign, update_sign; before in the item row, K0855).
 
--- {K1060} {K0857} {K0855} {K0854} {K0853} {K0852} {K0851}
+-- {K1142} {K1060} {K0857} {K0855} {K0854} {K0853} {K0852} {K0851}
 
-local library = LibVGA
+local VGA = LibVGA
+VGA.Sign = {}
 local NAMES = { offer = "Offer", question = "Question", coins = "Coins", book = "Book", gryphon = "Gryphon", hearthstone = "Hearthstone", temple = "Temple", chat = "Chat", anvil = "Anvil" }
 local COLOURS = { gold = "Gold", silver = "Silver", orange = "Orange" }
 local SIZE = 20
 
-function library.read_sign_picture(name, colour)
+function VGA.Sign.read_picture(name, colour)
     return "Sign\\" .. NAMES[name] .. COLOURS[colour or "gold"]
 end
 
@@ -28,9 +29,17 @@ local function render_sign_clicked(sign)
     if sign.on_click then sign.on_click(sign) end
 end
 
-function library.create_sign(parent, on_click)
+VGA.Sign.PLAN = {
+    { "on_click", "function" },
+    { "name", "string" },
+    { "colour", "string" },
+    { "word", "string" },
+    { "size", "number" },
+}
+
+function VGA.Sign.create(parent, plan)
     local sign = CreateFrame("Frame", nil, parent)
-    sign.on_click = on_click
+    sign.on_click = plan and plan.on_click
     sign.picture = sign:CreateTexture(nil, "ARTWORK")
     sign.picture:SetAllPoints()
     sign:EnableMouse(true)
@@ -40,9 +49,10 @@ function library.create_sign(parent, on_click)
     return sign
 end
 
-function library.update_sign(sign, name, colour, word, size)
-    local side = library.read_draft_size(size or SIZE)
-    sign.picture:SetTexture(library.media .. library.read_sign_picture(name, colour))
+function VGA.Sign.update(sign, plan)
+    local name, colour, word, size = plan.name, plan.colour, plan.word, plan.size
+    local side = VGA.Scale.read_draft_size(size or SIZE)
+    sign.picture:SetTexture(VGA.MEDIA .. VGA.Sign.read_picture(name, colour))
     sign.word = word
     sign:SetSize(side, side)
 end

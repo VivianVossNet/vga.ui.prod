@@ -1,14 +1,16 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: Blizzard's chat in the accepted draft's look (manual/view/vga-probe.html .chat, .tabs2, .msgs, .in): Blizzard's background, border, tab and input art cleared; vga.ui's widget laid beneath tabs, lines and input, its ground the frames' setting, the small gold corner; the tabs quiet, the chosen one gold with a gold line beneath, always at full strength - the game's fading of the tabs while the mouse is away set to none (K0558) -; the lines in Geologica at the player's own size, spaced by three tenths of it; the lines at 12 pixels by default, set once, the player's own size kept after (K0510); the widget's left edge the chat's own, never a docked tab's, so a docked window - the combat log with its quick buttons too - lies wholly inside it; the input let into the ground, as wide as the lines above it, in the skin of LibVGA's one input - dark, a fine line turning gold while it is typed into, a gold caret where the game's own cursor stands, so with a long entry it stays inside (library.create_input_skin, K0739, K0777); once, a default size after the draft (420 by 150 at a 13-pixel base), the player's own resizing kept after. Every chat window wears it, the ones the game opens later too - a whisper's, a new window, one docked or undocked -: the windows are read from the game's own list of them (CHAT_FRAMES), never only the first ten, and laid again whenever the game opens, docks or undocks one (K0912). Blizzard's chat itself - channels, links, history, input - is untouched.
+-- Scope: Blizzard's chat in the accepted draft's look (manual/view/vga-probe.html .chat, .tabs2, .msgs, .in): Blizzard's background, border, tab and input art cleared; vga.ui's widget laid beneath tabs, lines and input, its ground the frames' setting, the small gold corner; the tabs quiet, the chosen one gold with a gold line beneath, always at full strength - the game's fading of the tabs while the mouse is away set to none (K0558) -; the lines in Geologica at the player's own size, spaced by three tenths of it; the lines at 12 pixels by default, set once, the player's own size kept after (K0510); the widget's left edge the chat's own, never a docked tab's, so a docked window - the combat log with its quick buttons too - lies wholly inside it; the input let into the ground, as wide as the lines above it, in the skin of LibVGA's one input - dark, a fine line turning gold while it is typed into, a gold caret where the game's own cursor stands, so with a long entry it stays inside (VGA.InputSkin.create, K0739, K0777); once, a default size after the draft (420 by 150 at a 13-pixel base), the player's own resizing kept after. Every chat window wears it, the ones the game opens later too - a whisper's, a new window, one docked or undocked -: the windows are read from the game's own list of them (CHAT_FRAMES), never only the first ten, and laid again whenever the game opens, docks or undocks one (K0912). Blizzard's chat itself - channels, links, history, input - is untouched.
 
--- {K0912} {K0777} {K0264} {K0266} {K0358} {K0359} {K0362} {K0363} {K0510} {K0558} {K0739}
+-- {K1163} {K1159} {K1146} {K0912} {K0777} {K0264} {K0266} {K0358} {K0359} {K0362} {K0363} {K0510} {K0558} {K0739}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+VGA.Settings.create({ key = "chat_sized", default = false })
+VGA.Settings.create({ key = "chat_font_set", default = false })
+local colours = VGA.COLOURS
 local BORDERS = { "Background", "TopLeftTexture", "BottomLeftTexture", "TopRightTexture", "BottomRightTexture", "LeftTexture", "RightTexture", "BottomTexture", "TopTexture" }
 local TAB_QUIET = { 0.604, 0.588, 0.549 }
-local TAB_CHOSEN = { 0.945, 0.812, 0.431 }
+local TAB_CHOSEN = VGA.COLOURS.gold_text
 local LINE_SPACING = 0.3
 local FONT_SIZE = 12
 local TAB_FADES = { "CHAT_FRAME_TAB_SELECTED_NOMOUSE_ALPHA", "CHAT_FRAME_TAB_NORMAL_NOMOUSE_ALPHA", "CHAT_FRAME_TAB_ALERTING_NOMOUSE_ALPHA" }
@@ -20,13 +22,13 @@ end
 
 local function create_skin(chat)
     local name = chat:GetName()
-    local skin = library.create_frame(nil, chat)
+    local skin = VGA.Frame.create({ parent = chat })
     skin:SetFrameLevel(math.max(chat:GetFrameLevel() - 1, 0))
     skin:EnableMouse(false)
     skin.corner:EnableMouse(false)
     local input = _G[name .. "EditBox"]
     if input then
-        skin.input = library.create_input_skin(input)
+        skin.input = VGA.InputSkin.create(input)
     end
     skin.line = CreateFrame("Frame", nil, _G[name .. "Tab"] or chat)
     skin.line.mark = skin.line:CreateTexture(nil, "OVERLAY")
@@ -61,12 +63,12 @@ local function update_tab(chat, skin)
     local chosen = SELECTED_CHAT_FRAME == chat or (GENERAL_CHAT_DOCK and FCFDock_GetSelectedWindow and FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK) == chat)
     local colour = chosen and TAB_CHOSEN or TAB_QUIET
     if text then
-        text:SetFontObject(library.read_font(chosen and "caption" or "small"))
+        text:SetFontObject(VGA.Face.read_font(chosen and "caption" or "small"))
         text:SetTextColor(colour[1], colour[2], colour[3])
     end
     skin.line:ClearAllPoints()
-    skin.line:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", library.read_size(-4), 0)
-    skin.line:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -library.read_size(-4), 0)
+    skin.line:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", VGA.Scale.read_size(-4), 0)
+    skin.line:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -VGA.Scale.read_size(-4), 0)
     skin.line:SetHeight(2)
     skin.line:SetShown(chosen and true or false)
 end
@@ -74,21 +76,21 @@ end
 local function update_chat(chat)
     local skin = skins[chat] or create_skin(chat)
     update_art(chat)
-    local name, pad = chat:GetName(), library.read_size(-2)
+    local name, pad = chat:GetName(), VGA.Scale.read_size(-2)
     local tab, input = _G[name .. "Tab"], _G[name .. "EditBox"]
     skin:ClearAllPoints()
     skin:SetPoint("LEFT", chat, "LEFT", -pad, 0)
     skin:SetPoint("TOP", tab or chat, "TOP", 0, pad)
     skin:SetPoint("RIGHT", chat, "RIGHT", pad, 0)
     skin:SetPoint("BOTTOM", input and input:IsShown() and input or chat, "BOTTOM", 0, -pad)
-    library.update_frame(skin)
+    VGA.Frame.update(skin)
     if input and skin.input then
         input:ClearAllPoints()
         input:SetPoint("TOPLEFT", chat, "BOTTOMLEFT", 0, -pad)
         input:SetPoint("TOPRIGHT", chat, "BOTTOMRIGHT", 0, -pad)
-        library.update_input_skin(input)
+        VGA.InputSkin.update(input.skin)
     end
-    local face = library.read_font("body"):GetFont()
+    local face = VGA.Face.read_font("body"):GetFont()
     local _, size, flags = chat:GetFont()
     if face and size then
         chat:SetFont(face, size, flags or "")
@@ -111,29 +113,29 @@ end
 local function update_chats()
     for _, name in ipairs(read_chat_names()) do
         local chat = _G[name]
-        if chat then library.update_safely("chat " .. name, update_chat, chat) end
+        if chat then VGA.Safely.update("chat " .. name, update_chat, chat) end
     end
 end
 
 local function update_default_size()
-    if InCombatLockdown() or LibVGASettings.chat_sized or not ChatFrame1 then return end
-    local large = library.read_size(6)
+    if InCombatLockdown() or VGA.Settings.read("chat_sized") or not ChatFrame1 then return end
+    local large = VGA.Scale.read_size(6)
     ChatFrame1:SetSize(math.floor(large * 7.5 + 0.5), math.floor(large * 2.7 + 0.5))
     if FCF_SavePositionAndDimensions then FCF_SavePositionAndDimensions(ChatFrame1) end
-    LibVGASettings.chat_sized = true
+    VGA.Settings.write("chat_sized", true)
 end
 
 local function update_default_font()
-    if LibVGASettings.chat_font_set then return end
+    if VGA.Settings.read("chat_font_set") then return end
     for index = 1, NUM_CHAT_WINDOWS or 0 do
         local chat = _G["ChatFrame" .. index]
         if chat and FCF_SetChatWindowFontSize then FCF_SetChatWindowFontSize(nil, chat, FONT_SIZE) end
     end
-    LibVGASettings.chat_font_set = true
+    VGA.Settings.write("chat_font_set", true)
 end
 
 local function update_chats_safely()
-    library.update_safely("chats", update_chats)
+    VGA.Safely.update("chats", update_chats)
 end
 
 local events = CreateFrame("Frame")
@@ -143,9 +145,9 @@ events:RegisterEvent("UPDATE_FLOATING_CHAT_WINDOWS")
 events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
         update_tabs_kept()
-        library.create_element("chat", { update = update_chats })
-        library.update_safely("chat size", update_default_size)
-        library.update_safely("chat font", update_default_font)
+        VGA.Module.create({ key = "chat", update = update_chats })
+        VGA.Safely.update("chat size", update_default_size)
+        VGA.Safely.update("chat font", update_default_font)
         for _, hook in ipairs({ "FCF_Tab_OnClick", "FCFDock_SelectWindow", "FCF_OpenTemporaryWindow", "FCF_OpenNewWindow", "FCF_DockFrame", "FCF_UnDockFrame", "ChatEdit_ActivateChat", "ChatEdit_DeactivateChat" }) do
             if _G[hook] then hooksecurefunc(hook, update_chats_safely) end
         end

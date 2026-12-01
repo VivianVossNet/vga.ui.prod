@@ -2,14 +2,14 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's route line: a flight's way drawn over a map from point to point, each point at its own exact place on that map - the game's place of a flight point, its centre rounded to a whole pixel, never an approximate one (K0830) -; a thin black line, shown or chosen alike (K0968; white and gold before, K0806). Its owner names the map frame, the places as shares of the map's width and height, and whether the route is chosen (K0835). It draws on the map it is handed when the map was not yet there at its making (K0838).
 
--- {K0968} {K0838} {K0835} {K0830} {K0806}
+-- {K1154} {K0968} {K0838} {K0835} {K0830} {K0806}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+VGA.RouteLine = {}
 local THICKNESS = 1.5
 local BLACK = { 0, 0, 0 }
 
-function library.create_route_line(parent)
+function VGA.RouteLine.create(parent)
     return { parent = parent, segments = {}, points = {} }
 end
 
@@ -27,7 +27,13 @@ local function read_pixel_places(map, places)
     return points
 end
 
-function library.update_route_line(route, map, places, chosen)
+VGA.RouteLine.PLAN = {
+    { "map", "frame" },
+    { "places", "table" },
+}
+
+function VGA.RouteLine.update(route, plan)
+    local map, places = plan.map, plan.places
     route.parent = route.parent or map
     route.points = map and read_pixel_places(map, places or {}) or {}
     local colour = BLACK

@@ -4,7 +4,7 @@
 
 -- {K0752} {K0636} {K0603}
 
-local _, vga = ...
+local _, addon = ...
 local SPELL = 13262
 local LEARNED_FROM = 10
 local WEAPON, ARMOUR = 2, 4
@@ -85,7 +85,7 @@ local function read_band(link)
     return row, quality, weapon, quality .. ":" .. kind .. ":" .. row[1]
 end
 
-function vga.read_disenchant(link)
+function addon.read_disenchant(link)
     local row, quality, weapon, key = read_band(link)
     if not row then return nil end
     local learned, casts = read_learned_yields(key)
@@ -93,22 +93,22 @@ function vga.read_disenchant(link)
     return { yields = learned or rule, learned = casts, band = { row[1], row[2] } }
 end
 
-function vga.read_disenchant_value(found)
+function addon.read_disenchant_value(found)
     local value = 0
     for _, yield in ipairs(found.yields) do
-        local market = vga.read_market(yield[1])
+        local market = addon.read_market(yield[1])
         if not market then return nil end
         value = value + market * (yield[2] + yield[3]) / 2 * yield[4] / 100
     end
     return value
 end
 
-function vga.check_enchanter()
+function addon.check_enchanter()
     if IsPlayerSpell and IsPlayerSpell(SPELL) then return true end
     return C_SpellBook ~= nil and C_SpellBook.ContainsAnyDisenchantSpell ~= nil and C_SpellBook.ContainsAnyDisenchantSpell() == true
 end
 
-function vga.update_disenchant_learned(link, loot)
+function addon.update_disenchant_learned(link, loot)
     local _, _, _, key = read_band(link)
     if not key then return end
     local store = read_store()
@@ -145,7 +145,7 @@ local function update_event(event, unit, _, spell)
         return
     end
     if not (pending.cast and GetTime() - pending.since < AFTER_CAST) then return end
-    vga.update_disenchant_learned(pending.cast, read_loot())
+    addon.update_disenchant_learned(pending.cast, read_loot())
     pending.cast, pending.link = nil, nil
 end
 
@@ -154,5 +154,5 @@ if C_Container and C_Container.UseContainerItem then hooksecurefunc(C_Container,
 local events = CreateFrame("Frame")
 for _, name in ipairs({ "UNIT_SPELLCAST_SUCCEEDED", "LOOT_READY" }) do pcall(events.RegisterEvent, events, name) end
 events:SetScript("OnEvent", function(_, event, ...)
-    LibVGA.update_safely("disenchant " .. event, update_event, event, ...)
+    LibVGA.Safely.update("disenchant " .. event, update_event, event, ...)
 end)

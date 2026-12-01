@@ -4,4 +4,4 @@
 
 -- {K0303}
 
-DAMAGE_TEXT_FONT = select(3, LibVGA.read_face())
+DAMAGE_TEXT_FONT = select(3, LibVGA.Face.read_face())

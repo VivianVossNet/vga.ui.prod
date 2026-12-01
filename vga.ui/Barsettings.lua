@@ -1,14 +1,13 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The settings' tab »Leisten« as the accepted drafts order it (manual/view/vga-settings.html, vga-settings-one.html): the form as three picture tiles - Eine Reihe, Zwei Reihen, Frei -, under Eine Reihe the number of bars; a row 1 to 8 choosing a bar, and beneath it, in a fieldset named after it, that bar's own settings - Anzeigen, Tasten je Reihe as pictures of the shape, Größe, Hintergrund -, what the form fixes for bars 1 to 3 greyed with its fixed value; under Frei the game menu and the bag bar as widgets; a bar's gold corner choosing it. Its settings rows with a popup, pictures or a slider are LibVGA's (library.create_popup_row, library.create_pictures_row, library.create_slider_row, K0872). The form's last rows switch the emote bar on or off, on by default (»Emote-Leiste«, K1071), and, in the free form only, the stance and work bars (»Haltungsleiste«, »Arbeitsleiste«, K1073).
+-- Scope: The settings' tab »Leisten« as the accepted drafts order it (manual/view/vga-settings.html, vga-settings-one.html): the form as three picture tiles - Eine Reihe, Zwei Reihen, Frei -, under Eine Reihe the number of bars; a row 1 to 8 choosing a bar, and beneath it, in a fieldset named after it, that bar's own settings - Anzeigen, Tasten je Reihe as pictures of the shape, Größe, Hintergrund -, what the form fixes for bars 1 to 3 greyed with its fixed value; under Frei the game menu and the bag bar as widgets; a bar's gold corner choosing it. Its settings rows with a popup, pictures or a slider are LibVGA's (VGA.Row.create_popup, VGA.Row.create_pictures, VGA.Row.create_slider, K0872). The form's last rows switch the emote bar on or off, on by default (»Emote-Leiste«, K1071), and, in the free form only, the stance and work bars (»Haltungsleiste«, »Arbeitsleiste«, K1073).
 
--- {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
+-- {K1163} {K1159} {K1154} {K1134} {K1130} {K1129} {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
 local FORMS = { "one", "two", "loose" }
 local SIZES = { "small", "normal", "large" }
-local DOUBLE_CLICK = 0.35
 local FORM_BOX = { 96, 40 }
 local FORM_PICTURES = {
     { { 4, 16, 28, 9 }, { 34, 16, 28, 9 }, { 64, 16, 28, 9 } },
@@ -27,12 +26,12 @@ local SHAPES = {
 local page
 
 local function read_form_index()
-    if vga.bars.read_loose() then return 3 end
-    return vga.bars.read_one_row() and 1 or 2
+    if addon.bars.read_loose() then return 3 end
+    return addon.bars.read_one_row() and 1 or 2
 end
 
 local function read_ground_key(index)
-    if vga.bars.check_free(index) then return "bar" .. index end
+    if addon.bars.check_free(index) then return "bar" .. index end
     return "mainbar"
 end
 
@@ -43,80 +42,69 @@ local function read_place(list, wanted)
     return 1
 end
 
-local function update_choice_state(control, chosen)
-    control.chosen = chosen
-    if control.pictures then library.update_pictures(control) else library.update_choice(control) end
-end
-
 local function update_bar_rows()
-    local index, texts = page.selected, library.texts
-    local free = vga.bars.check_free(index)
-    local fixed_show = not vga.bars.read_loose() and index < vga.bars.always_free
-    page.bar_heading.label:SetText(library.read_capitals(string.format(texts.bar_name, index)))
-    update_choice_state(page.show.control, vga.bars.read_shown(index) and 1 or 2)
-    update_choice_state(page.keys.control, read_place(vga.bars.columns, vga.bars.read_columns(index)))
-    local _, size = library.read_size_step("bar" .. index)
-    update_choice_state(page.size.control, free and read_place(SIZES, size) or 2)
+    local index, texts = page.selected, VGA.TEXTS
+    local free = addon.bars.check_free(index)
+    local fixed_show = not addon.bars.read_loose() and index < addon.bars.always_free
+    VGA.Row.update(page.bar_heading, { label = string.format(texts.bar_name, index) })
+    VGA.Switch.update(page.show.control, { on = addon.bars.read_shown(index) and true or false })
+    VGA.PictureChoice.update(page.keys.control, { chosen = read_place(addon.bars.columns, addon.bars.read_columns(index)) })
+    local _, size = VGA.Scale.read_size_step("bar" .. index)
+    VGA.Choice.update(page.size.control, { chosen = free and read_place(SIZES, size) or 2 })
     local key = read_ground_key(index)
-    page.ground.control.like = LibVGASettings.grounds[key] == nil and texts.like_all or nil
-    library.update_slider_value(page.ground.control, library.read_ground(key))
-    library.update_slider(page.ground.control)
-    library.update_row_enabled(page.show, not fixed_show)
-    library.update_row_enabled(page.keys, free)
-    library.update_row_enabled(page.size, free)
+    VGA.Slider.update(page.ground.control, { like = not VGA.Settings.check_ground_own(key) and texts.like_all or false, value = VGA.Settings.read_ground(key) })
+    VGA.Row.update(page.show, { enabled = not fixed_show })
+    VGA.Row.update(page.keys, { enabled = free })
+    VGA.Row.update(page.size, { enabled = free })
 end
 
 local function update_selected(index)
     page.selected = index
-    update_choice_state(page.picker.control, index)
+    VGA.Choice.update(page.picker.control, { chosen = index })
     update_bar_rows()
-    library.update_settings()
+    VGA.SettingsWindow.update()
 end
 
-local function write_shown(place)
-    LibVGASettings.bars_shown = LibVGASettings.bars_shown or {}
-    LibVGASettings.bars_shown[page.selected] = place == 1
-    library.update_elements()
-    vga.update_bar_bindings()
+local function render_selected(_, index)
+    update_selected(index)
 end
 
-local function write_columns(place)
-    LibVGASettings.loose_columns = LibVGASettings.loose_columns or {}
-    LibVGASettings.loose_columns[page.selected] = vga.bars.columns[place]
-    library.update_elements()
+local function write_shown(_, on)
+    VGA.Settings.write_store("bars_shown", page.selected, on)
+    VGA.Module.update_all()
+    addon.update_bar_bindings()
 end
 
-local function write_size(place)
-    LibVGASettings.sizes["bar" .. page.selected] = SIZES[place]
-    library.update_elements()
+local function write_columns(_, place)
+    VGA.Settings.write_store("loose_columns", page.selected, addon.bars.columns[place])
+    VGA.Module.update_all()
 end
 
-local function write_ground(value)
-    LibVGASettings.grounds[read_ground_key(page.selected)] = value
-    page.ground.control.like = nil
-    library.update_grounds()
+local function write_size(_, place)
+    VGA.Scale.write_size_step("bar" .. page.selected, SIZES[place])
 end
 
-local function update_ground_reset(control)
-    local now = GetTime()
-    if control.clicked and now - control.clicked < DOUBLE_CLICK then
-        LibVGASettings.grounds[read_ground_key(page.selected)] = nil
-        update_bar_rows()
-        library.update_elements()
-    end
-    control.clicked = now
+local function write_ground(_, value)
+    VGA.Slider.update(page.ground.control, { like = false })
+    VGA.Settings.write_ground(read_ground_key(page.selected), value)
 end
 
-local function write_form(index)
+local function write_ground_reset()
+    VGA.Settings.write_ground(read_ground_key(page.selected), nil)
+    update_bar_rows()
+    VGA.Module.update_all()
+end
+
+local function write_form(_, index)
     page.count:SetShown(index == 1)
-    library.update_choice_setting("mainbar_form", FORMS[index])
-    vga.update_bar_bindings()
+    VGA.Settings.write("mainbar_form", FORMS[index])
+    addon.update_bar_bindings()
     update_bar_rows()
 end
 
-local function write_count(index)
-    library.update_choice_setting("mainbar_count", index == 1 and "two" or "three")
-    vga.update_bar_bindings()
+local function write_count(_, index)
+    VGA.Settings.write("mainbar_count", index == 1 and "two" or "three")
+    addon.update_bar_bindings()
     update_bar_rows()
 end
 
@@ -125,82 +113,86 @@ local END_KINDS = { "gryphon", "dragon", "wolf", "bear", "lion", "raptor", "knig
 local function create_end_row(texts, title, key)
     local items = {}
     for index, kind in ipairs(END_KINDS) do items[index] = { kind, texts[kind] } end
-    local row = library.create_popup_row(page, title, { { items = items } }, LibVGASettings[key] or "gryphon", function(value)
-        library.update_choice_setting(key, value)
-    end)
+    local function write_end(_, value)
+        VGA.Settings.write(key, value)
+    end
+    local row = VGA.Row.create(page, { label = title, control = VGA.Popup, plan = { sections = { { items = items } }, value = VGA.Settings.read(key), on_choose = write_end } })
     return row
 end
 
-local function write_menu_icons(index)
-    library.update_choice_setting("menu_icons", index == 2 and "ours" or "game")
+local function read_off(on)
+    if on then return nil end
+    return false
 end
 
-local function write_emote_bar(index)
-    LibVGASettings.emote_bar = index == 2 and false or nil
-    if vga.update_emote_bar then vga.update_emote_bar() end
+local function write_menu_icons(_, index)
+    VGA.Settings.write("menu_icons", index == 2 and "ours" or "game")
+end
+
+local function write_emote_bar(_, on)
+    VGA.Settings.write("emote_bar", read_off(on))
+    if addon.update_emote_bar then addon.update_emote_bar() end
 end
 
 local function create_bar_switch(label, key)
-    local row = library.create_choice_row(page, label, { library.texts.on, library.texts.off }, LibVGASettings[key] ~= false and 1 or 2, function(index)
-        LibVGASettings[key] = index == 2 and false or nil
-        library.update_elements()
-    end)
-    row.when = vga.bars.read_loose
-    return row
+    local function write_bar_shown(_, on)
+        VGA.Settings.write(key, read_off(on))
+    end
+    return VGA.Row.create(page, { label = label, when = addon.bars.read_loose, control = VGA.Switch, plan = { on = VGA.Settings.read(key), on_change = write_bar_shown } })
 end
 
 local function create_form_rows(texts)
     local labels, pictures = { texts.one_row, texts.two_rows, texts.free }, {}
     for index, rects in ipairs(FORM_PICTURES) do pictures[index] = { box = FORM_BOX, rects = rects, label = labels[index] } end
-    local form = library.create_pictures_row(page, "", pictures, read_form_index(), write_form, "tile", "wide")
-    page.count = library.create_choice_row(page, texts.bars, { texts.count_two, texts.count_three }, LibVGASettings.mainbar_count == "two" and 1 or 2, write_count)
+    local form = VGA.Row.create(page, { label = "", kind = "wide", control = VGA.PictureChoice, plan = { items = pictures, chosen = read_form_index(), on_choose = write_form, kind = "tile" } })
+    page.count = VGA.Row.create(page, { label = texts.bars, control = VGA.Choice, plan = { labels = { texts.count_two, texts.count_three }, chosen = VGA.Settings.read("mainbar_count") == "two" and 1 or 2, on_choose = write_count } })
     page.count:SetShown(read_form_index() == 1)
     page.end_left = create_end_row(texts, texts.end_left, "bar_end_left")
     page.end_right = create_end_row(texts, texts.end_right, "bar_end_right")
-    page.menu_icons = library.create_choice_row(page, texts.menu_icons, { texts.game_pictures, texts.vga_icons }, LibVGASettings.menu_icons == "ours" and 2 or 1, write_menu_icons)
-    page.emotes = library.create_choice_row(page, texts.emote_bar, { texts.on, texts.off }, LibVGASettings.emote_bar ~= false and 1 or 2, write_emote_bar)
+    page.menu_icons = VGA.Row.create(page, { label = texts.menu_icons, control = VGA.Choice, plan = { labels = { texts.game_pictures, texts.vga_icons }, chosen = VGA.Settings.read("menu_icons") == "ours" and 2 or 1, on_choose = write_menu_icons } })
+    page.emotes = VGA.Row.create(page, { label = texts.emote_bar, control = VGA.Switch, plan = { on = VGA.Settings.read("emote_bar"), on_change = write_emote_bar } })
     page.stances = create_bar_switch(texts.stance_bar, "stancebar_shown")
     page.works = create_bar_switch(texts.work_bar, "workbar_shown")
-    local heading = library.create_row(page, texts.form, "heading")
-    heading.members = { form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.works }
+    local heading = VGA.Row.create(page, { label = texts.form, kind = "heading", members = { form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.works } })
     return { heading, form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.works }
 end
 
 local function create_bar_rows(texts)
     local numbers, shapes = {}, {}
-    for index = 1, vga.bars.count do numbers[index] = tostring(index) end
-    for place in ipairs(vga.bars.columns) do shapes[place] = { box = SHAPE_BOX, rects = SHAPES[place] } end
-    page.picker = library.create_choice_row(page, texts.bar, numbers, 1, update_selected)
-    page.show = library.create_choice_row(page, texts.show, { texts.on, texts.off }, 1, write_shown)
-    page.keys = library.create_pictures_row(page, texts.keys_per_row, shapes, 1, write_columns, "shape")
-    page.size = library.create_choice_row(page, texts.size, { texts.small, texts.medium, texts.large }, 2, write_size)
-    page.ground = library.create_slider_row(page, texts.background, library.ground_stops, library.read_ground(), write_ground)
-    page.ground.control.on_settle = library.update_elements
-    page.ground.control:HookScript("OnMouseUp", update_ground_reset)
-    page.bar_heading = library.create_row(page, "", "heading")
-    page.bar_heading.members = { page.show, page.keys, page.size, page.ground }
+    for index = 1, addon.bars.count do numbers[index] = tostring(index) end
+    for place in ipairs(addon.bars.columns) do shapes[place] = { box = SHAPE_BOX, rects = SHAPES[place] } end
+    page.picker = VGA.Row.create(page, { label = texts.bar, control = VGA.Choice, plan = { labels = numbers, chosen = 1, on_choose = render_selected } })
+    page.show = VGA.Row.create(page, { label = texts.show, control = VGA.Switch, plan = { on = true, on_change = write_shown } })
+    page.keys = VGA.Row.create(page, { label = texts.keys_per_row, control = VGA.PictureChoice, plan = { items = shapes, chosen = 1, on_choose = write_columns, kind = "shape" } })
+    page.size = VGA.Row.create(page, { label = texts.size, control = VGA.Choice, plan = { labels = { texts.small, texts.medium, texts.large }, chosen = 2, on_choose = write_size } })
+    page.ground = VGA.Row.create(page, { label = texts.background, control = VGA.Slider, plan = { stops = VGA.Settings.KEYS.ground.stops, value = VGA.Settings.read_ground(), on_change = write_ground, on_settle = VGA.Module.update_all, on_reset = write_ground_reset } })
+    page.bar_heading = VGA.Row.create(page, { label = "", kind = "heading", members = { page.show, page.keys, page.size, page.ground } })
     return { page.picker, page.bar_heading, page.show, page.keys, page.size, page.ground }
 end
 
-local function create_bar_places()
-    for index = 1, vga.bars.count do
-        library.create_widget_place("bar" .. index, "mainbar", page.bar_heading, function() update_selected(index) end)
-    end
-    library.create_widget_place("mainbar", "mainbar", page.bar_heading, function() update_selected(1) end)
+local function render_bar_opened(key)
+    update_selected(tonumber(key:match("%d+")) or 1)
 end
 
-function vga.create_bars_page(built)
+local function read_bar_places()
+    local places = { { key = "mainbar", row = page.bar_heading, on_open = render_bar_opened } }
+    for index = 1, addon.bars.count do
+        places[#places + 1] = { key = "bar" .. index, row = page.bar_heading, on_open = render_bar_opened }
+    end
+    return places
+end
+
+function addon.create_bars_page(built)
     page = built
     page.selected = 1
-    local texts = library.texts
+    local texts = VGA.TEXTS
     page.rows = {}
     for _, group in ipairs({ create_form_rows(texts), create_bar_rows(texts) }) do
         for _, row in ipairs(group) do page.rows[#page.rows + 1] = row end
     end
-    for _, row in ipairs(library.create_widget_rows(page, "mainbar", {
-        { key = "menu", title = texts.game_menu, sized = true, when = vga.bars.read_loose },
-        { key = "bags", title = texts.bags, sized = true, when = vga.bars.read_loose },
-    })) do page.rows[#page.rows + 1] = row end
-    create_bar_places()
+    for _, row in ipairs(VGA.WidgetRows.create(page, { page_key = "mainbar", places = read_bar_places(), entries = {
+        { key = "menu", title = texts.game_menu, sized = true, when = addon.bars.read_loose },
+        { key = "bags", title = texts.bags, sized = true, when = addon.bars.read_loose },
+    } })) do page.rows[#page.rows + 1] = row end
     update_bar_rows()
 end

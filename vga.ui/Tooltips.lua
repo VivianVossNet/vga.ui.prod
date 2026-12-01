@@ -2,21 +2,21 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: Blizzard's tooltips in LibVGA's tooltip skin (LibVGA/Tooltipskin.lua, K0795) - Blizzard's frame hidden, the rounded dark ground, the small gold corner -, laid whenever the game sets a tooltip's backdrop or shows it; the texts in the chosen face, the header bold.
 
--- {K0795} {K0260} {K0340} {K0756} {K0758}
+-- {K1151} {K0795} {K0260} {K0340} {K0756} {K0758}
 
-local library = LibVGA
+local VGA = LibVGA
 
-local function update_skin_safely(tip, style, embedded)
-    library.update_safely("tooltip", library.update_tooltip_skin, tip, style, embedded)
+local function update_skin_safely(tip, _, embedded)
+    VGA.Safely.update("tooltip", VGA.Tooltip.update, tip, { embedded = embedded })
 end
 
 local function update_fonts()
-    local plain, size = library.read_font("body"):GetFont()
-    local bold = library.read_font("bold"):GetFont()
+    local plain, size = VGA.Face.read_font("body"):GetFont()
+    local bold = VGA.Face.read_font("bold"):GetFont()
     local shapes = {
-        { GameTooltipHeaderText, bold, library.read_size(1) },
+        { GameTooltipHeaderText, bold, VGA.Scale.read_size(1) },
         { GameTooltipText, plain, size },
-        { GameTooltipTextSmall, plain, library.read_size(-1) },
+        { GameTooltipTextSmall, plain, VGA.Scale.read_size(-1) },
     }
     for _, shape in ipairs(shapes) do
         if shape[1] then shape[1]:SetFont(shape[2], shape[3], "") end
@@ -36,4 +36,4 @@ end
 for _, tip in ipairs({ GameTooltip, ItemRefTooltip, ShoppingTooltip1, ShoppingTooltip2 }) do
     if tip then tip:HookScript("OnShow", update_skin_safely) end
 end
-library.create_element("tooltips", { update = update_tooltips })
+VGA.Module.create({ key = "tooltips", update = update_tooltips })

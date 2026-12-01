@@ -2,16 +2,22 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's debug row, one entry of the debug console as the accepted draft draws it (manual/view/vga-debug.html B, K0919): a button thirty draft pixels high on a faint ground of its kind - red for an error, a muted gold for a blocked action, none for a message -, a chevron pointing right, down when open, a small disc of its kind with »!« or »i«, the text in a light shade of its kind ended in »…«, its source quiet beside it, the counter as LibVGA's chip of its kind and the time last seen; a gold stroke at its left while it is new. Open, beneath it, the whole text and its stack in a field of its own in LibVGA's input skin, laid above the detail's ground so its frame shows (K0920), that can be read and marked but not changed, the first and last time beneath and »Markieren«, which marks the field for Ctrl+C. Its owner gives it the entry and the width and hears a click; it gives back its height. One task: show one entry.
 
--- {K0920} {K0919}
+-- {K1163} {K1154} {K0920} {K0919}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+VGA.DebugRow = {}
+VGA.DebugRow.PLAN = {
+    { "on_click", "function" },
+    { "entry", "table" },
+    { "width", "number" },
+}
+local colours = VGA.COLOURS
 local ROW, DISC, CHEVRON, STROKE = 30, 14, 10, 2
 local SIDE, GAP, FIELD_PAD, INDENT = 12, 8, 10, 44
 local KINDS = {
-    error = { chip = "red", ground = { 0.886, 0.404, 0.353, 0.06 }, ink = { 0.941, 0.702, 0.667 }, sign = "!" },
-    blocked = { chip = "gold", ground = { 0.894, 0.718, 0.314, 0.05 }, ink = { 0.918, 0.831, 0.604 }, sign = "!" },
-    test = { chip = "blue", ink = { 0.788, 0.773, 0.737 }, sign = "i" },
+    error = { chip = "red", ground = colours.red, shade = 0.06, ink = colours.red_ink, sign = "!" },
+    blocked = { chip = "gold", ground = colours.gold, shade = 0.05, ink = colours.gold_ink, sign = "!" },
+    test = { chip = "blue", ink = colours.silver, sign = "i" },
 }
 
 local function update_field_kept(field, by_user)
@@ -33,60 +39,61 @@ local function create_detail(row)
     detail.field:SetMultiLine(true)
     detail.field:SetAutoFocus(false)
     detail.field:SetFrameLevel(detail:GetFrameLevel() + 2)
-    detail.field:SetTextInsets(library.read_draft_size(FIELD_PAD), library.read_draft_size(FIELD_PAD), library.read_draft_size(FIELD_PAD), library.read_draft_size(FIELD_PAD))
-    library.create_input_skin(detail.field)
+    detail.field:SetTextInsets(VGA.Scale.read_draft_size(FIELD_PAD), VGA.Scale.read_draft_size(FIELD_PAD), VGA.Scale.read_draft_size(FIELD_PAD), VGA.Scale.read_draft_size(FIELD_PAD))
+    VGA.InputSkin.create(detail.field)
     detail.field:SetScript("OnEscapePressed", detail.field.ClearFocus)
-    detail.field:SetScript("OnTextChanged", function(self, by_user) library.update_safely("debug field kept", update_field_kept, self, by_user) end)
-    detail.measure = library.create_text(detail, "small", colours.ink)
+    detail.field:SetScript("OnTextChanged", function(self, by_user) VGA.Safely.update("debug field kept", update_field_kept, self, by_user) end)
+    detail.measure = VGA.Text.create(detail, { kind = "small", colour = colours.ink })
     detail.measure:SetWordWrap(true)
     detail.measure:Hide()
-    detail.times = library.create_text(detail, "small", colours.quiet)
-    detail.mark = library.create_button(detail, library.texts.debug_mark_one, "plain", render_marked)
+    detail.times = VGA.Text.create(detail, { kind = "small", colour = colours.quiet })
+    detail.mark = VGA.Button.create(detail, { words = VGA.TEXTS.debug_mark_one, kind = "plain", on_click = render_marked })
     return detail
 end
 
-function library.create_debug_row(parent, on_click)
+function VGA.DebugRow.create(parent, plan)
+    local on_click = plan.on_click
     local row = CreateFrame("Button", nil, parent)
     row.ground = row:CreateTexture(nil, "BACKGROUND")
     row.ground:SetAllPoints()
     row.stroke = row:CreateTexture(nil, "ARTWORK")
     row.stroke:SetColorTexture(colours.gold[1], colours.gold[2], colours.gold[3], 1)
     row.chevron = row:CreateTexture(nil, "ARTWORK")
-    row.chevron:SetTexture(library.media .. "NaviChevron")
+    row.chevron:SetTexture(VGA.MEDIA .. "NaviChevron")
     row.chevron:SetTexCoord(0, 1, 0.25, 0.75)
     row.chevron:SetVertexColor(colours.quiet[1], colours.quiet[2], colours.quiet[3], 1)
     row.disc = row:CreateTexture(nil, "ARTWORK")
-    row.disc:SetTexture(library.media .. "Disc")
-    row.sign = library.create_text(row, "small", colours.ground)
-    row.text = library.create_text(row, "small", colours.ink)
+    row.disc:SetTexture(VGA.MEDIA .. "Disc")
+    row.sign = VGA.Text.create(row, { kind = "small", colour = colours.ground })
+    row.text = VGA.Text.create(row, { kind = "small", colour = colours.ink })
     row.text:SetWordWrap(false)
     row.text:SetJustifyH("LEFT")
-    row.source = library.create_text(row, "small", colours.quiet)
-    row.count = library.create_chip(row)
-    row.time = library.create_text(row, "small", colours.quiet)
-    row.line = library.create_hairline(row)
+    row.source = VGA.Text.create(row, { kind = "small", colour = colours.quiet })
+    row.count = VGA.Chip.create(row)
+    row.time = VGA.Text.create(row, { kind = "small", colour = colours.quiet })
+    row.line = VGA.Hairline.create(row)
     row.detail = create_detail(row)
     row:SetScript("OnClick", on_click)
     return row
 end
 
 local function update_look(row, entry, look)
-    local ground = look.ground or { 0, 0, 0, 0 }
-    row.ground:SetColorTexture(ground[1], ground[2], ground[3], ground[4])
+    local ground = look.ground or colours.black
+    row.ground:SetColorTexture(ground[1], ground[2], ground[3], look.shade or 0)
     row.stroke:SetShown(entry.new == true)
-    local disc = library.read_chip_colour(look.chip)
+    local disc = VGA.Chip.read_colour(look.chip)
     row.disc:SetVertexColor(disc[1], disc[2], disc[3], 1)
     row.sign:SetText(look.sign)
     row.text:SetText(entry.text:match("^[^\n]*"))
     row.text:SetTextColor(look.ink[1], look.ink[2], look.ink[3], 1)
     row.source:SetText(entry.source or "")
-    library.update_chip(row.count, look.chip, nil, tostring(entry.count))
+    VGA.Chip.update(row.count, { kind = look.chip or "grey", arrow = false, figure = (tostring(entry.count)) or "" })
     row.time:SetText(entry.last or "")
     row.chevron:SetRotation(row.open and math.pi or -math.pi / 2)
 end
 
 local function update_parts(row, width)
-    local draft, height = library.read_draft_size, library.read_draft_size(ROW)
+    local draft, height = VGA.Scale.read_draft_size, VGA.Scale.read_draft_size(ROW)
     local side, gap, disc, chevron = draft(SIDE), draft(GAP), draft(DISC), draft(CHEVRON)
     row:SetSize(width, height)
     row.stroke:ClearAllPoints()
@@ -112,29 +119,28 @@ local function update_parts(row, width)
     row.line:ClearAllPoints()
     row.line:SetPoint("BOTTOMLEFT")
     row.line:SetPoint("BOTTOMRIGHT")
-    row.line:SetHeight(1)
 end
 
 local function update_detail(row, entry, width)
-    local detail, draft = row.detail, library.read_draft_size
+    local detail, draft = row.detail, VGA.Scale.read_draft_size
     detail:SetShown(row.open == true)
     if not row.open then return 0 end
     local inner, pad, gap = width - draft(INDENT) - draft(SIDE), draft(FIELD_PAD), draft(GAP)
-    detail.measure:SetFontObject(library.read_font("small"))
+    detail.measure:SetFontObject(VGA.Face.read_font("small"))
     detail.measure:SetWidth(inner - 2 * pad)
     detail.measure:SetText(entry.detail)
-    local field = math.ceil(library.read_string_height(detail.measure)) + 2 * pad
-    detail.field:SetFontObject(library.read_font("small"))
+    local field = math.ceil(VGA.Text.read_height(detail.measure)) + 2 * pad
+    detail.field:SetFontObject(VGA.Face.read_font("small"))
     detail.field.words = entry.detail
     detail.field:SetText(entry.detail)
     detail.field:SetSize(inner, field)
-    library.update_input_skin(detail.field)
+    VGA.InputSkin.update(detail.field.skin)
     detail.field:ClearAllPoints()
     detail.field:SetPoint("TOPLEFT", detail, "TOPLEFT", draft(INDENT), -gap)
-    library.update_button(detail.mark)
+    VGA.Button.update(detail.mark)
     detail.mark:ClearAllPoints()
     detail.mark:SetPoint("TOPRIGHT", detail.field, "BOTTOMRIGHT", 0, -gap)
-    detail.times:SetText(string.format(library.texts.debug_times, entry.first, entry.last))
+    detail.times:SetText(string.format(VGA.TEXTS.debug_times, entry.first, entry.last))
     detail.times:ClearAllPoints()
     detail.times:SetPoint("LEFT", detail.field, "BOTTOMLEFT", 0, -gap - detail.mark:GetHeight() / 2)
     local height = gap + field + gap + detail.mark:GetHeight() + gap
@@ -142,10 +148,15 @@ local function update_detail(row, entry, width)
     return height
 end
 
-function library.update_debug_row(row, entry, width)
+function VGA.DebugRow.update(row, plan)
+    local entry, width = plan.entry, plan.width
     row.entry = entry
     local look = KINDS[entry.kind] or KINDS.test
     update_parts(row, width)
     update_look(row, entry, look)
-    return row:GetHeight(), update_detail(row, entry, width)
+    row.high, row.deep = row:GetHeight(), update_detail(row, entry, width)
+end
+
+function VGA.DebugRow.read_size(row)
+    return row.high, row.deep
 end

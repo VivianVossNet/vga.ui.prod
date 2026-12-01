@@ -2,21 +2,55 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's slider as the accepted draft draws it (manual/view/vga-probe.html, .sl): a flat dark track with rounded ends and a fine edge, a rounded gold fill, a round gold thumb ringed in black that rests on its stops - the opacities in steps of ten per cent -, a value between them shown at the nearest, the value grey beside it. A slider may carry its own way of writing its value (render), as the quest tracker's width in pixels. Its value reaches its owner at most once a frame however fast it is dragged, and once more, through on_settle, when the mouse lets it go (K0554).
 
--- {K0794} {K0319} {K0322} {K0330} {K0337}
+-- {K1163} {K1142} {K1129} {K1128} {K1125} {K0794} {K0319} {K0322} {K0330} {K0337}
 
-local library = LibVGA
-local colours = library.colours
-local TRACK_EDGE = { 0.18, 0.192, 0.22 }
-local TRACK = { 0.031, 0.035, 0.043 }
+local VGA = LibVGA
+VGA.Slider = {}
+VGA.Slider.IN_ROW = "fill"
+local colours = VGA.COLOURS
+local DOUBLE_CLICK = 0.35
+
+function VGA.Slider.read_width()
+    return math.floor((VGA.Scale.read_size(6) * 2 + VGA.Scale.read_size(-2) + VGA.Scale.read_size(4)) * 1.5 + 0.5)
+end
+
+function VGA.Slider.read_reach(slider)
+    return slider.reach or 0
+end
+
+local function update_laid(slider)
+    local thumb = VGA.Scale.read_size(0) + 1
+    local width = (slider.wanted or VGA.Slider.read_width()) - VGA.Scale.read_size(-2) - VGA.Scale.read_size(4)
+    local track = math.max(4, VGA.Scale.read_size(-6) + 1)
+    local inset = (thumb - track) / 2
+    slider.reach = thumb / 2
+    slider:SetSize(width - thumb, thumb)
+    slider.rail:ClearAllPoints()
+    slider.rail:SetPoint("TOPLEFT", slider, "TOPLEFT", -slider.reach, 0)
+    slider.rail:SetPoint("BOTTOMRIGHT", slider, "BOTTOMRIGHT", slider.reach, 0)
+    VGA.Surface.update(slider.edge, { inset = inset - 1, radius = track / 2 + 1, top = colours.field_edge, bottom = colours.field_edge, alpha = 1 })
+    VGA.Surface.update(slider.track, { inset = inset, radius = track / 2, top = colours.field, bottom = colours.field, alpha = 1 })
+    local share = (slider:GetValue() - 1) / math.max(#slider.stops - 1, 1)
+    slider.bed:ClearAllPoints()
+    slider.bed:SetPoint("LEFT", slider.rail, "LEFT")
+    slider.bed:SetSize(math.max((width - thumb) * share + thumb, track), thumb)
+    VGA.Surface.update(slider.fill, { inset = inset, radius = track / 2, top = colours.gold, bottom = colours.gold, alpha = 1 })
+    slider:GetThumbTexture():SetSize(thumb, thumb)
+    slider.label:SetFontObject(VGA.Face.read_font("small"))
+    slider.label:ClearAllPoints()
+    slider.label:SetPoint("LEFT", slider.rail, "RIGHT", VGA.Scale.read_size(-2), 0)
+    local stop = slider.stops[math.floor(slider:GetValue() + 0.5)]
+    slider.label:SetText(slider.like or (slider.render and slider.render(stop)) or (math.floor(stop * 100 + 0.5) .. " %"))
+end
 
 local function update_flushed(slider)
     slider.waiting = nil
-    library.update_safely("slider", slider.on_change, slider.pending)
-    library.render_control_changed(slider)
+    VGA.Safely.update("slider", slider.on_change, slider, slider.pending)
+    VGA.Tick.render({ control = slider })
 end
 
 local function update_changed(slider, index)
-    library.update_slider(slider)
+    update_laid(slider)
     if slider.quiet then return end
     slider.pending = slider.stops[math.floor(index + 0.5)]
     if slider.waiting then return end
@@ -25,32 +59,10 @@ local function update_changed(slider, index)
 end
 
 local function update_settled(slider)
-    if slider.on_settle then library.update_safely("slider settled", slider.on_settle, slider.pending) end
+    if slider.on_settle then VGA.Safely.update("slider settled", slider.on_settle, slider, slider.stops[math.floor(slider:GetValue() + 0.5)]) end
 end
 
-function library.create_slider(parent, stops, value, on_change)
-    local slider = CreateFrame("Slider", nil, parent)
-    slider:SetOrientation("HORIZONTAL")
-    slider:SetMinMaxValues(1, #stops)
-    slider:SetValueStep(1)
-    slider:SetObeyStepOnDrag(true)
-    slider.stops = stops
-    slider.rail = CreateFrame("Frame", nil, slider)
-    slider.rail:SetFrameLevel(slider:GetFrameLevel())
-    slider.edge = library.create_surface(slider.rail, "BACKGROUND", 0)
-    slider.track = library.create_surface(slider.rail, "BACKGROUND", 1)
-    slider.bed = CreateFrame("Frame", nil, slider.rail)
-    slider.fill = library.create_surface(slider.bed, "BORDER", 0)
-    slider:SetThumbTexture(library.media .. "Thumb")
-    slider.label = library.create_text(slider, "small", colours.quiet)
-    library.update_slider_value(slider, value)
-    slider.on_change = on_change
-    slider:SetScript("OnValueChanged", update_changed)
-    slider:HookScript("OnMouseUp", update_settled)
-    return slider
-end
-
-function library.update_slider_value(slider, value)
+local function update_value(slider, value)
     local position, nearest = 1, math.huge
     for index, stop in ipairs(slider.stops) do
         if math.abs(stop - value) < nearest then position, nearest = index, math.abs(stop - value) end
@@ -60,32 +72,68 @@ function library.update_slider_value(slider, value)
     slider.quiet = false
 end
 
-function library.read_slider_width()
-    return math.floor((library.read_size(6) * 2 + library.read_size(-2) + library.read_size(4)) * 1.5 + 0.5)
+local function update_width(slider, width)
+    slider.wanted = width
 end
 
-function library.update_slider(slider, wanted)
-    local thumb = library.read_size(0) + 1
-    slider.wanted = wanted or slider.wanted
-    local width = (slider.wanted or library.read_slider_width()) - library.read_size(-2) - library.read_size(4)
-    local track = math.max(4, library.read_size(-6) + 1)
-    local inset = (thumb - track) / 2
-    slider.reach = thumb / 2
-    slider:SetSize(width - thumb, thumb)
-    slider.rail:ClearAllPoints()
-    slider.rail:SetPoint("TOPLEFT", slider, "TOPLEFT", -slider.reach, 0)
-    slider.rail:SetPoint("BOTTOMRIGHT", slider, "BOTTOMRIGHT", slider.reach, 0)
-    library.update_surface(slider.edge, inset - 1, track / 2 + 1, TRACK_EDGE, TRACK_EDGE)
-    library.update_surface(slider.track, inset, track / 2, TRACK, TRACK)
-    local share = (slider:GetValue() - 1) / math.max(#slider.stops - 1, 1)
-    slider.bed:ClearAllPoints()
-    slider.bed:SetPoint("LEFT", slider.rail, "LEFT")
-    slider.bed:SetSize(math.max((width - thumb) * share + thumb, track), thumb)
-    library.update_surface(slider.fill, inset, track / 2, colours.gold, colours.gold)
-    slider:GetThumbTexture():SetSize(thumb, thumb)
-    slider.label:SetFontObject(library.read_font("small"))
-    slider.label:ClearAllPoints()
-    slider.label:SetPoint("LEFT", slider.rail, "RIGHT", library.read_size(-2), 0)
-    local stop = slider.stops[math.floor(slider:GetValue() + 0.5)]
-    slider.label:SetText(slider.like or (slider.render and slider.render(stop)) or (math.floor(stop * 100 + 0.5) .. " %"))
+local function update_like(slider, like)
+    slider.like = like or nil
+end
+
+local function update_render(slider, render)
+    slider.render = render
+end
+
+local function update_on_settle(slider, on_settle)
+    slider.on_settle = on_settle
+end
+
+local function update_on_reset(slider, on_reset)
+    slider.on_reset = on_reset
+end
+
+local function update_released(slider)
+    update_settled(slider)
+    local now = GetTime()
+    if slider.on_reset and slider.clicked and now - slider.clicked < DOUBLE_CLICK then VGA.Safely.update("slider reset", slider.on_reset, slider) end
+    slider.clicked = now
+end
+
+VGA.Slider.PLAN = {
+    { "stops", "table" },
+    { "on_change", "function" },
+    { "on_settle", "function", update_on_settle },
+    { "on_reset", "function", update_on_reset },
+    { "render", "function", update_render },
+    { "like", "string|false", update_like },
+    { "value", "number", update_value },
+    { "width", "number", update_width },
+}
+
+function VGA.Slider.create(parent, plan)
+    local stops = plan.stops
+    local slider = CreateFrame("Slider", nil, parent)
+    slider:SetOrientation("HORIZONTAL")
+    slider:SetMinMaxValues(1, #stops)
+    slider:SetValueStep(1)
+    slider:SetObeyStepOnDrag(true)
+    slider.stops = stops
+    slider.rail = CreateFrame("Frame", nil, slider)
+    slider.rail:SetFrameLevel(slider:GetFrameLevel())
+    slider.edge = VGA.Surface.create(slider.rail, { layer = "BACKGROUND", level = 0 })
+    slider.track = VGA.Surface.create(slider.rail, { layer = "BACKGROUND", level = 1 })
+    slider.bed = CreateFrame("Frame", nil, slider.rail)
+    slider.fill = VGA.Surface.create(slider.bed, { layer = "BORDER", level = 0 })
+    slider:SetThumbTexture(VGA.MEDIA .. "Thumb")
+    slider.label = VGA.Text.create(slider, { kind = "small", colour = colours.quiet })
+    slider.on_change = plan.on_change
+    VGA.Plan.update(slider, plan, VGA.Slider.PLAN)
+    slider:SetScript("OnValueChanged", update_changed)
+    slider:HookScript("OnMouseUp", update_released)
+    return slider
+end
+
+function VGA.Slider.update(slider, plan)
+    VGA.Plan.update(slider, plan, VGA.Slider.PLAN)
+    update_laid(slider)
 end

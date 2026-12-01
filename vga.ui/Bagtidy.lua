@@ -2,15 +2,16 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: the bags' »Aufräumen« (K0644): every item pushed together from the top left - in the general bags as one run, in each special bag on its own -, the last item moved into the first gap, one move at a time, each waiting until the game has unlocked both places and the cursor is free; nothing is sorted, nothing merged, nothing moved in a fight.
 
--- {K0794} {K0644}
+-- {K1139} {K0794} {K0644}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
+local BAGS_PICTURE = "Interface\\Icons\\INV_Misc_Bag_08"
 local STEP_SECONDS = 0.1
 local MOST_STEPS = 400
 local tidy = {}
 
-function vga.read_tidy_moves(slots, check_filled)
+function addon.read_tidy_moves(slots, check_filled)
     local taken, moves = {}, {}
     for index, place in ipairs(slots) do taken[index] = check_filled(place) end
     local first, last = 1, #slots
@@ -35,7 +36,7 @@ end
 
 local function update_stopped()
     if tidy.ticker then tidy.ticker:Cancel() end
-    if tidy.moves and #tidy.moves == 0 then library.render_toast({ head = library.texts.bags, line = library.texts.bags_tidied, picture = library.media .. "TabBags", done = true }) end
+    if tidy.moves and #tidy.moves == 0 then VGA.Toast.render({ head = VGA.TEXTS.bags, line = VGA.TEXTS.bags_tidied, picture = BAGS_PICTURE, done = true }) end
     tidy.ticker, tidy.moves = nil, nil
 end
 
@@ -51,10 +52,10 @@ local function update_step()
 end
 
 local function update_step_safely()
-    library.update_safely("bag tidy", update_step)
+    VGA.Safely.update("bag tidy", update_step)
 end
 
-function vga.render_bag_tidy(groups)
+function addon.render_bag_tidy(groups)
     if InCombatLockdown() or tidy.ticker then return end
     tidy.moves, tidy.steps = {}, 0
     for _, group in ipairs(groups) do
@@ -62,7 +63,7 @@ function vga.render_bag_tidy(groups)
         for _, bag in ipairs(group) do
             for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do slots[#slots + 1] = { bag = bag, slot = slot } end
         end
-        for _, move in ipairs(vga.read_tidy_moves(slots, check_filled)) do tidy.moves[#tidy.moves + 1] = move end
+        for _, move in ipairs(addon.read_tidy_moves(slots, check_filled)) do tidy.moves[#tidy.moves + 1] = move end
     end
     tidy.ticker = C_Timer.NewTicker(STEP_SECONDS, update_step_safely)
 end

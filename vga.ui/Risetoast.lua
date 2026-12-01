@@ -4,7 +4,7 @@
 
 -- {K1045} {K1042} {K1040} {K1038} {K1037}
 
-local library = LibVGA
+local VGA = LibVGA
 local LEVEL_PICTURE = "Interface\\Icons\\Spell_Holy_SurgeOfLight"
 local TRAINER_PICTURE = "Interface\\Icons\\INV_Misc_Book_09"
 local REPUTATION_PICTURE = "Interface\\Icons\\INV_Misc_Note_02"
@@ -14,20 +14,20 @@ local ranks
 local standings
 
 local function render(line, picture, extra)
-    local plan = { head = library.texts.toast_rise, line = line, picture = picture, kind = "rise" }
+    local plan = { head = VGA.TEXTS.toast_rise, line = line, picture = picture, kind = "rise" }
     for key, value in pairs(extra or {}) do plan[key] = value end
-    library.render_toast(plan)
+    VGA.Toast.render(plan)
 end
 
 local function render_trainer(level)
     local waiting = LibVGACharacter and LibVGACharacter.trainer_next
     if not (waiting and level >= waiting) then return end
     LibVGACharacter.trainer_next = nil
-    render(library.texts.rise_trainer, TRAINER_PICTURE)
+    render(VGA.TEXTS.rise_trainer, TRAINER_PICTURE)
 end
 
 local function update_banner_faded()
-    if not (EventToastManagerFrame and library.read_notice_on("rise")) then return end
+    if not (EventToastManagerFrame and VGA.Toast.read_notice_on("rise")) then return end
     EventToastManagerFrame:SetAlpha(0)
     C_Timer.After(BANNER, function() EventToastManagerFrame:SetAlpha(1) end)
 end
@@ -35,7 +35,7 @@ end
 local function render_level(level)
     level = tonumber(level) or UnitLevel("player")
     update_banner_faded()
-    render(string.format(library.texts.rise_level, level), LEVEL_PICTURE, { ornate = true, done = true })
+    render(string.format(VGA.TEXTS.rise_level, level), LEVEL_PICTURE, { ornate = true, done = true })
     render_trainer(level)
 end
 
@@ -55,7 +55,7 @@ local function update_ranks()
     local now = read_ranks()
     for name, skill in pairs(now) do
         local before = ranks and ranks[name]
-        if before and skill.rank > before.rank then render(string.format(library.texts.rise_skill, name, before.rank, skill.rank), skill.picture, { key = "rise:" .. name }) end
+        if before and skill.rank > before.rank then render(string.format(VGA.TEXTS.rise_skill, name, before.rank, skill.rank), skill.picture, { key = "rise:" .. name }) end
     end
     ranks = now
 end
@@ -83,7 +83,7 @@ local function update_standings()
     for name, standing in pairs(now) do
         local before = standings and standings[name]
         local label = _G["FACTION_STANDING_LABEL" .. standing]
-        if before and standing > before and label then render(string.format(library.texts.rise_reputation, name, label), REPUTATION_PICTURE, { done = true }) end
+        if before and standing > before and label then render(string.format(VGA.TEXTS.rise_reputation, name, label), REPUTATION_PICTURE, { done = true }) end
     end
     standings = now
 end
@@ -91,5 +91,5 @@ end
 local HEARD = { PLAYER_LEVEL_UP = render_level, SKILL_LINES_CHANGED = update_ranks, UPDATE_FACTION = update_standings, PLAYER_ENTERING_WORLD = update_ranks }
 
 local events = CreateFrame("Frame")
-library.update_events(events, { "PLAYER_LEVEL_UP", "SKILL_LINES_CHANGED", "UPDATE_FACTION", "PLAYER_ENTERING_WORLD" })
-events:SetScript("OnEvent", function(_, event, first) library.update_safely("rise toast " .. event, HEARD[event], first) end)
+VGA.Events.update(events, { "PLAYER_LEVEL_UP", "SKILL_LINES_CHANGED", "UPDATE_FACTION", "PLAYER_ENTERING_WORLD" })
+events:SetScript("OnEvent", function(_, event, first) VGA.Safely.update("rise toast " .. event, HEARD[event], first) end)

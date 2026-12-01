@@ -1,86 +1,118 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's buttons as the accepted draft draws them (manual/view/vga-settings.html, .button): gold for the one action a page offers - »Anordnen …« -, large and in VGA's orange, the mark's, for »Fertig«, which ends arranging, plain metal for the way elsewhere - »Alle Einstellungen …« -, and a quiet red word for what cannot be taken back - »Alles zurücksetzen …«, which asks once before it acts. Every button answers a press: while held its face turns darker, its light at the bottom, and its word sinks a pixel (K0638). A button whose action cannot be done now is shown off - the metal face at half strength, its word in the quiet ink, taking no click (library.update_button_enabled, K0683).
+-- Scope: LibVGA's buttons as the accepted draft draws them (manual/view/vga-settings.html, .button): gold for the one action a page offers - »Anordnen …« -, large and in VGA's orange, the mark's, for »Fertig«, which ends arranging, plain metal for the way elsewhere - »Alle Einstellungen …« -, and a quiet red word for what cannot be taken back - »Alles zurücksetzen …«, which asks once before it acts. Every button answers a press: while held its face turns darker, its light at the bottom, and its word sinks a pixel (K0638). A button whose action cannot be done now is shown off - the metal face at half strength, its word in the quiet ink, taking no click (VGA.Button.update with enabled, K0683).
 
--- {K0383} {K0638} {K0683}
+-- {K1128} {K1125} {K0383} {K0638} {K0683}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+VGA.Button = {}
+local colours = VGA.COLOURS
 local ALARM = { 0.898, 0.545, 0.471 }
-local GOLD_INK = { 0.102, 0.082, 0.043 }
-local METAL_TOP = { 0.227, 0.239, 0.267 }
-local METAL_BOTTOM = { 0.118, 0.125, 0.145 }
 local ASK_SECONDS = 4
 local ORANGE_TOP = { 0.969, 0.518, 0.373 }
 local ORANGE_BOTTOM = { 0.851, 0.314, 0.184 }
 local ORANGE_INK = { 0.102, 0.039, 0.024 }
 
+local function read_look(button, pressed)
+    if button.off then return colours.face_top, colours.face_bottom, 0.5, colours.quiet end
+    if button.kind == "orange" then return pressed and ORANGE_BOTTOM or ORANGE_TOP, pressed and ORANGE_TOP or ORANGE_BOTTOM, 1, ORANGE_INK end
+    if button.kind == "gold" then return pressed and colours.gold or colours.gold_high, pressed and colours.gold_low or colours.gold, 1, colours.dark_ink end
+    local plain = button.kind == "alarm"
+    return pressed and colours.face_bottom or colours.face_top, pressed and colours.face_top or colours.face_bottom, plain and 0 or 1, plain and ALARM or colours.ink
+end
+
+local function update_sized(button, pressed)
+    local pad, large = VGA.Scale.read_size(-2), button.kind == "orange"
+    button.text:SetFontObject(VGA.Face.read_font(large and "title" or (button.kind == "gold" and "caption" or "small")))
+    button:SetSize(math.ceil(button.text:GetStringWidth()) + (large and 4 or 2) * pad + (button.kind == "alarm" and 0 or pad), VGA.Scale.read_size(large and 4 or 2))
+    button.text:ClearAllPoints()
+    button.text:SetPoint("CENTER", button, "CENTER", 0, pressed and -1 or 0)
+end
+
+local function update_faced(button, pressed)
+    local radius = VGA.Scale.read_size(-6)
+    local top, bottom, alpha, ink = read_look(button, pressed)
+    VGA.Surface.update(button.edge, { inset = -1, radius = radius + 1, top = colours.black, bottom = colours.black, alpha = button.kind == "alarm" and 0 or 1 })
+    VGA.Surface.update(button.face, { inset = 0, radius = radius, top = top, bottom = bottom, alpha = alpha })
+    button.text:SetTextColor(unpack(ink))
+end
+
+local function update_laid(button)
+    local pressed = button.pressed and not button.off
+    update_sized(button, pressed)
+    update_faced(button, pressed)
+end
+
 local function update_pressed(button)
     button.pressed = true
-    library.update_button(button)
+    update_laid(button)
 end
 
 local function update_released(button)
     button.pressed = nil
-    library.update_button(button)
+    update_laid(button)
 end
 
-function library.create_button(parent, text, kind, on_click)
+local function update_words(button, words)
+    button.words = words
+    if not button.asking then button.text:SetText(words) end
+end
+
+local function update_ask(button, ask)
+    button.ask = ask or nil
+end
+
+local function update_enabled(button, on)
+    button.off = not on
+    button:SetEnabled(on)
+end
+
+VGA.Button.PLAN = {
+    { "kind", "string" },
+    { "on_click", "function" },
+    { "words", "string", update_words },
+    { "ask", "string|false", update_ask },
+    { "enabled", "boolean", update_enabled },
+}
+
+local function update_asked(button, asked)
+    if button.asked ~= asked then return end
+    button.asking = false
+    button.text:SetText(button.words)
+    update_laid(button)
+end
+
+local function render_asking(button)
+    local asked = (button.asked or 0) + 1
+    button.asking, button.asked = true, asked
+    button.text:SetText(button.ask)
+    update_laid(button)
+    C_Timer.After(ASK_SECONDS, function() update_asked(button, asked) end)
+end
+
+local function render_clicked(button)
+    if button.ask and not button.asking then return render_asking(button) end
+    button.asking, button.asked = false, (button.asked or 0) + 1
+    button.text:SetText(button.words)
+    if button.on_click then button.on_click(button) end
+end
+
+function VGA.Button.create(parent, plan)
     local button = CreateFrame("Button", nil, parent)
-    button.kind, button.words = kind, text
-    button.edge = library.create_surface(button, "BACKGROUND", 0)
-    button.face = library.create_surface(button, "BACKGROUND", 1)
-    button.text = library.create_text(button, "caption")
+    button.kind, button.on_click = plan.kind, plan.on_click
+    button.edge = VGA.Surface.create(button, { layer = "BACKGROUND", level = 0 })
+    button.face = VGA.Surface.create(button, { layer = "BACKGROUND", level = 1 })
+    button.text = VGA.Text.create(button, { kind = "caption" })
     button.text:SetPoint("CENTER")
-    button.text:SetText(text)
     button:SetScript("OnMouseDown", update_pressed)
     button:SetScript("OnMouseUp", update_released)
     button:SetScript("OnHide", update_released)
-    button:SetScript("OnClick", function(self)
-        if self.ask and not self.asking then
-            self.asking = true
-            self.text:SetText(self.ask)
-            library.update_button(self)
-            C_Timer.After(ASK_SECONDS, function()
-                self.asking = false
-                self.text:SetText(self.words)
-                library.update_button(self)
-            end)
-            return
-        end
-        self.asking = false
-        self.text:SetText(self.words)
-        on_click(self)
-    end)
+    button:SetScript("OnClick", render_clicked)
+    VGA.Plan.update(button, plan, VGA.Button.PLAN)
     return button
 end
 
-function library.update_button(button)
-    local pad, radius = library.read_size(-2), library.read_size(-6)
-    local large = button.kind == "orange"
-    button.text:SetFontObject(library.read_font(large and "title" or (button.kind == "gold" and "caption" or "small")))
-    button:SetSize(math.ceil(button.text:GetStringWidth()) + (large and 4 or 2) * pad + (button.kind == "alarm" and 0 or pad), library.read_size(large and 4 or 2))
-    local plain, pressed = button.kind == "alarm", button.pressed and not button.off
-    button.text:ClearAllPoints()
-    button.text:SetPoint("CENTER", button, "CENTER", 0, pressed and -1 or 0)
-    library.update_surface(button.edge, -1, radius + 1, { 0, 0, 0 }, { 0, 0, 0 }, plain and 0 or 1)
-    if button.off then
-        library.update_surface(button.face, 0, radius, METAL_TOP, METAL_BOTTOM, 0.5)
-        button.text:SetTextColor(unpack(colours.quiet))
-    elseif large then
-        library.update_surface(button.face, 0, radius, pressed and ORANGE_BOTTOM or ORANGE_TOP, pressed and ORANGE_TOP or ORANGE_BOTTOM)
-        button.text:SetTextColor(unpack(ORANGE_INK))
-    elseif button.kind == "gold" then
-        library.update_surface(button.face, 0, radius, pressed and colours.gold or colours.gold_high, pressed and colours.gold_low or colours.gold)
-        button.text:SetTextColor(unpack(GOLD_INK))
-    else
-        library.update_surface(button.face, 0, radius, pressed and METAL_BOTTOM or METAL_TOP, pressed and METAL_TOP or METAL_BOTTOM, plain and 0 or 1)
-        button.text:SetTextColor(unpack(plain and ALARM or colours.ink))
-    end
-end
-
-function library.update_button_enabled(button, on)
-    button.off = not on
-    button:SetEnabled(on)
-    library.update_button(button)
+function VGA.Button.update(button, plan)
+    VGA.Plan.update(button, plan, VGA.Button.PLAN)
+    update_laid(button)
 end

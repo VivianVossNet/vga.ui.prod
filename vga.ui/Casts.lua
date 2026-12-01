@@ -2,22 +2,22 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's cast bar under the player frame and, mirrored, under the target frame, as manual/view/vga-cast.html draws way C: a thin gold bar the frame's width, the spell's name small beneath it - none where the game gives an empty name or a placeholder such as »Opening - No Text« -, fixed to the frame's portrait side - left under the player, right under the mirrored target - and its time quiet at the other; its room kept always, seen only while a spell is cast; Blizzard's own cast bar hidden.
 
--- {K0795} {K0789} {K0267} {K0331} {K0334} {K0527}
+-- {K1146} {K0795} {K0789} {K0267} {K0331} {K0334} {K0527}
 
-local _, vga = ...
-local library = LibVGA
+local _, addon = ...
+local VGA = LibVGA
 local NO_TEXT = "no text"
-local colours = library.colours
+local colours = VGA.COLOURS
 local casts = {}
 
 
 local function create_cast(unit)
     local cast = CreateFrame("Frame", nil, UIParent)
     cast.unit = unit
-    cast.bar = library.create_bar(cast, "gold")
-    cast.name = library.create_text(cast, "caption")
+    cast.bar = VGA.Bar.create(cast, { kind = "gold" })
+    cast.name = VGA.Text.create(cast, { kind = "caption" })
     cast.name:SetWordWrap(false)
-    cast.time = library.create_text(cast, "figures_small", colours.quiet)
+    cast.time = VGA.Text.create(cast, { kind = "figures_small", colour = colours.quiet })
     cast:Hide()
     casts[unit] = cast
     return cast
@@ -27,26 +27,26 @@ local function update_cast_layout(cast)
     local frame = _G["VGAUnitFrame_" .. cast.unit]
     if not frame then return end
     cast.anchored = true
-    local gap, bar = library.read_size(-4), math.max(4, library.read_size(-4))
+    local gap, bar = VGA.Scale.read_size(-4), math.max(4, VGA.Scale.read_size(-4))
     cast:ClearAllPoints()
     cast:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -gap)
     cast:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, -gap)
-    cast:SetHeight(library.read_cast_height())
+    cast:SetHeight(VGA.UnitFrame.read_cast_height())
     cast.bar:ClearAllPoints()
     cast.bar:SetPoint("TOPLEFT")
     cast.bar:SetPoint("TOPRIGHT")
     cast.bar:SetHeight(bar)
     local near, far, sign = "LEFT", "RIGHT", 1
     if cast.unit == "target" then near, far, sign = "RIGHT", "LEFT", -1 end
-    cast.name:SetFontObject(library.read_frame_font("caption"))
+    cast.name:SetFontObject(VGA.Face.read_frame_font("caption"))
     cast.name:SetJustifyH(near)
     cast.name:ClearAllPoints()
-    cast.name:SetPoint("TOP" .. near, cast.bar, "BOTTOM" .. near, sign * 2, -library.read_size(-6))
+    cast.name:SetPoint("TOP" .. near, cast.bar, "BOTTOM" .. near, sign * 2, -VGA.Scale.read_size(-6))
     cast.name:SetPoint(far, cast.time, near, -sign * gap, 0)
-    cast.time:SetFontObject(library.read_frame_font("figures_small"))
+    cast.time:SetFontObject(VGA.Face.read_frame_font("figures_small"))
     cast.time:ClearAllPoints()
-    cast.time:SetPoint("TOP" .. far, cast.bar, "BOTTOM" .. far, -sign * 2, -library.read_size(-6))
-    library.update_bar_shape(cast.bar, library.read_size(-6))
+    cast.time:SetPoint("TOP" .. far, cast.bar, "BOTTOM" .. far, -sign * 2, -VGA.Scale.read_size(-6))
+    VGA.Bar.update(cast.bar, { radius = VGA.Scale.read_size(-6) })
 end
 
 local function render_seconds(value)
@@ -58,7 +58,7 @@ local function update_cast_time(cast)
     local done = cast.channel and (cast.finish - now) or (now - cast.start)
     local total = cast.finish - cast.start
     cast.bar:SetValue(math.max(0, math.min(done, total)))
-    cast.time:SetText(render_seconds(math.max(0, done)) .. " / " .. render_seconds(total) .. " " .. library.texts.seconds)
+    cast.time:SetText(render_seconds(math.max(0, done)) .. " / " .. render_seconds(total) .. " " .. VGA.TEXTS.seconds)
 end
 
 local function update_cast_timer(cast)
@@ -71,7 +71,7 @@ local function update_cast_timer(cast)
     end
 end
 
-function vga.read_cast_label(name)
+function addon.read_cast_label(name)
     if issecretvalue and issecretvalue(name) then return name end
     if type(name) ~= "string" or name:match("^%s*$") or name:lower():find(NO_TEXT, 1, true) then return "" end
     return name
@@ -91,7 +91,7 @@ local function update_cast(cast)
         cast.bar:SetScript("OnUpdate", nil)
         return
     end
-    cast.name:SetText(vga.read_cast_label(name))
+    cast.name:SetText(addon.read_cast_label(name))
     if issecretvalue and (issecretvalue(start) or issecretvalue(finish)) then
         update_cast_timer(cast)
         return
@@ -128,7 +128,7 @@ local function update_event(event, unit)
         create_cast("player")
         create_cast("target")
         delete_blizzard_cast()
-        library.create_element("casts", { update = update_casts })
+        VGA.Module.create({ key = "casts", update = update_casts })
     elseif event == "PLAYER_TARGET_CHANGED" then
         update_cast(casts.target)
     elseif casts[unit] then
@@ -143,5 +143,5 @@ for _, name in ipairs(CASTS) do
     pcall(events.RegisterEvent, events, name)
 end
 events:SetScript("OnEvent", function(_, event, unit)
-    library.update_safely("casts " .. event, update_event, event, unit)
+    VGA.Safely.update("casts " .. event, update_event, event, unit)
 end)

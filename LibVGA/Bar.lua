@@ -1,10 +1,11 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's bar, rounded as the drafts draw it: a gain previewed darkened, filled and swept by a slanted shine; a loss left as a muted trail; with secret values the same two shadows run as bars of their own, one at once and one delayed, eased by the game, and the shine sweeps the whole filled bar whenever a gain is told by the caller, since a secret value cannot tell it. A thin bar with a small caption beneath it - the cast bar under a unit frame - takes library.read_cast_height, and the room it keeps there library.read_cast_room, moved here from vga.ui's Casts.lua (K0795). A bar may also be shaded across by any colour, darkened from left to right, as the damage meter's rows in their class's colour (K0721).
+-- Scope: LibVGA's bar, rounded as the drafts draw it: a gain previewed darkened, filled and swept by a slanted shine; a loss left as a muted trail; with secret values the same two shadows run as bars of their own, one at once and one delayed, eased by the game, and the shine sweeps the whole filled bar whenever a gain is told by the caller, since a secret value cannot tell it. A thin bar with a small caption beneath it - the cast bar under a unit frame - takes VGA.UnitFrame.read_cast_height, and the room it keeps there VGA.UnitFrame.read_cast_room, moved here from vga.ui's Casts.lua (K0795). A bar may also be shaded across by any colour, darkened from left to right, as the damage meter's rows in their class's colour (K0721).
 
--- {K0795} {K0782} {K0300} {K0334} {K0339} {K0342} {K0348} {K0721}
+-- {K1149} {K1147} {K1146} {K0795} {K0782} {K0300} {K0334} {K0339} {K0342} {K0348} {K0721}
 
-local library = LibVGA
+local VGA = LibVGA
+VGA.Bar = {}
 
 local BARS = {
     health = { { 0.498, 0.816, 0.416 }, { 0.243, 0.541, 0.18 } },
@@ -52,7 +53,7 @@ local function update_motion(bar, elapsed)
     if motion.kind == "gain" then
         if time < PREVIEW then return end
         local share = math.min(1, (time - PREVIEW) / FILL)
-        bar:SetValue(motion.from + (motion.to - motion.from) * library.read_eased(share))
+        bar:SetValue(motion.from + (motion.to - motion.from) * VGA.Motion.read_eased(share))
         if share < 1 then return end
         bar.preview:Hide()
         local sweep = math.min(1, (time - PREVIEW - FILL) / SHINE)
@@ -90,7 +91,7 @@ local function update_sweep(clip, elapsed)
     end
 end
 
-function library.render_bar_shine(bar)
+function VGA.Bar.render_shine(bar)
     if bar.motion then return end
     bar.clip.time = 0
     bar.shine:SetSize(bar:GetHeight() * 4, bar:GetHeight() + 4)
@@ -114,7 +115,7 @@ local function update_secret_value(bar, value, most)
     C_Timer.After(HOLD, function() bar.behind:SetValue(value, EASED) end)
 end
 
-function library.update_bar_value(bar, value, most)
+function VGA.Bar.update_value(bar, value, most)
     local secret = issecretvalue and (issecretvalue(value) or issecretvalue(most))
     bar.ahead:SetShown(secret and true or false)
     bar.behind:SetShown(secret and true or false)
@@ -151,61 +152,34 @@ function library.update_bar_value(bar, value, most)
     bar:SetScript("OnUpdate", update_motion)
 end
 
-function library.update_bar_shape(bar, radius)
+local function update_shape(bar, radius)
     local base = bar:GetParent():GetFrameLevel()
     bar.ground:SetFrameLevel(base + 1)
     bar.ahead:SetFrameLevel(base + 2)
     bar.behind:SetFrameLevel(base + 2)
     bar:SetFrameLevel(base + 3)
     local round = math.min(radius, math.floor((bar:GetHeight() or 0) / 2))
-    library.update_surface(bar.line, -1, round + 1, BLACK, BLACK)
-    library.update_surface(bar.back, 0, round, TRACK, TRACK, 0.9)
-    library.update_notches(bar.notches, bar, round, BLACK)
+    VGA.Surface.update(bar.line, { inset = -1, radius = round + 1, top = BLACK, bottom = BLACK, alpha = 1 })
+    VGA.Surface.update(bar.back, { inset = 0, radius = round, top = TRACK, bottom = TRACK, alpha = 0.9 })
+    VGA.Notches.update(bar.notches, { around = bar, radius = round, colour = BLACK })
 end
 
-function library.read_bar_colour(kind)
+function VGA.Bar.read_colour(kind)
     return (BARS[kind] or BARS.power)[1]
 end
 
-function library.read_bar_colours(kind)
+function VGA.Bar.read_colours(kind)
     local shade = BARS[kind] or BARS.power
     return shade[1], shade[2]
 end
 
-function library.create_bar(parent, kind)
-    local bar = library.create_fill(parent, { shine = true })
-    bar.ground = CreateFrame("Frame", nil, bar)
-    bar.ground:SetAllPoints()
-    bar.line = library.create_surface(bar.ground, "BACKGROUND", 0)
-    bar.back = library.create_surface(bar.ground, "BACKGROUND", 1)
-    for _, name in ipairs({ "behind", "ahead" }) do
-        local shadow = library.create_fill(bar)
-        shadow:SetAllPoints()
-        shadow:Hide()
-        bar[name] = shadow
-    end
-    bar.notches = library.create_notches(bar, "OVERLAY", 6)
-    library.update_bar_shape(bar, 0)
-    bar.preview = bar:CreateTexture(nil, "BORDER")
-    bar.preview:SetColorTexture(1, 1, 1, 1)
-    bar.preview:Hide()
-    bar.trail = bar:CreateTexture(nil, "BORDER")
-    bar.trail:SetColorTexture(1, 1, 1, 1)
-    bar.trail:Hide()
-    bar.text = library.create_text(bar, "small")
-    bar.text:SetPoint("CENTER")
-    bar.text:SetDrawLayer("OVERLAY", 7)
-    library.update_bar_kind(bar, kind)
-    return bar
-end
-
-function library.update_bar_shade(bar, colour, left, right)
+local function update_shade(bar, colour, left, right)
     local start = CreateColor(colour[1] * left, colour[2] * left, colour[3] * left, 1)
     local finish = CreateColor(colour[1] * right, colour[2] * right, colour[3] * right, 1)
     bar:GetStatusBarTexture():SetGradient("HORIZONTAL", start, finish)
 end
 
-function library.update_bar_kind(bar, kind)
+local function update_kind(bar, kind)
     local shade = BARS[kind] or BARS.health
     local top, bottom = shade[1], shade[2]
     bar:GetStatusBarTexture():SetGradient("VERTICAL", CreateColor(bottom[1], bottom[2], bottom[3], 1), CreateColor(top[1], top[2], top[3], 1))
@@ -213,13 +187,44 @@ function library.update_bar_kind(bar, kind)
     bar.trail:SetVertexColor(top[1] * 0.38, top[2] * 0.38, top[3] * 0.38, TRAIL_ALPHA)
     bar.ahead:SetStatusBarColor(top[1] * 0.42, top[2] * 0.42, top[3] * 0.42, 1)
     bar.behind:SetStatusBarColor(top[1] * 0.38, top[2] * 0.38, top[3] * 0.38, TRAIL_ALPHA)
-    if bar.ratio then library.update_ratio_kind(bar.ratio, LIGHT[kind] and "figure_dark" or "figure") end
+    if bar.ratio then VGA.Ratio.update(bar.ratio, { kind = LIGHT[kind] and "figure_dark" or "figure" }) end
 end
 
-function library.read_cast_height()
-    return math.max(4, library.read_size(-4)) + library.read_size(-6) + library.read_size(-1) + 2
+VGA.Bar.PLAN = {
+    { "kind", "string" },
+    { "radius", "number" },
+    { "shade", "table" },
+}
+
+function VGA.Bar.create(parent, plan)
+    local bar = VGA.Fill.create(parent, { shine = true })
+    bar.ground = CreateFrame("Frame", nil, bar)
+    bar.ground:SetAllPoints()
+    bar.line = VGA.Surface.create(bar.ground, { layer = "BACKGROUND", level = 0 })
+    bar.back = VGA.Surface.create(bar.ground, { layer = "BACKGROUND", level = 1 })
+    for _, name in ipairs({ "behind", "ahead" }) do
+        local shadow = VGA.Fill.create(bar)
+        shadow:SetAllPoints()
+        shadow:Hide()
+        bar[name] = shadow
+    end
+    bar.notches = VGA.Notches.create(bar, { layer = "OVERLAY", level = 6 })
+    update_shape(bar, 0)
+    bar.preview = bar:CreateTexture(nil, "BORDER")
+    bar.preview:SetColorTexture(1, 1, 1, 1)
+    bar.preview:Hide()
+    bar.trail = bar:CreateTexture(nil, "BORDER")
+    bar.trail:SetColorTexture(1, 1, 1, 1)
+    bar.trail:Hide()
+    bar.text = VGA.Text.create(bar, { kind = "small" })
+    bar.text:SetPoint("CENTER")
+    bar.text:SetDrawLayer("OVERLAY", 7)
+    update_kind(bar, plan.kind)
+    return bar
 end
 
-function library.read_cast_room()
-    return library.read_size(-4) + library.read_cast_height()
+function VGA.Bar.update(bar, plan)
+    if plan.kind then update_kind(bar, plan.kind) end
+    if plan.radius then update_shape(bar, plan.radius) end
+    if plan.shade then update_shade(bar, plan.shade.colour, plan.shade.left, plan.shade.right) end
 end

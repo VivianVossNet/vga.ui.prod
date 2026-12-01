@@ -1,21 +1,14 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's class dot, an object of the unit frame's (K0864): a round dot in the colour of a unit's class, standing where the class's word stood so the name keeps its width, a tooltip naming the class where asked (K0717); made by library.create_class_dot, sized and coloured by library.update_class_dot, its side read by library.read_class_dot_size and a unit's class colour by library.read_class_colour, the quiet colour where the unit has no class.
+-- Scope: LibVGA's class dot, an object of the unit frame's (K0864): a round dot in the colour of a unit's class, standing where the class's word stood so the name keeps its width, a tooltip naming the class where asked (K0717); made by VGA.ClassDot.create, sized and coloured by VGA.ClassDot.update, its side read by VGA.ClassDot.read_size and a unit's class colour by VGA.Unit.read_class_colour, the quiet colour where the unit has no class. An object of its own since K1142, VGA.ClassDot; the class's colour is read by VGA.Unit.read_class_colour in LibVGA.lua.
 
--- {K0864} {K0860} {K0717}
+-- {K1142} {K0864} {K0860} {K0717}
 
-local library = LibVGA
-local colours = library.colours
+local VGA = LibVGA
+VGA.ClassDot = {}
 
-function library.read_class_dot_size()
-    return math.floor(library.read_base() * 0.77 + 0.5)
-end
-
-function library.read_class_colour(unit)
-    local _, class = UnitClass(unit)
-    local colour = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
-    if colour then return { colour.r, colour.g, colour.b } end
-    return colours.quiet
+function VGA.ClassDot.read_size()
+    return math.floor(VGA.Scale.read_base() * 0.77 + 0.5)
 end
 
 local function render_class_tip(spot)
@@ -29,9 +22,24 @@ local function update_class_tip_hidden()
     GameTooltip:Hide()
 end
 
-function library.create_class_dot(parent, tipped)
+local function update_colour(spot, colour)
+    spot.colour = colour
+end
+
+local function update_word(spot, word)
+    spot.word = word
+end
+
+VGA.ClassDot.PLAN = {
+    { "tipped", "boolean" },
+    { "colour", "colour", update_colour },
+    { "word", "string", update_word },
+}
+
+function VGA.ClassDot.create(parent, plan)
+    local tipped = plan and plan.tipped
     local spot = CreateFrame("Frame", nil, parent)
-    spot.dot = library.create_surface(spot, "ARTWORK", 0)
+    spot.dot = VGA.Surface.create(spot, { layer = "ARTWORK", level = 0 })
     if tipped then
         spot:EnableMouse(true)
         spot:SetScript("OnEnter", render_class_tip)
@@ -40,9 +48,9 @@ function library.create_class_dot(parent, tipped)
     return spot
 end
 
-function library.update_class_dot(spot, colour, word)
-    local size = library.read_class_dot_size()
+function VGA.ClassDot.update(spot, plan)
+    VGA.Plan.update(spot, plan, VGA.ClassDot.PLAN)
+    local size, colour = VGA.ClassDot.read_size(), spot.colour
     spot:SetSize(size, size)
-    spot.word = word
-    library.update_surface(spot.dot, 0, size / 2, colour, colour)
+    VGA.Surface.update(spot.dot, { inset = 0, radius = size / 2, top = colour, bottom = colour, alpha = 1 })
 end

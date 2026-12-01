@@ -4,8 +4,7 @@
 
 -- {K1039} {K1035} {K1034} {K1029} {K1018} {K0998}
 
-local _, vga = ...
-local library = LibVGA
+local VGA = LibVGA
 local complete
 local handed = {}
 local WAIT = 1
@@ -15,17 +14,17 @@ local function read_title(id)
 end
 
 local function render_toast(words, id, sign, colour, done)
-    library.render_toast({ head = library.texts.quest_title, line = string.format(words, read_title(id)), picture = library.media .. library.read_sign_picture(sign, colour), kind = "quest", done = done })
+    VGA.Toast.render({ head = VGA.TEXTS.quest_title, line = string.format(words, read_title(id)), picture = VGA.MEDIA .. VGA.Sign.read_picture(sign, colour), kind = "quest", done = done })
 end
 
 local function render_taken(first, second)
     handed[second or first] = nil
-    render_toast(library.texts.quest_toast_taken, second or first, "offer")
+    render_toast(VGA.TEXTS.quest_toast_taken, second or first, "offer")
 end
 
 local function render_done(id)
     handed[id] = true
-    render_toast(library.texts.quest_toast_done, id, "question", "gold", true)
+    render_toast(VGA.TEXTS.quest_toast_done, id, "question", "gold", true)
 end
 
 local function read_complete()
@@ -44,7 +43,7 @@ end
 
 local function render_ready(id)
     if handed[id] then return end
-    render_toast(library.texts.quest_toast_ready, id, "question", "gold", true)
+    render_toast(VGA.TEXTS.quest_toast_ready, id, "question", "gold", true)
 end
 
 local function update_ready()
@@ -52,7 +51,7 @@ local function update_ready()
     if complete then
         for id in pairs(now) do
             if not complete[id] and not handed[id] and check_objectives(id) then
-                C_Timer.After(WAIT, function() library.update_safely("quest ready toast", render_ready, id) end)
+                C_Timer.After(WAIT, function() VGA.Safely.update("quest ready toast", render_ready, id) end)
             end
         end
     end
@@ -62,5 +61,5 @@ end
 local HEARD = { QUEST_ACCEPTED = render_taken, QUEST_TURNED_IN = render_done, QUEST_LOG_UPDATE = update_ready }
 
 local events = CreateFrame("Frame")
-library.update_events(events, { "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_LOG_UPDATE" })
-events:SetScript("OnEvent", function(_, event, first, second) library.update_safely("quest toast " .. event, HEARD[event], first, second) end)
+VGA.Events.update(events, { "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_LOG_UPDATE" })
+events:SetScript("OnEvent", function(_, event, first, second) VGA.Safely.update("quest toast " .. event, HEARD[event], first, second) end)

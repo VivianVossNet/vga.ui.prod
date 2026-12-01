@@ -4,9 +4,9 @@
 
 -- {K0795} {K0416} {K0417} {K0420} {K0502} {K0520} {K0532}
 
-local _, vga = ...
-local library = LibVGA
-local colours = library.colours
+local _, addon = ...
+local VGA = LibVGA
+local colours = VGA.COLOURS
 local COMBO = Enum and Enum.PowerType and Enum.PowerType.ComboPoints or 4
 local ENERGY = 3
 local POINTS = 5
@@ -33,7 +33,7 @@ local function read_known(ran, points)
     return points
 end
 
-function vga.read_combo_points()
+function addon.read_combo_points()
     local ran, points = pcall(UnitPower, "player", COMBO)
     if not check_shown() then return nil end
     local held = read_known(ran, points)
@@ -43,37 +43,38 @@ function vga.read_combo_points()
     return on_target, math.max(held or 0, on_target)
 end
 
-local function update_pill(pill, earned, held)
+local function update_pill(index, earned, held)
     local top, bottom = OPEN, OPEN_LOW
     if held then top, bottom = HELD, HELD_LOW end
     if earned then top, bottom = colours.orange, colours.orange_low end
-    library.update_pill_shade(pill, top, bottom)
+    VGA.Pills.update_pill(row, index, top, bottom)
 end
 
 local function update_row()
     if not row then return end
     local frame = VGAUnitFrame_player
     local shown = check_shown()
-    local points, held = vga.read_combo_points()
+    local points, held = addon.read_combo_points()
     points, held = points or 0, held or 0
-    frame.extra_height = library.update_pills(row, frame.power)
+    VGA.Pills.update(row, { bar = frame.power })
+    frame.extra_height = VGA.Pills.read_room()
     for index, pill in ipairs(row) do
-        update_pill(pill, index <= points, index <= held)
+        update_pill(index, index <= points, index <= held)
         pill:SetShown(shown)
     end
 end
 
 local function update_row_safely()
-    library.update_safely("combo points", update_row)
+    VGA.Safely.update("combo points", update_row)
 end
 
 local function create_row()
     local frame = VGAUnitFrame_player
     if not (frame and frame.power and check_keeping()) then return end
-    row = library.create_pills(frame, { count = POINTS })
-    frame.extra_height = library.read_pills_room()
-    library.create_element("combo", { update = update_row })
-    library.update_elements()
+    row = VGA.Pills.create(frame, { count = POINTS })
+    frame.extra_height = VGA.Pills.read_room()
+    VGA.Module.create({ key = "combo", update = update_row })
+    VGA.Module.update_all()
 end
 
 local events = CreateFrame("Frame")
@@ -82,7 +83,7 @@ for _, name in ipairs({ "PLAYER_LOGIN", "UNIT_POWER_UPDATE", "UNIT_DISPLAYPOWER"
 end
 events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
-        library.update_safely("combo points login", create_row)
+        VGA.Safely.update("combo points login", create_row)
     else
         update_row_safely()
     end
