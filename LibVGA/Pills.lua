@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's pill meter, as the accepted catalogue names it (manual/view/vga-catalogue.html, K0775) after the combo points and the threat pills under the unit frames (manual/view/vga-hud.html, vga-arcs-band.html; K0751): a row of rounded pills, each three times as wide as high, a black line round it and a ground, centred under a bar of its owner's - the frame's power bar - and dropped to the middle of the room left beneath it; each pill may carry a fill of its own (VGA.Fill.create) in a colour shaded darker below. Its owner shades a pill's ground by its state or sets the fills' values (K0795).
 
--- {K1128} {K1125} {K0795} {K0751} {K0775}
+-- {K1198} {K1128} {K1125} {K0795} {K0751} {K0775}
 
 local VGA = LibVGA
 local colours = VGA.COLOURS
@@ -33,12 +33,6 @@ local function create_pill(frame, colour)
     return pill
 end
 
-VGA.Pills.PLAN = {
-    { "count", "number" },
-    { "fill", "colour" },
-    { "bar", "frame" },
-}
-
 function VGA.Pills.create(frame, plan)
     local pills = { frame = frame }
     for index = 1, plan.count do pills[index] = create_pill(frame, plan.fill) end
@@ -56,8 +50,7 @@ function VGA.Pills.update_pill(pills, index, top, bottom)
     VGA.Surface.update_colours(pills[index].back, top, bottom or top)
 end
 
-function VGA.Pills.update(pills, plan)
-    local bar = plan.bar
+local function update_bar(pills, bar)
     local width, height, between = read_sizes()
     local gap = VGA.Scale.read_size(-6)
     local span = #pills * width + (#pills - 1) * gap
@@ -69,4 +62,14 @@ function VGA.Pills.update(pills, plan)
         VGA.Surface.update(pill.edge, { inset = -1, radius = height / 2 + 1, top = colours.black, bottom = colours.black, alpha = 1 })
         VGA.Surface.update(pill.back, { inset = 0, radius = height / 2 })
     end
+end
+
+VGA.Pills.PLAN = {
+    { "count", "number" },
+    { "fill", "colour" },
+    { "bar", "frame", update_bar },
+}
+
+function VGA.Pills.update(pills, plan)
+    VGA.Plan.update(pills, plan, VGA.Pills.PLAN)
 end

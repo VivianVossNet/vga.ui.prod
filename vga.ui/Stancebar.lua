@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's own stance bar, built as the pet bar (Petbar.lua): a protected key of our own for each of the player's stances, forms, auras or presences, each casting its form's spell, dressed as the main bar's keys - rounded, a black line, the icon cropped, edged as the bags' slots - three pixels with gently rounded corners over the icon, the slot's grey, gold while its form is taken -, bound to the player's own stance keys, a click taken on press and on release; shown while the player has a form; standing four pixels above the main bar's widget, its left edge sixteen draft pixels in from the widget's, in the one-row and two-row forms alike, at the bars' scale, free to be placed on its own in the edit mode. Blizzard's stance bar is put away; nothing protected is moved or changed in a fight, a form learnt in one is laid after it. Each key shows the game's tooltip of its form (K0726). In the free form of the bars it is a bar of its own: moved under »Anordnen« and kept at its place, shown or hidden by »Haltungsleiste« on »Aktionsleisten«, on by default (the setting stancebar_shown); in a fixed form it stands on the widget, a place moved before ignored there (K1073). Its first free place is thirty-two pixels left of bar one, at its foot, reckoned from bar one's place at each layout, since a protected bar may hang from no other frame (manual/16 R2.3, K1075). A change of its keys lays the minibars' row anew (K1078).
 
--- {K1175} {K1159} {K1146} {K1142} {K1078} {K1075} {K1073} {K0781} {K0377} {K0518} {K0726}
+-- {K1198} {K1175} {K1159} {K1146} {K1142} {K1078} {K1075} {K1073} {K0781} {K0377} {K0518} {K0726}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -40,17 +40,13 @@ local function update_keys()
     for index = 1, read_count() do VGA.Safely.update("stance key", update_key, stancebar.keys[index], index) end
 end
 
-local function check_loose()
-    return addon.bars ~= nil and addon.bars.read_loose()
-end
-
 local function update_layout()
     local size, gap, count = read_draft(30), read_draft(3), read_count()
     for index, key in ipairs(stancebar.keys) do
         key:SetShown(index <= count)
         VGA.Cell.update(key, { size = size })
     end
-    VGA.Minibar.update(stancebar, { keys = stancebar.keys, count = count, size = size, gap = gap, direction = check_loose() and VGA.Settings.read("stancebar_way") or "right" })
+    VGA.Minibar.update(stancebar, { keys = stancebar.keys, count = count, size = size, gap = gap, direction = addon.bars.read_loose() and VGA.Settings.read("stancebar_way") or "right" })
 end
 
 local function update_shown()
@@ -69,7 +65,7 @@ local function update_place()
     if not widget or not widget:GetLeft() then return end
     local scale = VGAActionBar and VGAActionBar:GetScale() or 1
     stancebar:SetScale(scale)
-    if check_loose() then return update_loose_place(scale) end
+    if addon.bars.read_loose() then return update_loose_place(scale) end
     stancebar:ClearAllPoints()
     stancebar:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", widget:GetLeft() / scale + read_draft(INWARD), (widget:GetTop() + ABOVE) / scale)
 end
@@ -113,7 +109,7 @@ local function create_stancebar()
     stancebar.hider:Hide()
     for index = 1, KEYS do stancebar.keys[index] = create_key(index) end
     RegisterStateDriver(stancebar, "visibility", "[nopossessbar,novehicleui] show; hide")
-    stancebar.place_when = check_loose
+    stancebar.place_when = addon.bars.read_loose
     VGA.Module.create({ key = "stancebar", update = update_stancebar })
     update_bindings()
 end

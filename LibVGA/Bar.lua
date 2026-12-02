@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's bar, rounded as the drafts draw it: a gain previewed darkened, filled and swept by a slanted shine; a loss left as a muted trail; with secret values the same two shadows run as bars of their own, one at once and one delayed, eased by the game, and the shine sweeps the whole filled bar whenever a gain is told by the caller, since a secret value cannot tell it. A thin bar with a small caption beneath it - the cast bar under a unit frame - takes VGA.UnitFrame.read_cast_height, and the room it keeps there VGA.UnitFrame.read_cast_room, moved here from vga.ui's Casts.lua (K0795). A bar may also be shaded across by any colour, darkened from left to right, as the damage meter's rows in their class's colour (K0721).
 
--- {K1149} {K1147} {K1146} {K0795} {K0782} {K0300} {K0334} {K0339} {K0342} {K0348} {K0721}
+-- {K1198} {K1149} {K1147} {K1146} {K0795} {K0782} {K0300} {K0334} {K0339} {K0342} {K0348} {K0721}
 
 local VGA = LibVGA
 VGA.Bar = {}
@@ -173,7 +173,8 @@ function VGA.Bar.read_colours(kind)
     return shade[1], shade[2]
 end
 
-local function update_shade(bar, colour, left, right)
+local function update_shade(bar, shade)
+    local colour, left, right = shade.colour, shade.left, shade.right
     local start = CreateColor(colour[1] * left, colour[2] * left, colour[3] * left, 1)
     local finish = CreateColor(colour[1] * right, colour[2] * right, colour[3] * right, 1)
     bar:GetStatusBarTexture():SetGradient("HORIZONTAL", start, finish)
@@ -191,9 +192,9 @@ local function update_kind(bar, kind)
 end
 
 VGA.Bar.PLAN = {
-    { "kind", "string" },
-    { "radius", "number" },
-    { "shade", "table" },
+    { "kind", "string", update_kind },
+    { "radius", "number", update_shape },
+    { "shade", "table", update_shade },
 }
 
 function VGA.Bar.create(parent, plan)
@@ -224,7 +225,5 @@ function VGA.Bar.create(parent, plan)
 end
 
 function VGA.Bar.update(bar, plan)
-    if plan.kind then update_kind(bar, plan.kind) end
-    if plan.radius then update_shape(bar, plan.radius) end
-    if plan.shade then update_shade(bar, plan.shade.colour, plan.shade.left, plan.shade.right) end
+    VGA.Plan.update(bar, plan, VGA.Bar.PLAN)
 end

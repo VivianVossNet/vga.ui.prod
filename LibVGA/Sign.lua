@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's sign (K0857): the vaulted metal signs the talk with a figure carries, every one in gold and in silver - gold for what can be used now, silver for what runs, as the game colours its signs (K0854) -, the exclamation mark in orange too, for the bags' item that starts a quest (K0851); the quest signs' gold, »!« and »?«, a golden yellow apart from the merchants' gold (tools/questmark/questgold.py, K1060): offer »!«, question »?«, coins, book, gryphon, hearthstone, temple, chat, anvil. Each is a picture of LibVGA's media, Media/Sign/<Name><Colour>.tga, made by tools/questmark/talksigns.py from the owner's pictures by Grok (K0852, K0853); VGA.Sign.read_picture gives its name for any place that lays a picture - an item row's icon, a sidebar's entry -, and the sign object lays it on its own, 20 draft pixels square by default, its word as its tooltip, a click on it its owner's (create_sign, update_sign; before in the item row, K0855).
 
--- {K1142} {K1060} {K0857} {K0855} {K0854} {K0853} {K0852} {K0851}
+-- {K1198} {K1142} {K1060} {K0857} {K0855} {K0854} {K0853} {K0852} {K0851}
 
 local VGA = LibVGA
 VGA.Sign = {}
@@ -32,8 +32,8 @@ end
 VGA.Sign.PLAN = {
     { "on_click", "function" },
     { "name", "string" },
-    { "colour", "string" },
-    { "word", "string" },
+    { "colour", "string|false" },
+    { "word", "string|false" },
     { "size", "number" },
 }
 
@@ -50,9 +50,11 @@ function VGA.Sign.create(parent, plan)
 end
 
 function VGA.Sign.update(sign, plan)
-    local name, colour, word, size = plan.name, plan.colour, plan.word, plan.size
+    VGA.Plan.update_kept(sign, plan, VGA.Sign.PLAN)
+    local name, colour, word, size = sign.plan.name, sign.plan.colour, sign.plan.word, sign.plan.size
+    if not name then return end
     local side = VGA.Scale.read_draft_size(size or SIZE)
     sign.picture:SetTexture(VGA.MEDIA .. VGA.Sign.read_picture(name, colour))
-    sign.word = word
+    sign.word = word or nil
     sign:SetSize(side, side)
 end

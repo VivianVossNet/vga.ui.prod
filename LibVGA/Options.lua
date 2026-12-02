@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's options, the area beneath the talk's line where the player acts, as the accepted draft draws .answers (manual/view/vga-npc-chat.html, K0840, K0859): LibVGA's section (VGA.Section.create, K0873) - a small heading in capitals, and beneath it either the answers - LibVGA's item rows on a group, each with its sign, a long one wrapping onto at most two lines, its row growing with it (K0866, K0867), a click choosing it - or a card its owner gives, fourteen draft pixels in from either side of the area, which spans its owner's whole width (K0861). Its owner feeds it a plan: { heading, answers } or { heading, card = { frame, lay } }; no plan hides it. One task: lay the options; what a choice does is its owner's (K0860).
 
--- {K1163} {K1137} {K1136} {K0873} {K0867} {K0866} {K0861} {K0860} {K0859} {K0840}
+-- {K1198} {K1163} {K1137} {K1136} {K0873} {K0867} {K0866} {K0861} {K0860} {K0859} {K0840}
 
 local VGA = LibVGA
 VGA.Options = {}
@@ -82,13 +82,13 @@ function VGA.Options.read_height(options)
     return options:IsShown() and options:GetHeight() or 0
 end
 
-function VGA.Options.update(options, named)
-    VGA.Plan.update_kept(options, named, VGA.Options.PLAN)
-    local plan = options.plan
-    local width = plan.width
+function VGA.Options.update(options, plan)
+    VGA.Plan.update_kept(options, plan, VGA.Options.PLAN)
+    local kept = options.plan
+    local width = kept.width
     local inner = width - 2 * VGA.Scale.read_draft_size(SIDE)
-    update_card_gone(options, plan.card and plan.card.frame)
-    local part = plan.card and update_card(options, plan.card, inner) or plan.answers and update_answers(options, plan.answers, inner)
+    update_card_gone(options, kept.card and kept.card.frame)
+    local part = kept.card and update_card(options, kept.card, inner) or kept.answers and update_answers(options, kept.answers, inner)
     if not part then return options:Hide() end
-    VGA.Section.update(options, { heading = plan.heading or false, rows = { { part } }, width = width })
+    VGA.Section.update(options, { heading = kept.heading or false, rows = { { part } }, width = width })
 end

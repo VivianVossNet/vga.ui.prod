@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's map canvas, the object the accepted world map draws (manual/view/vga-map.html, K0806, K0811): a clipped area showing a plane of map units - its pictures on a frame of their own that cuts them at the view's edge, and a part of the plane, its bounds, as the view: a continent of the world map, one view per continent (VGA.MapCanvas.update_bounds, K0821) - - for the world map the game's world map 947, zero to one across and down -, its view a centre and a zoom in pixels per unit, kept between the least, where the whole plane fits, and the most its owner names; the mouse wheel zooms about the pointer, a double click zooms in twice as far there, a drag pans; its pictures - files of the game, each with the plane's rectangle it covers - are laid by the canvas from a pool of textures, only those given, the rest hidden and released, so the owner gives only what is in view (VGA.MapCanvas.read_view); its marks, regions of the owner's, are set at a plane point by VGA.update_map_mark. The plane keeps its own proportions: a unit across is the plane's aspect times a unit down (VGA.MapCanvas.update_aspect - the world map 947 is 1002 by 668), so the game's art is never squeezed, and the plane fits the canvas whole by its narrower side; a picture may be cropped (its texture coordinates up to s1, t1), carry an alpha, and be cut out by a mask - a picture of the game's laid over its own rectangle as a MaskTexture -; VGA.MapCanvas.read_depth gives how many doublings the view is in from the whole plane, from which an owner fades its levels softly into each other (K0819). The owner hears when the view changed, where the pointer stands in plane units, and of a click that did not drag, with its plane point (K0815).
 
--- {K1163} {K1155} {K1154} {K0821} {K0820} {K0819} {K0815} {K0811} {K0806}
+-- {K1198} {K1163} {K1155} {K1154} {K0821} {K0820} {K0819} {K0815} {K0811} {K0806}
 
 local VGA = LibVGA
 VGA.MapCanvas = {}
@@ -108,6 +108,7 @@ end
 local update_view
 
 function update_view(canvas, across, down, zoom)
+    canvas.view_due = nil
     canvas.zoom = math.max(read_least_zoom(canvas), math.min(canvas.most or 1e9, zoom or canvas.zoom))
     local width, height = read_canvas_size(canvas)
     local bounds = canvas.bounds
@@ -202,6 +203,18 @@ local function update_on_click(canvas, on_click)
     canvas.on_click = on_click
 end
 
+local function update_across(canvas, across)
+    canvas.u, canvas.view_due = across, true
+end
+
+local function update_down(canvas, down)
+    canvas.v, canvas.view_due = down, true
+end
+
+local function update_zoom(canvas, zoom)
+    canvas.zoom, canvas.view_due = zoom, true
+end
+
 VGA.MapCanvas.PLAN = {
     { "most", "number", update_most },
     { "on_view", "function", update_on_view },
@@ -210,12 +223,12 @@ VGA.MapCanvas.PLAN = {
     { "aspect", "number", update_aspect },
     { "bounds", "table", update_bounds },
     { "pictures", "table", VGA.MapCanvas.update_pictures },
-    { "across", "number" },
-    { "down", "number" },
-    { "zoom", "number" },
+    { "across", "number", update_across },
+    { "down", "number", update_down },
+    { "zoom", "number", update_zoom },
 }
 
 function VGA.MapCanvas.update(canvas, plan)
     VGA.Plan.update(canvas, plan, VGA.MapCanvas.PLAN)
-    if not plan or plan.across or plan.down or plan.zoom then update_view(canvas, plan and plan.across, plan and plan.down, plan and plan.zoom) end
+    if canvas.view_due or not plan then update_view(canvas) end
 end

@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's ground: the scale on one curve with one dial, the sizes, the fonts - five faces to choose, Geologica by default, Blizzard's Friz Quadrata from the game itself, in its Cyrillic file, which every client carries and which holds the Latin letters too, Exo 2, Philosopher and Fira Sans - and the colours, the register of elements and the guard that keeps a fault with its place. Every size grows and shrinks with the screen like a rem: the base is the chosen size times the screen's height over 1200 interface units, the height the owner's own screen gives, so his look stays and every other screen keeps the same proportions; a change of the game's scale or the screen lays everything anew. Every kind is kept a second time in the face's figure copy, its digits all one width - the face's own tabular digits made its default ones, since the game cannot switch a font's features (tools/figures/figures.py) -, named »figures_« and the kind, for every field of figures; Philosopher and Friz Quadrata, which have none, take Geologica's (K0789). Every frame face is kept also two pixels smaller and two larger, so an element may offer its own text size - VGA.Face.read_frame_font(kind, shift) with a shift of -2 or 2 (K0710). An element may name the size it starts at where none was chosen, VGA.Scale.create({ key, default }) - the damage meter starts small (K0732, K1160). A text's width and height are read plainly where the game gives them, and where it gives a secret value - on regions laid in an item tooltip - measured again on a hidden FontString on UIParent with the same font and words (VGA.Text.read_width, VGA.Text.read_height, K0758); events heard one by one, an event the game does not know kept as a fault and never stopping the others (VGA.Events.update, K0823); a sample's height or width in a given font on the same hidden FontString (VGA.Text.read_sample_height, K0781; VGA.Text.read_sample_width, K0817); where even the hidden one gives a secret value - words the game keeps secret, a damage meter's amounts in a fight -, the measure is 0, never a secret value, so no layout adding it up breaks (K0817). A height the game keeps secret even on the hidden FontString is read as one line of the text's font size, never 0 and never secret, so a chip, a bubble or a row keeps its room - as a quest started by an item showed, whose words' measures were secret (K0845). Events are registered only where the game knows them (C_EventUtils.IsEventValid), so one another version of the game lacks is neither registered nor written as a fault (K0913). The place toast's faces: »grand« 2.33 steps of the scale above body, 21 draft pixels (K1098; three steps, twice its size, before), and »grand_small« at step 0.31 of the scale, two thirds of the two steps it first had (K1046, K1047).
 
--- {K1163} {K1160} {K1154} {K1142} {K1132} {K1129} {K1128} {K1098} {K1047} {K1046} {K1034} {K0913} {K0874} {K0845} {K0823} {K0817} {K0789} {K0758} {K0710} {K0732} {K0294} {K0295} {K0296} {K0297} {K0311} {K0325} {K0384} {K0448}
+-- {K1205} {K1163} {K1160} {K1154} {K1142} {K1132} {K1129} {K1128} {K1098} {K1047} {K1046} {K1034} {K0913} {K0874} {K0845} {K0823} {K0817} {K0789} {K0758} {K0710} {K0732} {K0294} {K0295} {K0296} {K0297} {K0311} {K0325} {K0384} {K0448}
 
 local NAME = ...
 local MEDIA = "Interface\\AddOns\\" .. NAME .. "\\Media\\"
@@ -45,6 +45,14 @@ VGA.COLOURS = {
     face_top = { 0.227, 0.239, 0.267 },
     face_bottom = { 0.118, 0.125, 0.145 },
     red = { 0.886, 0.404, 0.353 },
+    level_grey = { 0.5, 0.5, 0.5 },
+    level_green = { 0.25, 0.75, 0.25 },
+    level_blue = { 0.3, 0.6, 1 },
+    level_white = { 1, 1, 1 },
+    level_yellow = { 1, 0.82, 0 },
+    level_orange = { 1, 0.5, 0.25 },
+    level_red = { 1, 0.1, 0.1 },
+    level_purple = { 0.64, 0.21, 0.93 },
     red_ink = { 0.941, 0.702, 0.667 },
     gold_ink = { 0.918, 0.831, 0.604 },
     gold_text = { 0.945, 0.812, 0.431 },

@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's key bar, a meta-object (K0860, K1175): the area a bar of keys stands in where the bars are free - LibVGA's frame with its gold corner and its ground, eight draft pixels wider than what it carries all round, placed under its own key so it is moved and kept (VGA.Place), its corner opening its widget's rows in the settings. It carries one inner frame - an action bar, the experience block, the game's menu or bag row -, centred, and takes its size from it. VGA.KeyBar.create(plan) makes it, hidden; VGA.KeyBar.update(bar, plan) centres the inner frame, sizes the area round it and lays the frame. The minibar is its sibling without corner and ground (LibVGA/Minibar.lua). One task: frame and place a bar of keys.
 
--- {K1175}
+-- {K1198} {K1175}
 
 local VGA = LibVGA
 VGA.KeyBar = {}
@@ -15,8 +15,8 @@ VGA.KeyBar.PLAN = {
     { "x", "number" },
     { "y", "number" },
     { "inner", "frame" },
-    { "width", "number" },
-    { "height", "number" },
+    { "inner_width", "number" },
+    { "inner_height", "number" },
 }
 local PAD = 8
 
@@ -31,11 +31,13 @@ function VGA.KeyBar.create(plan)
 end
 
 function VGA.KeyBar.update(bar, plan)
-    local inner, pad = plan.inner, VGA.Scale.read_draft_size(PAD)
+    VGA.Plan.update_kept(bar, plan, VGA.KeyBar.PLAN)
+    local inner, pad = bar.plan.inner, VGA.Scale.read_draft_size(PAD)
+    if not inner then return end
     local scale = inner:GetEffectiveScale() / bar:GetEffectiveScale()
     inner:ClearAllPoints()
     inner:SetPoint("CENTER", bar, "CENTER")
-    bar:SetSize(math.floor(plan.width * scale + 2 * pad + 0.5), math.floor(plan.height * scale + 2 * pad + 0.5))
+    bar:SetSize(math.floor(bar.plan.inner_width * scale + 2 * pad + 0.5), math.floor(bar.plan.inner_height * scale + 2 * pad + 0.5))
     VGA.Frame.update(bar)
 end
 

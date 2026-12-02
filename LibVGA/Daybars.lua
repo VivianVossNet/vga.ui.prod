@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's day bars as the accepted draft draws them (manual/view/vga-auctions.html, page »Verlauf«, .days, K0684): one bar for each day, the oldest at the left, side by side with three draft pixels between them, standing on one line; a day's height its share of the largest amount of all the days, in green above nought and red below, a day without any a low grey bar of three draft pixels; the bars' room given by the caller, so the box never changes its size with the values.
 
--- {K1163} {K1146} {K0684}
+-- {K1198} {K1163} {K1146} {K0684}
 
 local VGA = LibVGA
 VGA.DayBars = {}
@@ -28,7 +28,9 @@ VGA.DayBars.PLAN = {
 }
 
 function VGA.DayBars.update(bars, plan)
-    local values, width, height = plan.values, plan.width, plan.height
+    VGA.Plan.update_kept(bars, plan, VGA.DayBars.PLAN)
+    local values, width, height = bars.plan.values, bars.plan.width, bars.plan.height
+    if not values then return end
     bars:SetSize(width, height)
     local count, gap, least, largest = #values, VGA.Scale.read_draft_size(GAP), VGA.Scale.read_draft_size(LEAST), 0
     for _, value in ipairs(values) do largest = math.max(largest, math.abs(value)) end

@@ -2,16 +2,10 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's bead, as the quest tracker's difficulty dot first drew it: a disc in exactly the colour asked for, a white light at its upper left and a faint shade at its lower right laid over it; shared by every element that marks something with a small round sign.
 
--- {K1142} {K0390} {K0416}
+-- {K1198} {K1142} {K0390} {K0416}
 
 local VGA = LibVGA
 VGA.Bead = {}
-
-VGA.Bead.PLAN = {
-    { "layer", "string" },
-    { "level", "number" },
-    { "shown", "boolean" },
-}
 
 function VGA.Bead.create(parent, plan)
     local layer, level = plan.layer, plan.level
@@ -26,9 +20,18 @@ function VGA.Bead.create(parent, plan)
     return bead
 end
 
-function VGA.Bead.update(bead, plan)
-    local shown = plan.shown
+local function update_shown(bead, shown)
     bead:SetShown(shown)
     bead.shade:SetShown(shown)
     bead.light:SetShown(shown)
+end
+
+VGA.Bead.PLAN = {
+    { "layer", "string" },
+    { "level", "number" },
+    { "shown", "boolean", update_shown },
+}
+
+function VGA.Bead.update(bead, plan)
+    VGA.Plan.update(bead, plan, VGA.Bead.PLAN)
 end

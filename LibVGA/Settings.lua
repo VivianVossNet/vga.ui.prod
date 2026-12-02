@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's settings, the store (K1131, K1132, K1154): what the player chose, kept per character. VGA.Settings.KEYS declares each plain setting once - default, stops, and what a write lays -, read and write are the one way to them; a widget's own ground is read and written beside them, a few named readers reckon something from a setting. update_defaults brings a store of any age up to what the code expects, update_reset sets everything back to the delivered state. The layout vga.ui is delivered with, the owner's own - his profile »Prinzessin« as it stood on 20 November 2026 (K0555), before that his layout of 19 November -: a new character starts with it where no profile was saved or loaded before, and »Alles zurücksetzen …« returns to it. Places are kept from the nearest edges in the owner's screen units, so they fit every screen - the bags too, from the lower right corner; the profile's flag that the chat's font was set is left out, so a new player's chat gets its 12 pixels. The settings' window is VGA.SettingsWindow (Settingswindow.lua). Since K1157 a setting is declared by VGA.Settings.create(plan) - key, default, stops, lays -, LibVGA's own in this file, a module's where it lives, and KEYS holds what was declared; a state that is no setting lives in a store of its owner's, read by VGA.Settings.read_store(name) - which changes nothing and gives an empty table where none is kept -, written entry by entry by VGA.Settings.write_store(name, key, value), which makes the store on the first writing, and taken away by delete_store; check_store tells whether a store is kept at all, check_loaded whether the saved table is there yet; an owner may take entries out of the kept table it read, since that makes no store, and puts them in by write_store alone; read_whole and write_whole hand the profiles the whole saved table. No other file names the saved table. A widget's ground may be given a default of its own - VGA.Settings.create({ key, default, ground = true }) -, read where the player set none, in place of the general ground; such a widget counts as having a ground of its own (K1174).
 
--- {K1174} {K1159} {K1158} {K1157} {K1154} {K1132} {K1131} {K0555} {K0449}
+-- {K1217} {K1215} {K1214} {K1195} {K1174} {K1159} {K1158} {K1157} {K1154} {K1132} {K1131} {K0555} {K0449}
 
 local VGA = LibVGA
 VGA.Settings = {}
@@ -13,8 +13,10 @@ VGA.Settings.PLAN = {
     { "stops", "table" },
     { "lays", "string" },
     { "ground", "boolean" },
+    { "state", "boolean" },
 }
 local grounds = {}
+local states = {}
 local OWN = {
     { key = "size", default = "medium", lays = "all" },
     { key = "face", default = "geologica", stops = { "geologica", "friz", "exo", "philosopher", "fira" }, lays = "all" },
@@ -24,6 +26,7 @@ local OWN = {
     { key = "cursor", default = "off", lays = "all" },
     { key = "values", default = "absolute", lays = "all" },
     { key = "plate_level", default = "number", lays = "all" },
+    { key = "plate_colours", default = "vga", stops = { "vga", "original" }, lays = "all" },
     { key = "plate_outline", default = "thick", lays = "all" },
     { key = "friend_style", default = "line", lays = "all" },
     { key = "friend_name", default = "below", lays = "all" },
@@ -40,6 +43,10 @@ local OWN = {
 }
 
 function VGA.Settings.create(plan)
+    if plan.state then
+        states[plan.key] = true
+        return
+    end
     if plan.ground then
         grounds[plan.key] = plan.default
         return
@@ -59,6 +66,10 @@ end
 
 function VGA.Settings.check_loaded()
     return LibVGASettings ~= nil
+end
+
+function VGA.Settings.check_state(key)
+    return states[key] == true
 end
 
 function VGA.Settings.check_store(name)
@@ -200,7 +211,7 @@ end
 
 function VGA.Settings.update_reset()
     for key in pairs(LibVGASettings) do
-        if not KEPT_ON_RESET[key] then LibVGASettings[key] = nil end
+        if not (KEPT_ON_RESET[key] or states[key]) then LibVGASettings[key] = nil end
     end
     for key, value in pairs(VGA.Settings.read_defaults()) do LibVGASettings[key] = value end
     VGA.Settings.update_defaults()

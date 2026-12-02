@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's nameplates as the accepted draft draws them: the bar on top in a black rim, grey when another holds the loot, the level either in a tab centred on it that ends flat on the bar, its number in the enemy's difficulty colour and the kind's chevron beside it, or as a bare number at the bar's left above it in a thick black edge, the kind's chevron after it, as the settings say; the name beneath, a thin cast bar under the name, gone as soon as the unit no longer casts (K0590), the quest bag right behind the bar, Blizzard's own debuff list moved above our bar, so the player's debuffs show in a fight too; an edge behind the bar and the tab together - on the current target in the game's own difficulty colour, as Blizzard colours the level, grey easy to red hard, gold where there is none, black on every other plate; Blizzard's own plate hidden, and kept hidden when it sets its alpha again; another addon's icon on the plate hidden, so only our bag shows; a friendly player or NPC wears the friends' plate of Friends.lua instead, and so does an enemy while the simple plates of Platesimple.lua are switched on (K0743). The kind's chevron is LibVGA's (VGA.Chevron.create, VGA.Chevron.update, K1080).
+-- Scope: vga.ui's nameplates as the accepted draft draws them: the bar on top in a black rim, grey when another holds the loot, the level either in a tab centred on it that ends flat on the bar, its number in the enemy's difficulty colour and the kind's chevron beside it, or as a bare number at the bar's left above it in a thick black edge, the kind's chevron after it, as the settings say; the name beneath, a thin cast bar under the name, gone as soon as the unit no longer casts (K0590), the quest bag right behind the bar, Blizzard's own debuff list moved above our bar, so the player's debuffs show in a fight too; an edge behind the bar and the tab together - on the current target in the colour of its level's distance from the player's, in the system chosen on the nameplates' page (VGA.Unit.read_level_colour, K1205, K1217), black on every other plate; Blizzard's own plate hidden, and kept hidden when it sets its alpha again; another addon's icon on the plate hidden, so only our bag shows; a friendly player or NPC wears the friends' plate of Friends.lua instead, and so does an enemy while the simple plates of Platesimple.lua are switched on (K0743). The kind's chevron is LibVGA's (VGA.Chevron.create, VGA.Chevron.update, K1080).
 
--- {K1159} {K1149} {K1146} {K1142} {K1080} {K0789} {K0269} {K0270} {K0271} {K0272} {K0273} {K0274} {K0301} {K0321} {K0323} {K0326} {K0328} {K0329} {K0330} {K0334} {K0341} {K0347} {K0348} {K0360} {K0351} {K0364} {K0365} {K0367} {K0368} {K0369} {K0590} {K0743}
+-- {K1205} {K1198} {K1159} {K1149} {K1146} {K1142} {K1080} {K0789} {K0269} {K0270} {K0271} {K0272} {K0273} {K0274} {K0301} {K0321} {K0323} {K0326} {K0328} {K0329} {K0330} {K0334} {K0341} {K0347} {K0348} {K0360} {K0351} {K0364} {K0365} {K0367} {K0368} {K0369} {K0590} {K0743}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -60,7 +60,7 @@ local function update_plate_shield(plate, base, tab)
     plate.tab:Show()
     plate.crest:Show()
     local kind, gap = plate.kind_colour, math.floor(base * 0.3 + 0.5)
-    VGA.Chevron.update(plate.chevron, { kind = plate.kind, size = base })
+    VGA.Chevron.update(plate.chevron, { kind = plate.kind or false, size = base })
     plate.level:SetFontObject(VGA.Face.read_font("figures_bold"))
     plate.level:SetTextColor(unpack(plate.difficulty or { 1, 1, 1 }))
     local chevron = kind and plate.chevron:GetWidth() + gap or 0
@@ -87,7 +87,7 @@ local function update_plate_number(plate, base, tab)
     plate.level:SetFontObject(VGA.Face.read_font(VGA.Settings.read("plate_outline") == "light" and "number_light" or "number"))
     plate.level:ClearAllPoints()
     plate.level:SetPoint("LEFT", plate.bar, "TOPLEFT", 0, tab / 2)
-    VGA.Chevron.update(plate.chevron, { kind = plate.kind, size = base })
+    VGA.Chevron.update(plate.chevron, { kind = plate.kind or false, size = base })
     plate.chevron:ClearAllPoints()
     plate.chevron:SetPoint("LEFT", plate.level, "RIGHT", air, 0)
 end
@@ -126,8 +126,8 @@ local function update_plate_identity(plate, unit)
     plate.name:SetText(VGA.Unit.read_name(unit))
     local level = UnitLevel(unit)
     plate.level:SetText((level and level > 0) and level or "??")
-    plate.difficulty = VGA.Unit.read_level_colour(unit, nil)
-    plate.step = VGA.Unit.read_level_colour(unit, nil)
+    plate.difficulty = VGA.Unit.read_level_colour(unit)
+    plate.step = plate.difficulty
     plate.kind = UnitClassification(unit)
     plate.kind_colour = VGA.Chevron.read_colour(plate.kind)
     local related = C_QuestLog and C_QuestLog.UnitIsRelatedToActiveQuest and C_QuestLog.UnitIsRelatedToActiveQuest(unit)

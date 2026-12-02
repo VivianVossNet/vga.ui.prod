@@ -2,18 +2,10 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's layers of map marks (K1154; before in Mapmark.lua): every sign of one layer on a canvas - the player, the party, the corpse, the quests, the flight points, the pins, the townsfolk - made on need from a pool, each LibVGA's map mark, sized by its kind, raised by its layer and stood at its place on the map, hidden where it would leave the canvas. VGA.MapMarks.update lays one layer by its plan - layer, items, size -, update_placed stands every mark anew after the view moved; VGA.MapMarks.create makes a surface of signs for a map that is not LibVGA's canvas, the minimap, which says itself where a point lies, how large a sign is and which kinds show.
 
--- {K1155} {K1154}
+-- {K1198} {K1155} {K1154}
 
 local VGA = LibVGA
 VGA.MapMarks = {}
-VGA.MapMarks.PLAN = {
-    { "read_point", "function" },
-    { "read_size", "function" },
-    { "read_kind_shown", "function" },
-    { "layer", "string" },
-    { "items", "table" },
-    { "size", "number" },
-}
 local LEVELS = { me = 10, party = 8, corpse = 7, quests = 6 }
 local REST = 4
 local KIND_LEVELS = { Inn = 5 }
@@ -54,9 +46,9 @@ local function read_items_shown(canvas, items)
     return shown
 end
 
-function VGA.MapMarks.update(canvas, plan)
-    local layer, size = plan.layer, plan.size
-    local items = read_items_shown(canvas, plan.items)
+local function update_items(canvas, given)
+    local layer, size = canvas.vga_mapmarks.plan.layer, canvas.vga_mapmarks.plan.size
+    local items = read_items_shown(canvas, given)
     canvas.mark_layers = canvas.mark_layers or {}
     local pool = canvas.mark_layers[layer] or {}
     canvas.mark_layers[layer] = pool
@@ -65,7 +57,8 @@ function VGA.MapMarks.update(canvas, plan)
         local mark = pool[index]
         mark.item = item
         local sized = canvas.read_mark_size and canvas.read_mark_size(layer, item.kind) or size * VGA.MapMark.read_scale(item.kind)
-        VGA.MapMark.update(mark, { kind = item.kind, size = sized, facing = item.facing })
+        VGA.MapMark.update(mark, { kind = item.kind })
+        VGA.MapMark.update_turned(mark, sized, item.facing)
         mark:SetFrameLevel(canvas.marks:GetFrameLevel() + (KIND_LEVELS[item.kind] or LEVELS[layer] or REST))
         mark.sized = sized
         update_mark_placed(canvas, mark, item.across, item.down, sized)
@@ -74,4 +67,19 @@ function VGA.MapMarks.update(canvas, plan)
         pool[index].item = nil
         pool[index]:Hide()
     end
+end
+
+VGA.MapMarks.PLAN = {
+    { "read_point", "function" },
+    { "read_size", "function" },
+    { "read_kind_shown", "function" },
+    { "layer", "string" },
+    { "size", "number" },
+    { "items", "table", update_items },
+}
+
+function VGA.MapMarks.update(canvas, plan)
+    canvas.vga_mapmarks = canvas.vga_mapmarks or {}
+    VGA.Plan.update_kept(canvas.vga_mapmarks, plan, VGA.MapMarks.PLAN)
+    VGA.Plan.update(canvas, plan, VGA.MapMarks.PLAN)
 end

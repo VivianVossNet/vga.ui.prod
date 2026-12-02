@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's cell, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Zelle«, K0775) after the main bar's keys and the bags' slots (manual/view/vga-probe.html .slot, .key; K0726) - its parts made here once for every cell that shows them: the quest's question mark and the fixed item's two blue rounded corners, at the upper right and the lower left, a third of the cell long (VGA.CellDress.update, K0899, K0901) -: a square of the draft's size, a black rounded line round it, the picture cropped and filling it up to its edge's inner side, the edge three draft pixels wide with gently rounded corners in the slot's grey - gold while the cell is active -, the game's cooldown veil over the picture (VGA.Cooldown.create), its key small at its upper right, a light under the mouse. A key is a protected button of the game's made with the template and name its owner gives, so it may act in a fight; its owner fills it - picture, whether it is active or cannot be used, its cooldown and its key - and places it (K0781). The same parts dress a button or frame the game or its user owns - a ground, a black line, the bold edge, each where asked, the edge on another frame where it must lie above the button - in the user's own colours (VGA.CellDress.create): the action keys, the bags' slots, the loot's and the split dialog's slots, the game menu's holders. A round cell is the rounded picture in a fine ring, gold while the mouse rests on it, on a dark ground - the quest items beside the tracker and the minimap's collected buttons -, the game's own masks on a foreign picture replaced by LibVGA's rounded one (VGA.RoundCell.update, K0793). A cell given an item's quality rims itself in that quality's colour from uncommon up, as the bank's draft draws it (K0836). A round cell may be a portrait (plan.portrait): the picture a circle, ringed two draft pixels wide in gold while lit, else in silver, a black line of one draft pixel round it, all of LibVGA's disc, as the talk's draft draws .face (VGA.RoundCell.update, K0858). A cell may carry a quest item's mark, a small gold question mark at its lower left, as far in from the edge as its count stands at the right (VGA.CellDress.update, K0874). A cell made for an item (plan.item) shows its count at its lower right and, under the mouse, the game's tooltip of its link, as the bank kept from the last visit shows its items (state.count, state.link, K1017). Since K1142 the cell is the square cell and the key alone: its dress stands in Celldress.lua, the round cell and the portrait in Roundcell.lua; VGA.Cell.update(cell, plan) takes size, which lays the cell, and shows, what it shows as a whole - picture, count, hotkey, quality, active, unusable, start, duration, link.
 
--- {K1165} {K1164} {K1142} {K1017} {K0901} {K0874} {K0858} {K0836} {K0801} {K0793} {K0781} {K0726} {K0775}
+-- {K1198} {K1165} {K1164} {K1142} {K1017} {K0901} {K0874} {K0858} {K0836} {K0801} {K0793} {K0781} {K0726} {K0775}
 
 local VGA = LibVGA
 VGA.Cell = {}
@@ -28,15 +28,6 @@ local function create_cell_item(cell)
     cell:SetScript("OnEnter", render_cell_tip)
     cell:SetScript("OnLeave", render_cell_tip_hidden)
 end
-
-VGA.Cell.PLAN = {
-    { "kind", "string" },
-    { "name", "string" },
-    { "template", "string" },
-    { "item", "boolean" },
-    { "size", "number" },
-    { "shows", "table" },
-}
 
 function VGA.Cell.create(parent, plan)
     local cell = CreateFrame(plan.kind == "key" and "CheckButton" or "Button", plan.name, parent, plan.template)
@@ -73,13 +64,21 @@ local function update_shown(cell, state)
     cell.icon:SetShown(state.picture ~= nil)
     cell.icon:SetDesaturated(state.unusable or false)
     VGA.CellDress.update(cell, { thickness = EDGE_WIDTH, colour = read_edge_colour(state) })
-    VGA.Cooldown.update(cell.cooldown, { start = state.start, duration = state.duration })
+    if state.start then VGA.Cooldown.update(cell.cooldown, { start = state.start, duration = state.duration or false }) end
     cell.hotkey:SetText(state.hotkey or "")
     cell.link = state.link
     if cell.count then cell.count:SetText(state.count and state.count > 1 and state.count or "") end
 end
 
+VGA.Cell.PLAN = {
+    { "kind", "string" },
+    { "name", "string" },
+    { "template", "string" },
+    { "item", "boolean" },
+    { "size", "number", update_size },
+    { "shows", "table", update_shown },
+}
+
 function VGA.Cell.update(cell, plan)
-    if plan.size then update_size(cell, plan.size) end
-    if plan.shows then update_shown(cell, plan.shows) end
+    VGA.Plan.update(cell, plan, VGA.Cell.PLAN)
 end

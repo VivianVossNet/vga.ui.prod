@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's flight master list, as the accepted draft draws it (manual/view/vga-npc-windows.html, K0830, K0831): the game's own flight map stays as the game shows it, and beside it LibVGA's list dialog (VGA.ListWindow.create, K0871) lists every destination the player can fly to now, its name and its cost in our coins, the place where the player stands named first and quiet; hovering a destination draws its route on the game's map, white, from flight point to flight point at each one's exact place - the game's place, its centre rounded to a whole pixel, never an approximate one -, the chosen one gold; a click takes the flight (K0835). Drawn as the draft draws it (K0836): the title names the flight master, the heads Ziel, Dauer, Preis stand over the list in its group, each destination in its cell with its zone beneath, the duration in the figure face - »–« until flight times are measured -; a click chooses the destination into the foot, »Fliegen« takes it, »Schließen« closes, and the player's gold stands in the status line. The window is at least 300 draft pixels wide and grows with its longest destination or zone, so every name can be read whole (K0968); its destination column at least as wide as »Steinkrallengipfel« needs, at the owner's word; its price column is only as wide as its dearest flight, so duration and price stand close at the right and the destination takes the room (K0969).
 
--- {K1163} {K1154} {K1146} {K1138} {K1136} {K0969} {K0968} {K0909} {K0871} {K0839} {K0838} {K0836} {K0835} {K0830} {K0831}
+-- {K1198} {K1163} {K1154} {K1146} {K1138} {K1136} {K0969} {K0968} {K0909} {K0871} {K0839} {K0838} {K0836} {K0835} {K0830} {K0831}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -40,17 +40,17 @@ end
 
 local function render_route(row)
     if not (row and row.item) then return end
-    VGA.RouteLine.update(window.route, { map = read_map(), places = read_route_places(row.item.index) })
+    VGA.RouteLine.update(window.route, { map = read_map() or false, places = read_route_places(row.item.index) })
 end
 
 local function render_route_gone()
-    VGA.RouteLine.update(window.route, { map = read_map(), places = {} })
+    VGA.RouteLine.update(window.route, { map = read_map() or false, places = {} })
 end
 
 local function render_chosen(row)
     if not row.item then return end
     window.chosen = row.item
-    VGA.RouteLine.update(window.route, { map = read_map(), places = read_route_places(row.item.index) })
+    VGA.RouteLine.update(window.route, { map = read_map() or false, places = read_route_places(row.item.index) })
     addon.update_taxi()
 end
 
@@ -59,7 +59,7 @@ local function render_taken()
 end
 
 local function render_route_kept()
-    if window.chosen then VGA.RouteLine.update(window.route, { map = read_map(), places = read_route_places(window.chosen.index) }) else render_route_gone() end
+    if window.chosen then VGA.RouteLine.update(window.route, { map = read_map() or false, places = read_route_places(window.chosen.index) }) else render_route_gone() end
 end
 
 local function create_row(parent)

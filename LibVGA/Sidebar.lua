@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's sidebar as manual/view/vga-settings-apple.html draws it (K0565), in the way of the macOS System Settings: a column at the dialog's left on a faintly lighter ground, its entries in groups, each group under a small quiet heading in capitals, a last group set apart by a thin line without a heading; an entry a small picture and its word, the column as wide as its widest word needs with the same room after the word as before the picture (K0566), the chosen one on a gold rounded ground with dark ink, the others quiet, lighter under the mouse; a count at an entry's right, quiet, red as an alert, dark on the chosen; entries that can be hidden, a group without one shown losing its heading (K0632); the column as wide as its fixed entries and a count's room need, never as wide as a free entry's word - a saved search's name -, a word too long ending in »…«, so no content changes a dialog's size (K0637). The chosen entry keeps its word's size, only bolder (K0627). Its look - the gold rounded ground, the dark bold word - is LibVGA's one look for whatever is chosen or active (K0778). An object of its own since K1136: VGA.Sidebar.create(parent, plan) with groups and on_choose, update with chosen, update_entry with title, shown, count and alert, read_width, read_height.
 
--- {K1163} {K1152} {K1136} {K0778} {K0565} {K0566} {K0627} {K0632} {K0637}
+-- {K1198} {K1163} {K1152} {K1136} {K0778} {K0565} {K0566} {K0627} {K0632} {K0637}
 
 local VGA = LibVGA
 VGA.Sidebar = {}
@@ -169,10 +169,14 @@ local function update_entry_place(sidebar, entry, top, pad, height, icon)
     return top + height + 2
 end
 
+local function update_chosen_key(sidebar, chosen)
+    sidebar.chosen = chosen
+end
+
 VGA.Sidebar.PLAN = {
     { "groups", "table" },
     { "on_choose", "function" },
-    { "chosen", "string" },
+    { "chosen", "string", update_chosen_key },
     { "title", "string" },
     { "shown", "boolean" },
     { "count", "number|false" },
@@ -183,8 +187,7 @@ function VGA.Sidebar.read_height(sidebar)
     return sidebar.height or 0
 end
 
-function VGA.Sidebar.update(sidebar, plan)
-    sidebar.chosen = plan and plan.chosen or sidebar.chosen
+local function update_laid(sidebar)
     local pad, height, icon = VGA.Scale.read_size(-2), VGA.Scale.read_size(3), VGA.Scale.read_size(0)
     local top = pad
     for _, made in ipairs(sidebar.groups) do
@@ -198,4 +201,9 @@ function VGA.Sidebar.update(sidebar, plan)
     sidebar.edge:SetPoint("BOTTOMRIGHT")
     sidebar.edge:SetWidth(1)
     sidebar.height = top + pad
+end
+
+function VGA.Sidebar.update(sidebar, plan)
+    VGA.Plan.update(sidebar, plan, VGA.Sidebar.PLAN)
+    update_laid(sidebar)
 end

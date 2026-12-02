@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's frame in the tooltip's look, its rim and ground down to nothing, its place kept with both its own point and the screen's it is measured from - a frame that grows, as the quest tracker, always by its upper corner on its side of the screen, so it grows down and towards the middle, a place kept otherwise moved once to that corner -, so it stands after a reload exactly where it was let go, fixed but in the edit mode - its own and Blizzard's, whose start and end it follows; while arranging, the handles stand above every element of the game's own; its own, begun by »Anordnen …«, shows a large »Fertig« in VGA's orange in the middle of the screen that ends it; a widget let go is placed freely or, as the settings say, on a grid of eight by eight pixels. A frame that grows towards the middle may keep its place by its outer corner, the upper right on the right half of the screen. Two, six and fifteen seconds after entering the world every placed frame is checked against its saved place and set back where it stands elsewhere, each drift written down for finding its cause, marked where setting it back changes nothing because the screen's edge holds the frame. A place is kept from the nearest edges: the screen is cut into nine fields - corners, edges, middle - and a frame keeps its distance to the edges of its field, the middle to the middle, the distance kept in the owner's screen units and grown or shrunk with the screen like every size, so on another screen it stands in the same relation; a place kept the old way, from the lower left corner, is turned once into the new. A frame that grows from its outer top corner - the quest tracker - is set by that corner whenever it is placed: a place saved by another point, as older layouts and profiles keep, is turned into the top corner at once (K0546), so the frame never moves as it grows or shrinks. A frame may name when its place holds (frame.place_when): while it does not, its saved place is not laid and its handle not shown under »Anordnen«, and its owner places it - the bars above the widget stand on it in a fixed form and move freely only in the free one (K1073); VGA.Place.update lays one frame's place. Made and changed by a plan since K1146 (VGA.Frame.create(plan), VGA.Frame.update(frame) and update(frame, plan)); the placing, once in this file, stands in Place.lua.
 
--- {K1163} {K1147} {K1146} {K1132} {K1073} {K0791} {K0258} {K0299} {K0330} {K0334} {K0383} {K0426} {K0430} {K0446} {K0448} {K0546}
+-- {K1198} {K1163} {K1147} {K1146} {K1132} {K1073} {K0791} {K0258} {K0299} {K0330} {K0334} {K0383} {K0426} {K0430} {K0446} {K0448} {K0546}
 
 local VGA = LibVGA
 VGA.Frame = {}
@@ -15,6 +15,7 @@ local function create_frame(plan)
     frame.edge = VGA.Surface.create(frame, { layer = "BACKGROUND", level = 1 })
     frame.ground = VGA.Surface.create(frame, { layer = "BACKGROUND", level = 2 })
     frame.corner = VGA.Corner.create(frame, { large = false })
+    frame.vga_frame = {}
     return frame
 end
 
@@ -44,7 +45,8 @@ local function read_head_font(frame, kind)
     return VGA.Face.read_font(kind)
 end
 
-local function update_head(frame, title, note, width)
+local function update_head(frame, title)
+    local note, width = frame.vga_frame.plan.note, frame.vga_frame.plan.width
     local draft = VGA.Scale.read_draft_size
     local side, mark, gap = draft(HEAD_SIDE), draft(HEAD_MARK), draft(HEAD_GAP)
     local top = draft(frame.head_plan.top or 0) + draft(HEAD_TOP)
@@ -71,8 +73,8 @@ local function create_foot(frame)
     frame.foot_figure = VGA.Text.create(frame, { kind = "figures_small", colour = colours.quiet })
 end
 
-local function update_foot(frame, note, figure)
-    local shown = note ~= false
+local function update_foot(frame, note)
+    local shown, figure = note ~= false, frame.vga_frame.plan.figure
     frame.foot_height = 0
     frame.foot:SetShown(shown)
     frame.foot_figure:SetShown(shown)
@@ -113,11 +115,11 @@ VGA.Frame.PLAN = {
     { "template", "string" },
     { "head", "table" },
     { "foot", "boolean" },
-    { "fixed", "number" },
-    { "title", "string" },
+    { "fixed", "number", update_ground },
+    { "title", "string", update_head },
     { "note", "string" },
     { "width", "number" },
-    { "foot_note", "string|false" },
+    { "foot_note", "string|false", update_foot },
     { "figure", "string" },
 }
 
@@ -138,7 +140,6 @@ end
 
 function VGA.Frame.update(frame, plan)
     if not plan then return update_ground(frame) end
-    if plan.fixed then update_ground(frame, plan.fixed) end
-    if plan.title then update_head(frame, plan.title, plan.note, plan.width) end
-    if plan.foot_note ~= nil then update_foot(frame, plan.foot_note, plan.figure) end
+    VGA.Plan.update_kept(frame.vga_frame, plan, VGA.Frame.PLAN)
+    VGA.Plan.update(frame, plan, VGA.Frame.PLAN)
 end

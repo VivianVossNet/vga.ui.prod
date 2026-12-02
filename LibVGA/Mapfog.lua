@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's map hatching as the owner chose it (K0812): a fine diagonal hatch, white lines one pixel wide sixteen apart (Media/Map/Hatch), over a darkened ground, laid on LibVGA's map canvas over everything outside the rectangle its owner names - the zone in view -, in four bands round it, none where no rectangle is named. The unexplored inside a zone takes the same hatch once the game's explored pieces or vga.ui's own data name it (K0815).
 
--- {K1155} {K1154} {K0815} {K0812}
+-- {K1198} {K1155} {K1154} {K0815} {K0812}
 
 local VGA = LibVGA
 VGA.MapFog = {}
@@ -56,7 +56,8 @@ local function read_boxes(fog, rect)
 end
 
 function VGA.MapFog.update(fog, plan)
-    local rect = plan and plan.rect
+    VGA.Plan.update_kept(fog, plan, VGA.MapFog.PLAN)
+    local rect = fog.plan.rect
     local boxes = rect and read_boxes(fog, rect)
     for index, band in ipairs(fog.bands) do update_band(fog, band, boxes and boxes[index] or { 0, 0, 0, 0 }) end
 end

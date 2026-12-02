@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's slot page, a meta-object (K0860, K1017): the slots of one container laid as the game's bank lays a tab - so many to a row, rows beneath, all the same size and gap - in a frame of its own on a page; its owner makes the slots, whatever they are - the game's own item buttons for the bank at the bank (VGA.ContainerSlot.create), LibVGA's cells for the bank kept from the last visit (VGA.Cell.create) - and hands them over, the page lays them and gives back its size. Made by VGA.SlotPage.create(page, plan) - plan.columns, plan.cell and plan.gap in draft pixels -, laid by VGA.SlotPage.update(page, { cells = cells }), its width read by VGA.SlotPage.read_width(plan). One task: lay a container's slots.
 
--- {K1143} {K1142} {K1017} {K0894}
+-- {K1198} {K1143} {K1142} {K1017} {K0894}
 
 local VGA = LibVGA
 VGA.SlotPage = {}
@@ -35,14 +35,16 @@ VGA.SlotPage.PLAN = {
 }
 
 function VGA.SlotPage.create(page, plan)
-    page.slot_plan = plan
+    page.slot_plan, page.vga_slotpage = plan, {}
     page.slots = CreateFrame("Frame", nil, page)
     page.slots_grid = VGA.Grid.create(page.slots, { columns = read_columns(plan), gap = plan.gap, row = plan.cell, row_gap = plan.gap, y = "top" })
     return page.slots
 end
 
-function VGA.SlotPage.update(page, laid)
-    local cells = laid.cells
+function VGA.SlotPage.update(page, plan)
+    VGA.Plan.update_kept(page.vga_slotpage, plan, VGA.SlotPage.PLAN)
+    local cells = page.vga_slotpage.plan.cells
+    if not cells then return end
     local size = VGA.Scale.read_draft_size(page.slot_plan.cell)
     for _, cell in ipairs(cells) do
         cell:SetSize(size, size)

@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's chevron of a creature's kind, a meta-object made once (K1080): the picture Media/Chevron in the kind's colour - silver for a rare, gold for a rare elite, an elite and a world boss, as the nameplates first drew it (K0590) - over its black shade a pixel larger all round, sized by one measure, a font's size or the plates' base: its width 1.05 times it, its height 0.75. The nameplates set it beside the level; the toast of a rare creature before its name. A kind without a colour hides it. Read as text (VGA.Chevron.read_text) it is one inline picture, Media/ChevronText - the chevron white over its own black rim, so the kind's tint leaves the rim black -, as large as the object beside a face of that size, carried after a quest's name in the tracker and the talk where the quest is elite (K1094). Asked for »dungeon«, it is the same gold chevron in a strong glow of the portal's blue, Media/ChevronDungeon, untinted, its chevron as large as the elite's (K1095). Asked for »ice«, it is ice blue, #b4dcf2, the rare toast's own colour (K1098).
 
--- {K1142} {K1098} {K1095} {K1094} {K1080} {K0590}
+-- {K1198} {K1142} {K1098} {K1095} {K1094} {K1080} {K0590}
 
 local VGA = LibVGA
 VGA.Chevron = {}
@@ -48,7 +48,9 @@ function VGA.Chevron.create(parent)
 end
 
 function VGA.Chevron.update(chevron, plan)
-    local kind, size = plan.kind, plan.size
+    VGA.Plan.update_kept(chevron, plan, VGA.Chevron.PLAN)
+    local kind, size = chevron.plan.kind, chevron.plan.size
+    if not size then return end
     local colour = COLOURS[kind]
     local width, height = math.floor(size * WIDE + 0.5), math.floor(size * HIGH + 0.5)
     chevron:SetShown(colour ~= nil)

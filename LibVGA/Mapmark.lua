@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's map mark, a sign on LibVGA's map canvas as the owner's own pictures draw them (LibVGA/Media/Map, K0813) and the cartographer's draft sizes them (manual/view/vga-map-signs.html, K0809): 18 draft pixels at the world's zoom, 24 at a continent's, 32 at a zone's, scaled by the chosen size; a hit area of at least 24 draft pixels around it; a card in LibVGA's tooltip look on hover - its first line the title in gold, the others beneath -; a click handed to its item; the player's sign turned by the facing; places - quests to take, flight masters, vendors, repair, barbers, the auction house, inns, class and profession trainers - at three quarters of that size (K0825; before half, K0822), the quests in the quest view keeping it whole (VGA.MapMark.read_scale, K0822); marks given way by their layer when they crowd - the player above the party, the party above quests, quests above the rest. A layer of marks is laid by VGA.MapMark.update_all from its owner's items - kind, place in the plane, card, facing, what a click does -, its marks pooled, the unused hidden (K0815). Every sign is drawn from the owner's vaulted Grok set (LibVGA/Media/Sign, K0923, K0924) - the gold »!« to take a quest, the silver one for a low one, the gold and silver »?«, the gryphon gold or silver, the hearthstone, the coins, the anvil, the new barber, auction, dungeon, raid, boat, zeppelin, the pin tinted VGA's orange (K0812); the party a flat white circle with a gently vaulted edge, tinted in its member's class colour, at 0.85 of the other signs' size (K0962, K0964); the quests all in gold, the places - merchant, repair, inn, barber, auction, trainers under the book - in silver, so the quests stand out, flight masters and boats green, a flight master not yet learnt silver (K0928); a quest the game shows grey, far below the player, gold at half strength, one above the player's level grey at half strength, so it reads as not yet to be had (K0946); the merchant in a light gold and the trainers in a light blue, a little stronger than at first (K0930, K0931), the repair's anvil a light copper as a forge's fire; the bank the temple, mailbox, stable and battle master the owner's own signs, reagents and food and drink the merchant's coins (K0952); the inn always above a merchant, beneath the quests (K0955) -, the player as the orange arrow; a kind the set lacks still from LibVGA/Media/Map. It is LibVGA's layer of map signs for both maps (K0925): a surface places a sign through its own reckoning of a point (VGA.MapMark.create_sign_surface, the minimap's), the world map's canvas through its view (VGA.MapCanvas.read_mark_point), and either shows a sign only while its picture lies wholly inside (K0915); a surface may name which kinds it shows at all (read_kind_shown) - the minimap by the game's own tracking filters (K0951). The player's corpse is the owner's tombstone in dark grey with its cross glowing gold, untinted (K0978), above every sign but the party's and the player's (Corpse, K0977). The minimap's rim pointer is the flat gold triangle (Heading, K0980); VGA.MapMark.update_at sets a mark at a pixel point of its canvas, for a mark its user places itself; VGA.MapMark.update_turned sizes and turns a mark without setting its picture again, for a mark turned every frame (K0986).
 
--- {K1165} {K1163} {K1155} {K1154} {K0986} {K0980} {K0978} {K0977} {K0964} {K0962} {K0955} {K0952} {K0951} {K0946} {K0931} {K0930} {K0928} {K0925} {K0924} {K0923} {K0825} {K0822} {K0815} {K0813} {K0809}
+-- {K1198} {K1165} {K1163} {K1155} {K1154} {K0986} {K0980} {K0978} {K0977} {K0964} {K0962} {K0955} {K0952} {K0951} {K0946} {K0931} {K0930} {K0928} {K0925} {K0924} {K0923} {K0825} {K0822} {K0815} {K0813} {K0809}
 
 local VGA = LibVGA
 VGA.MapMark = {}
@@ -86,7 +86,8 @@ local function read_class_colour(kind)
     return { colour.r, colour.g, colour.b }
 end
 
-local function update_mark_picture(picture, kind)
+local function update_mark_picture(mark, kind)
+    local picture = mark.picture
     local party = kind:sub(1, #PARTY) == PARTY
     local sign = SIGNS[party and PARTY or kind]
     picture:SetTexture(VGA.MEDIA .. (sign and "Sign\\" .. sign or "Map\\" .. kind))
@@ -105,7 +106,7 @@ function VGA.MapMark.update_turned(mark, size, facing)
 end
 
 function update_look(mark, kind, size, facing)
-    update_mark_picture(mark.picture, kind)
+    update_mark_picture(mark, kind)
     VGA.MapMark.update_turned(mark, size, facing)
 end
 
@@ -115,16 +116,32 @@ function VGA.MapMark.update_at(mark, x, y)
     mark:SetPoint("CENTER", mark.canvas, "TOPLEFT", x, -y)
 end
 
+local function update_size(mark, size)
+    VGA.MapMark.update_turned(mark, size, mark.facing)
+end
+
+local function update_facing(mark, facing)
+    VGA.MapMark.update_turned(mark, mark.size, facing or nil)
+end
+
+local function update_x(mark, x)
+    mark.x = x
+    if mark.y then VGA.MapMark.update_at(mark, x, mark.y) end
+end
+
+local function update_y(mark, y)
+    mark.y = y
+    if mark.x then VGA.MapMark.update_at(mark, mark.x, y) end
+end
+
 VGA.MapMark.PLAN = {
-    { "kind", "string" },
-    { "size", "number" },
-    { "facing", "number" },
-    { "x", "number" },
-    { "y", "number" },
+    { "kind", "string", update_mark_picture },
+    { "size", "number", update_size },
+    { "facing", "number|false", update_facing },
+    { "x", "number", update_x },
+    { "y", "number", update_y },
 }
 
 function VGA.MapMark.update(mark, plan)
-    if plan.kind then update_mark_picture(mark.picture, plan.kind) end
-    if plan.size then VGA.MapMark.update_turned(mark, plan.size, plan.facing) elseif plan.facing then VGA.MapMark.update_turned(mark, mark.size, plan.facing) end
-    if plan.x or plan.y then VGA.MapMark.update_at(mark, plan.x or mark.x, plan.y or mark.y) end
+    VGA.Plan.update(mark, plan, VGA.MapMark.PLAN)
 end

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's debug log, what the debug console shows (K0919): it gathers, always, the Lua errors of every addon and of the game - by an error handler of its own laid before the one it found, which is still called, so Tinkerbox's and the game's own go on -, the actions the game blocked or forbade, the faults LibVGA catches itself (VGA.Safely.update) and the messages of tests (VGA.Debug.render); entries alike in kind, source and text - memory addresses reckoned out - are one entry with a counter, its first and last time and its detail; each knows its source - the first addon in its path or its stack that is neither the game's own nor this log's handler, so an error the game raises for an addon's code names that addon; the game where there is none; LibVGA; a test (K0970). It tells its listeners whenever an entry is written, and counts the errors and blocked actions not yet seen - messages never - until the console is opened, and keeps every entry new until it is closed again. One task: gather what the console shows. Errors and blocked actions are kept across sessions for the account (LibVGAAccount.debug_log): written at logout, the newest two hundred of the last seven days, each with its count and its first and last time as dates, and read back at login with what was still unseen, so the badge counts it again; a time of an earlier day reads its date; tests stay with their session; »Leeren« clears the kept ones too (K0988). A value that comes secret - a message, a source, a detail, an error's text, a blocked action's name - is never read: asked issecretvalue first, it is written as »geheimer Wert« in the player's language (K1169); on 28 November 2026 a probe's secret text had made the log itself fault 84 times.
+-- Scope: LibVGA's debug log, what the debug console shows (K0919): it gathers, always, the Lua errors of every addon and of the game - by an error handler of its own laid before the one it found, which is still called, so Tinkerbox's and the game's own go on -, the actions the game blocked or forbade, the faults LibVGA catches itself (VGA.Safely.update) and the messages of tests (VGA.Debug.render); entries alike in kind, source and text - memory addresses reckoned out - are one entry with a counter, its first and last time and its detail; each knows its source - the first addon in its path or its stack that is neither the game's own nor this log's handler, so an error the game raises for an addon's code names that addon; the game where there is none; LibVGA; a test (K0970). It tells its listeners whenever an entry is written, and counts the errors and blocked actions not yet seen - messages never - until the console is opened, and keeps every entry new until it is closed again. One task: gather what the console shows. Errors and blocked actions are kept across sessions for the account (VGA.Account, debug_log): written at logout, the newest two hundred of the last seven days, each with its count and its first and last time as dates, and read back at login with what was still unseen, so the badge counts it again; a time of an earlier day reads its date; tests stay with their session; »Leeren« clears the kept ones too (K0988). A value that comes secret - a message, a source, a detail, an error's text, a blocked action's name - is never read: asked issecretvalue first, it is written as »geheimer Wert« in the player's language (K1169); on 28 November 2026 a probe's secret text had made the log itself fault 84 times.
 
--- {K1169} {K1160} {K1154} {K1125} {K0988} {K0970} {K0919}
+-- {K1195} {K1169} {K1160} {K1154} {K1125} {K0988} {K0970} {K0919}
 
 local VGA = LibVGA
 VGA.Debug = {}
@@ -77,12 +77,11 @@ function VGA.Debug.write_kept()
     for index = #kept, KEPT_MOST + 1, -1 do kept[index] = nil end
     local saved = {}
     for index, entry in ipairs(kept) do saved[index] = { kind = entry.kind, source = entry.source, text = entry.text, detail = entry.detail, count = entry.count, first_at = entry.first_at, at = entry.at, new = entry.new } end
-    LibVGAAccount = LibVGAAccount or {}
-    LibVGAAccount.debug_log = { entries = saved, unseen = unseen }
+    VGA.Account.write("debug_log", { entries = saved, unseen = unseen })
 end
 
 function VGA.Debug.update_restored()
-    local saved = LibVGAAccount and LibVGAAccount.debug_log
+    local saved = VGA.Account.read("debug_log")
     if not saved then return end
     local since = time() - KEPT_DAYS * DAY
     for _, kept in ipairs(saved.entries or {}) do
@@ -130,7 +129,7 @@ end
 
 function VGA.Debug.write_cleared()
     entries, keyed, unseen = {}, {}, 0
-    if LibVGAAccount then LibVGAAccount.debug_log = nil end
+    VGA.Account.write("debug_log", nil)
     VGA.DebugListener.update_all()
 end
 

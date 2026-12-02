@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's tooltip block, as the accepted catalogue names it (manual/view/vga-catalogue.html, K0775) after the grid's draft (manual/view/vga-grid.html, K0736): the room our parts take in one of the game's tooltips - a head above the game's lines, a foot below them - kept so that no line of the game's ever lies under ours and no room stays empty. Both are kept through the tooltip's bottom padding, added to whatever the game itself sets and laid again whenever the game reckons its padding anew, the tooltip shows or its size changes - the game sizes a tooltip only after its lines are written, so a foot laid by the tooltip's width is laid again with the final one (K0904); the head's room is made by moving the game's first line down by the head's height, its other lines following it, never by the top padding, which the game drops (K0780). Cleared with the tooltip, the padding and the first line go back. Its owner names a part's height and, where it lays its own pieces in the foot, what lays them, told the game's own bottom padding each time. The foot holds several owners' pieces stacked in a fixed order, each a layer of its own with a rank - the lowest rank highest, nearest the game's lines - and a height; each is told how far above the tooltip's bottom its pieces begin, the game's padding and the layers beneath added, or names a frame of its own that the block lays there across the tooltip, for its owner to fill by LibVGA's grid (VGA.TooltipBlock.update_foot, K0900): the pinned badge above vga.auctions' accordions.
 
--- {K1163} {K1152} {K1151} {K0904} {K0900} {K0780} {K0744} {K0754} {K0775} {K0736}
+-- {K1198} {K1163} {K1152} {K1151} {K0904} {K0900} {K0780} {K0744} {K0754} {K0775} {K0736}
 
 local VGA = LibVGA
 VGA.TooltipBlock = {}
@@ -96,18 +96,26 @@ function VGA.TooltipBlock.create(tip)
     return blocks[tip]
 end
 
+local function update_part_height(block, height)
+    block[block.plan.part] = height
+end
+
+local function update_part_layer(block, lay)
+    block.layers[block.plan.part] = lay
+end
+
 VGA.TooltipBlock.PLAN = {
     { "part", "string" },
     { "rank", "number" },
-    { "height", "number" },
-    { "lay", "function" },
+    { "height", "number", update_part_height },
+    { "lay", "function", update_part_layer },
     { "frame", "frame" },
 }
 
 function VGA.TooltipBlock.update(tip, plan)
     local block = VGA.TooltipBlock.create(tip)
-    if plan.height ~= nil then block[plan.part] = plan.height end
-    if plan.lay ~= nil then block.layers[plan.part] = plan.lay end
+    VGA.Plan.update_kept(block, plan, VGA.TooltipBlock.PLAN)
+    VGA.Plan.update(block, plan, VGA.TooltipBlock.PLAN)
     update_room(block)
 end
 

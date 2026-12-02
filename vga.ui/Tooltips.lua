@@ -2,12 +2,12 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: Blizzard's tooltips in LibVGA's tooltip skin (LibVGA/Tooltipskin.lua, K0795) - Blizzard's frame hidden, the rounded dark ground, the small gold corner -, laid whenever the game sets a tooltip's backdrop or shows it; the texts in the chosen face, the header bold.
 
--- {K1151} {K0795} {K0260} {K0340} {K0756} {K0758}
+-- {K1198} {K1151} {K0795} {K0260} {K0340} {K0756} {K0758}
 
 local VGA = LibVGA
 
 local function update_skin_safely(tip, _, embedded)
-    VGA.Safely.update("tooltip", VGA.Tooltip.update, tip, { embedded = embedded })
+    VGA.Safely.update("tooltip", VGA.Tooltip.update, tip, { embedded = embedded or false })
 end
 
 local function update_fonts()

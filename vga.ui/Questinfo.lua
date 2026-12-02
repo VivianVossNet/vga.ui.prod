@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's quest info window, for a maintainer alone (manual/view/vga-quest-info.html A, K1182, K1185): Shift and a left click on a quest in the tracker opens LibVGA's window with the quest's facts - its ID first, then its level, the map and the player's place, its kind, its objectives, its rewards as item IDs and money, its chain -, each one line, read from the game as it tells them and cut where too long; beneath them the newest note kept for this quest and how many there are, and an input for a new one. »Notiz speichern«, or Enter, keeps the note for the account under the quest's ID with the day, the map and the place (LibVGAAccount.quest_notes), never sent anywhere from here; »Ins Protokoll« writes the facts into LibVGA's debug log, where they can be marked and copied. Nothing opens without the maintainer's mode (VGA.Maintainer.check_on). A value that comes secret is written as »?«. A composition judged once and built as an object: one maker, one layer fed by a plan, holding no state of the tracker.
+-- Scope: vga.ui's quest info window, for a maintainer alone (manual/view/vga-quest-info.html A, K1182, K1185): Shift and a left click on a quest in the tracker opens LibVGA's window with the quest's facts - its ID first, then its level, the map and the player's place, its kind, its objectives, its rewards as item IDs and money, its chain -, each one line, read from the game as it tells them and cut where too long; beneath them the newest note kept for this quest and how many there are, and an input for a new one. »Notiz speichern«, or Enter, keeps the note for the account under the quest's ID with the day, the map and the place (VGA.Account's store quest_notes), never sent anywhere from here; »Ins Protokoll« writes the facts into LibVGA's debug log, where they can be marked and copied. Nothing opens without the maintainer's mode (VGA.Maintainer.check_on). A value that comes secret is written as »?«. A composition judged once and built as an object: one maker, one layer fed by a plan, holding no state of the tracker.
 
--- {K1185} {K1182}
+-- {K1198} {K1195} {K1185} {K1182}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -87,17 +87,15 @@ local function read_facts(id)
 end
 
 local function read_notes(id)
-    return LibVGAAccount and LibVGAAccount.quest_notes and LibVGAAccount.quest_notes[id] or {}
+    return VGA.Account.read_store("quest_notes")[id] or {}
 end
 
 function addon.write_quest_note(id, words)
     if not id or words == nil or words == "" then return end
     local map, x, y = read_place()
-    LibVGAAccount = LibVGAAccount or {}
-    LibVGAAccount.quest_notes = LibVGAAccount.quest_notes or {}
-    local notes = LibVGAAccount.quest_notes[id] or {}
+    local notes = read_notes(id)
     notes[#notes + 1] = { text = words, at = time(), map = map, x = type(x) == "number" and x or nil, y = type(y) == "number" and y or nil }
-    LibVGAAccount.quest_notes[id] = notes
+    VGA.Account.write_store("quest_notes", id, notes)
 end
 
 local function create_window(plan)
@@ -107,18 +105,16 @@ local function create_window(plan)
         { words = texts.quest_note_save, kind = "gold", on_click = plan.on_save },
     } })
     window.facts = {}
-    for index in ipairs(FACTS) do window.facts[index] = VGA.Text.create(window.body, { kind = "small", colour = colours.ink, across = "LEFT" }) end
+    for index in ipairs(FACTS) do window.facts[index] = VGA.Text.create(window.body, { kind = "small", colour = colours.ink, across = "LEFT", lines = 1 }) end
     window.heading = VGA.Text.create(window.body, { kind = "caption", colour = colours.quiet, across = "LEFT" })
-    window.newest = VGA.Text.create(window.body, { kind = "small", colour = colours.label, across = "LEFT" })
-    window.newest:SetWordWrap(true)
-    window.newest:SetMaxLines(NOTE_LINES)
+    window.newest = VGA.Text.create(window.body, { kind = "small", colour = colours.label, across = "LEFT", lines = NOTE_LINES })
     window.input = VGA.Input.create(window.body, { hint = texts.quest_note_hint, most = NOTE_MOST, on_enter = plan.on_save })
     window.grid = VGA.Grid.create(window.body, { columns = { "rest" }, padding = { SIDE, SIDE, SIDE, SIDE }, row = 0, row_gap = GAP, y = "top" })
     return window
 end
 
-local function update_notes(window, id, inner)
-    local texts, notes = VGA.TEXTS, read_notes(id)
+local function update_notes(window, notes, inner)
+    local texts = VGA.TEXTS
     local newest = notes[#notes]
     VGA.Text.update(window.heading, { words = VGA.Text.read_capitals(texts.quest_notes) .. (#notes > 0 and " · " .. #notes or ""), width = inner })
     VGA.Text.update(window.newest, { words = newest and (date("%d.%m.%Y", newest.at) .. " · " .. newest.text) or texts.quest_note_none, width = inner })
@@ -129,10 +125,9 @@ local function update_window(window, plan)
     local rows = {}
     for index, key in ipairs(FACTS) do
         VGA.Text.update(window.facts[index], { words = texts[key] .. ":  " .. plan.facts[index], width = inner })
-        window.facts[index]:SetWordWrap(false)
         rows[index] = { window.facts[index] }
     end
-    update_notes(window, plan.id, inner)
+    update_notes(window, plan.notes, inner)
     VGA.Input.update(window.input, { words = "", width = inner })
     for _, part in ipairs({ window.heading, window.newest, window.input }) do rows[#rows + 1] = { part } end
     VGA.Grid.update(window.grid, { rows = rows, width = VGA.Scale.read_draft_size(WIDTH), start = 0 })
@@ -152,6 +147,7 @@ local function render_saved()
     local words = shown.window.input:GetText()
     if not words or words:match("^%s*$") then return end
     addon.write_quest_note(shown.id, words:match("^%s*(.-)%s*$"))
+    shown.notes = read_notes(shown.id)
     update_window(shown.window, shown)
 end
 
@@ -168,8 +164,7 @@ function addon.render_quest_info(id)
     shown = shown or {}
     shown.window = shown.window or create_window({ on_log = render_logged_safely, on_save = render_saved_safely })
     shown.id, shown.title = id, C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id) or ""
-    shown.facts = read_facts(id)
+    shown.facts, shown.notes = read_facts(id), read_notes(id)
     update_window(shown.window, shown)
     shown.window:Show()
-    shown.window:Raise()
 end

@@ -1,12 +1,13 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the bank as last seen, as the accepted draft draws it (manual/view/vga-bank-view.html, A, K1017): at every visit to a bank and every change while there, the contents of each page vga.ui's bank shows (addon.read_bank_pages) are kept for the character (LibVGACharacter.bank_kept) - for each slot the item's link, picture, count and quality - with the time; a key in the stance keys' look - LibVGA's cell, the game's bank picture - made here for the work bar above the bars' widget, which places it (addon.create_bank_key, vga.ui/Workbar.lua, K1019, K1020), opens the kept bank in LibVGA's window with pages: in its sidebar each kept page under its name, on each LibVGA's slot page (VGA.SlotPage.create) of LibVGA's item cells, eight to a row as at the bank, each with its count and, under the mouse, the game's tooltip of its link, nothing to take or deposit; beneath the slots »Stand: … · zuletzt bei der Bank« with day and time; the player's gold in the status line. Before any visit the key is greyed, opens nothing, and its tooltip says to visit a bank once; after one its tooltip names when the bank was seen.
+-- Scope: the bank as last seen, as the accepted draft draws it (manual/view/vga-bank-view.html, A, K1017): at every visit to a bank and every change while there, the contents of each page vga.ui's bank shows (addon.read_bank_pages) are kept for the character (the settings' store bank_kept, the character's state, K1195) - for each slot the item's link, picture, count and quality - with the time; a key in the stance keys' look - LibVGA's cell, the game's bank picture - made here for the work bar above the bars' widget, which places it (addon.create_bank_key, vga.ui/Workbar.lua, K1019, K1020), opens the kept bank in LibVGA's window with pages: in its sidebar each kept page under its name, on each LibVGA's slot page (VGA.SlotPage.create) of LibVGA's item cells, eight to a row as at the bank, each with its count and, under the mouse, the game's tooltip of its link, nothing to take or deposit; beneath the slots »Stand: … · zuletzt bei der Bank« with day and time; the player's gold in the status line. Before any visit the key is greyed, opens nothing, and its tooltip says to visit a bank once; after one its tooltip names when the bank was seen.
 
--- {K1142} {K1138} {K1136} {K1019} {K1017}
+-- {K1195} {K1142} {K1138} {K1136} {K1019} {K1017}
 
 local _, addon = ...
 local VGA = LibVGA
 local colours = VGA.COLOURS
+VGA.Settings.create({ key = "bank_kept", state = true })
 local PAGES = 9
 local PICTURES = { "Interface\\Icons\\Achievement_GuildPerk_MobileBanking", "Interface\\Icons\\INV_Misc_Bag_10" }
 local window
@@ -14,7 +15,7 @@ local button
 local at_bank
 
 local function read_kept()
-    return LibVGACharacter and LibVGACharacter.bank_kept
+    return VGA.Settings.check_store("bank_kept") and VGA.Settings.read_store("bank_kept") or nil
 end
 
 local function read_item(bag, slot)
@@ -33,8 +34,8 @@ local function write_kept()
     if not (at_bank and addon.read_bank_pages) then return end
     local pages = {}
     for _, entry in ipairs(addon.read_bank_pages()) do pages[#pages + 1] = read_page(entry) end
-    LibVGACharacter = LibVGACharacter or {}
-    LibVGACharacter.bank_kept = { at = time(), pages = pages }
+    VGA.Settings.write_store("bank_kept", "at", time())
+    VGA.Settings.write_store("bank_kept", "pages", pages)
     addon.update_bank_kept_button()
 end
 

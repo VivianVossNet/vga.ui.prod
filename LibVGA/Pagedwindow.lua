@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's window with pages, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Fenster mit Seiten«, K0775) after the settings (manual/view/vga-settings-apple.html, K0565): LibVGA's dialog with its head, pin, close and, where named, its foot (K0783); at its left the menu bar, LibVGA's sidebar of groups and entries (K0565); at its right the chosen page under its title; one page shown at a time. Its user names the title, the groups, the pages - each a key, a title and the maker that fills it - and, where it must, what follows a choice, where its pages begin and how far they keep from the edges; it lays the window by VGA.PagedWindow.update with its width and, where not the tallest page's, its height; the settings and the auction window are made so (K0790). The page keeps the gap on its right as on its left, so a list's group and the controls above it end short of the window's edge (K0839). A window whose page holds content of a fixed width - a bank tab's slots - takes its width from it, VGA.PagedWindow.read_width(window, content), the sidebar, the gaps and the frame added, so the content never runs over the edge at any size (K0896).
 
--- {K1138} {K1136} {K0896} {K0839} {K0790} {K0565} {K0783} {K0775}
+-- {K1198} {K1138} {K1136} {K0896} {K0839} {K0790} {K0565} {K0783} {K0775}
 
 local VGA = LibVGA
 VGA.PagedWindow = {}
@@ -39,7 +39,7 @@ end
 
 function VGA.PagedWindow.create(plan)
     local window = VGA.Window.create(read_window_plan(plan))
-    window.vga_paged, window.plan = true, plan
+    window.vga_paged, window.plan, window.vga_pagedwindow = true, plan, {}
     create_pages(window, plan.pages)
     window.heading = VGA.Text.create(window.body, { kind = "title", colour = VGA.COLOURS.ink })
     local function render_page(_, key) update_page(window, key) end
@@ -72,7 +72,8 @@ function VGA.PagedWindow.read_width(window, content)
     return content + VGA.Sidebar.read_width(window.sidebar) + 2 * VGA.Scale.read_size(0) + 2 * VGA.Scale.read_size(-4)
 end
 
-local function update_laid(window, width, height)
+local function update_laid(window, width)
+    local height = window.vga_pagedwindow.plan.height or nil
     VGA.Window.update(window)
     local side, gap = VGA.Sidebar.read_width(window.sidebar), VGA.Scale.read_size(0)
     VGA.Sidebar.update(window.sidebar, { chosen = window.chosen })
@@ -130,15 +131,14 @@ VGA.PagedWindow.PLAN = {
     { "status", "boolean" },
     { "note", "string" },
     { "money", "boolean" },
-    { "width", "number" },
-    { "height", "number" },
-    { "page", "string" },
     { "chosen", "string", update_chosen },
     { "titles", "table", update_titles },
+    { "height", "number|false" },
+    { "width", "number", update_laid },
+    { "page", "string", update_page },
 }
 
 function VGA.PagedWindow.update(window, plan)
+    VGA.Plan.update_kept(window.vga_pagedwindow, plan, VGA.PagedWindow.PLAN)
     VGA.Plan.update(window, plan, VGA.PagedWindow.PLAN)
-    if plan.width then update_laid(window, plan.width, plan.height) end
-    if plan.page then update_page(window, plan.page) end
 end

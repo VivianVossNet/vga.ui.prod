@@ -2,9 +2,10 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: what disenchanting an item yields, after the accepted draft manual/view/vga-disenchant.html (K0752): weapons and armour of uncommon, rare and epic quality, by Forever's own item level bands (read from the game's data, build 1.60.1.71037) and, for what a band gives, the known table of Classic, unconfirmed for Forever - uncommon armour mostly dust, an uncommon weapon mostly essence, rare a shard, epic shards or a Nexus Crystal; each material with its amount and chance. vga.ui learns along: whenever the player disenchants, what came out is kept per band, account-wide, and from ten disenchantings of a band on, what was learned stands instead of the rule. The expected value is the materials' market values by amount and chance, none where a material has none. Shown only to a player who knows Enchanting (K0636).
 
--- {K0752} {K0636} {K0603}
+-- {K1195} {K0752} {K0636} {K0603}
 
 local _, addon = ...
+local VGA = LibVGA
 local SPELL = 13262
 local LEARNED_FROM = 10
 local WEAPON, ARMOUR = 2, 4
@@ -61,9 +62,8 @@ local function read_row(quality, level)
 end
 
 local function read_store()
-    LibVGAAccount = LibVGAAccount or {}
-    LibVGAAccount.disenchants = LibVGAAccount.disenchants or {}
-    return LibVGAAccount.disenchants
+    if not VGA.Account.check_store("disenchants") then VGA.Account.write("disenchants", {}) end
+    return VGA.Account.read_store("disenchants")
 end
 
 local function read_learned_yields(key)
@@ -154,5 +154,5 @@ if C_Container and C_Container.UseContainerItem then hooksecurefunc(C_Container,
 local events = CreateFrame("Frame")
 for _, name in ipairs({ "UNIT_SPELLCAST_SUCCEEDED", "LOOT_READY" }) do pcall(events.RegisterEvent, events, name) end
 events:SetScript("OnEvent", function(_, event, ...)
-    LibVGA.Safely.update("disenchant " .. event, update_event, event, ...)
+    VGA.Safely.update("disenchant " .. event, update_event, event, ...)
 end)

@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's ratio (K0789, K1146): a value against its most as two counters either side of a slash - »3 / 12« -, in one figure face. Its plan when made: kind, the face; update takes kind, value and most. Values that come secret are shown plain, unread, by the game's own formatting, and never reckoned with (chapter 16, R3.1).
 
--- {K1149} {K1146} {K0789}
+-- {K1198} {K1149} {K1146} {K0789}
 
 local VGA = LibVGA
 VGA.Ratio = {}
@@ -53,7 +53,7 @@ function VGA.Ratio.update_value(ratio, value, most)
 end
 
 VGA.Ratio.PLAN = {
-    { "kind", "string" },
+    { "kind", "string", update_kind },
 }
 
 function VGA.Ratio.read_kind(ratio)
@@ -61,5 +61,5 @@ function VGA.Ratio.read_kind(ratio)
 end
 
 function VGA.Ratio.update(ratio, plan)
-    if plan.kind then update_kind(ratio, plan.kind) end
+    VGA.Plan.update(ratio, plan, VGA.Ratio.PLAN)
 end

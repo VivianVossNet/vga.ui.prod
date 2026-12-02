@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's scrolling body, first built for the quest tracker (K0548) and lifted here as an element of its own (K0631): a scroll frame with its content, scrolled by the mouse wheel and by dragging a slender bar at the right in the way of macOS - a rounded thumb, white at a third of full strength, its length the share of the content in view, with no track behind it, shown only while the content is longer than the room, always the topmost layer, above every row and its ring (K0648); whoever uses it sets its room and the content's length, and may hear of every scroll (body.on_scroll). The list element (LibVGA/List.lua) brings it with it.
 
--- {K1136} {K0548} {K0631} {K0648}
+-- {K1198} {K1136} {K0548} {K0631} {K0648}
 
 local VGA = LibVGA
 VGA.Scroll = {}
@@ -83,21 +83,28 @@ function VGA.Scroll.create(parent)
     return body
 end
 
-VGA.Scroll.PLAN = {
-    { "width", "number" },
-    { "room", "number" },
-    { "length", "number" },
-    { "offset", "number" },
-}
+local function update_width(body, width)
+    body:SetWidth(width)
+    body.content:SetWidth(width)
+end
 
-local function update_laid(body, width, room, length)
-    body:SetSize(width, room)
-    body.content:SetSize(width, math.max(length, 1))
+local function update_room(body, room)
+    body:SetHeight(room)
+end
+
+local function update_length(body, length)
+    body.content:SetHeight(math.max(length, 1))
     body.length = length
     update_scrolled(body, body:GetVerticalScroll())
 end
 
+VGA.Scroll.PLAN = {
+    { "width", "number", update_width },
+    { "room", "number", update_room },
+    { "length", "number", update_length },
+    { "offset", "number", update_scrolled },
+}
+
 function VGA.Scroll.update(body, plan)
-    if plan.width then update_laid(body, plan.width, plan.room, plan.length) end
-    if plan.offset then update_scrolled(body, plan.offset) end
+    VGA.Plan.update(body, plan, VGA.Scroll.PLAN)
 end

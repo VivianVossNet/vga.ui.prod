@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's accordion label, first drawn for the quest tracker's zones (manual/view/vga-questzones.html, K0547) and lifted here (K0633) for the item tooltip's Auktionen and Entzaubern (manual/view/vga-tooltip.html, K0604): a thin line above, a chevron pointing right when closed and down when open - none where the label cannot be opened, as in the plain item tooltip, the word then at the chevron's place (K0752) -, the word in small capitals and a figure or money at the right, all in VGA's orange but the money in the ink; twenty-six draft pixels high, with eight draft pixels of room before the line and eight more after it by default, so a separator never sits tight against the lines around it (K0671).
 
--- {K1163} {K1146} {K0837} {K0789} {K0752} {K0547} {K0633} {K0671}
+-- {K1198} {K1163} {K1146} {K0837} {K0789} {K0752} {K0547} {K0633} {K0671}
 
 local VGA = LibVGA
 VGA.Accordion = {}
@@ -35,11 +35,13 @@ VGA.Accordion.PLAN = {
     { "open", "boolean" },
     { "width", "number" },
     { "count", "any" },
-    { "copper", "number" },
+    { "copper", "number|false" },
 }
 
 function VGA.Accordion.update(label, plan)
-    local word, open, width, count, copper = plan.word, plan.open, plan.width, plan.count, plan.copper
+    VGA.Plan.update_kept(label, plan, VGA.Accordion.PLAN)
+    local word, open, width, count, copper = label.plan.word, label.plan.open, label.plan.width, label.plan.count, label.plan.copper
+    if not width then return end
     local pad, height, chevron = VGA.Scale.read_draft_size(12), VGA.Accordion.read_height(), VGA.Scale.read_draft_size(CHEVRON)
     local margin = VGA.Scale.read_draft_size(MARGIN)
     local middle = -margin / 2
@@ -61,9 +63,9 @@ function VGA.Accordion.update(label, plan)
     label.count:SetText(count or "")
     label.count:ClearAllPoints()
     label.count:SetPoint("RIGHT", label, "RIGHT", -pad, middle)
-    label.money:SetShown(copper ~= nil)
+    label.money:SetShown(copper and true or false)
     if copper then
-        VGA.Money.update(label.money, { copper = copper or 0 })
+        VGA.Money.update(label.money, { copper = copper })
         label.money:ClearAllPoints()
         label.money:SetPoint("RIGHT", label, "RIGHT", -pad, middle)
     end

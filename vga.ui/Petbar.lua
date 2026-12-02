@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's own pet bar: ten protected keys of our own on the pet's actions, dressed as the main bar's keys - rounded, a black line, the icon cropped, edged as the bags' slots - three pixels with gently rounded corners over the icon, the slot's grey, gold while an action is on or casts by itself -, bound to the player's own pet keys, a click taken on press and on release, as the game's setting to act on key down asks; shown while there is a pet with a bar; standing four pixels above the main bar's widget - in the forms of one and two rows the four minibars stand side by side above the bars' widget, stance, pet, emotes, work, the outer two at its edges and the pet and emote bars between them so that every gap is the same at every scale, at least eight draft pixels, else the pet bar stands centred one row above the other three (addon.read_minibar_place, K1078); in the free form first left of the first bar, eight draft pixels above the stance bar, its right edge 32 from the first bar as the stance bar's (update_loose_place, K1079); its own place reckoned as if a pet were there, so a pet called in combat finds its place, the emote bar making room even in combat - , at the bars' scale, free to be placed in the edit mode. Blizzard's pet bar is put away; nothing protected is moved in a fight. Each key shows the game's tooltip of its action (K0726).
 
--- {K1175} {K1159} {K1146} {K1142} {K1079} {K1078} {K0781} {K0377} {K0726}
+-- {K1198} {K1175} {K1159} {K1146} {K1142} {K1079} {K1078} {K0781} {K0377} {K0726}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -37,14 +37,10 @@ local function update_keys()
     for index, key in ipairs(petbar.keys) do VGA.Safely.update("pet key", update_key, key, index) end
 end
 
-local function check_loose()
-    return addon.bars ~= nil and addon.bars.read_loose()
-end
-
 local function update_layout()
     local size, gap = read_draft(30), read_draft(3)
     for _, key in ipairs(petbar.keys) do VGA.Cell.update(key, { size = size }) end
-    VGA.Minibar.update(petbar, { keys = petbar.keys, size = size, gap = gap, direction = check_loose() and VGA.Settings.read("petbar_way") or "right" })
+    VGA.Minibar.update(petbar, { keys = petbar.keys, size = size, gap = gap, direction = addon.bars.read_loose() and VGA.Settings.read("petbar_way") or "right" })
 end
 
 local function update_loose_place(scale)
@@ -59,7 +55,7 @@ local function update_place()
     if not widget or not widget:GetLeft() then return end
     local scale = VGAActionBar and VGAActionBar:GetScale() or 1
     petbar:SetScale(scale)
-    if check_loose() then return update_loose_place(scale) end
+    if addon.bars.read_loose() then return update_loose_place(scale) end
     if VGA.Place.read_kept("petbar") then return end
     petbar:ClearAllPoints()
     petbar:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", addon.read_minibar_place("VGAPetbar"))

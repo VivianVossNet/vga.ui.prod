@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's slim progress as the accepted draft draws .bar (manual/view/vga-auctions.html, K0632): four draft pixels high, fully rounded, a grey track and the done share in gold over it.
 
--- {K1146} {K0632}
+-- {K1198} {K1146} {K0632}
 
 local VGA = LibVGA
 VGA.Progress = {}
@@ -25,7 +25,9 @@ VGA.Progress.PLAN = {
 }
 
 function VGA.Progress.update(progress, plan)
-    local share, width = plan.share, plan.width
+    VGA.Plan.update_kept(progress, plan, VGA.Progress.PLAN)
+    local share, width = progress.plan.share or 0, progress.plan.width
+    if not width then return end
     local height = math.max(2, VGA.Scale.read_draft_size(HEIGHT))
     progress:SetSize(width, height)
     progress.done:SetWidth(math.max(height, width * math.min(math.max(share, 0), 1)))

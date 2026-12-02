@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's swing light (K0881, K1154; before in Shimmer.lua): a white line that walks once round an action key's rim in the time until the next auto attack or shot, and begins anew where its owner hands it the next time. VGA.SwingRun.create(frame, { thickness }) makes it, VGA.SwingRun.update(run, { seconds, read_next }) starts it - seconds that come secret or are no number are passed over -, VGA.SwingRun.update(run, { stopped = true }) ends it.
 
--- {K1163} {K1154} {K0881}
+-- {K1198} {K1163} {K1154} {K0881}
 
 local VGA = LibVGA
 VGA.SwingRun = {}
@@ -74,19 +74,24 @@ function render_run(run, seconds, read_next)
     update_swing_run_share(run)
 end
 
-local function update_stopped(run)
+local function update_started(run, seconds)
+    render_run(run, seconds, run.plan.read_next)
+end
+
+local function update_stopped(run, stopped)
+    if not stopped then return end
     run:SetScript("OnUpdate", nil)
     run:Hide()
 end
 
 VGA.SwingRun.PLAN = {
     { "thickness", "number" },
-    { "seconds", "any" },
-    { "read_next", "function" },
-    { "stopped", "boolean" },
+    { "read_next", "function|false" },
+    { "seconds", "any", update_started },
+    { "stopped", "boolean", update_stopped },
 }
 
 function VGA.SwingRun.update(run, plan)
-    if plan.stopped then return update_stopped(run) end
-    render_run(run, plan.seconds, plan.read_next)
+    VGA.Plan.update_kept(run, plan, VGA.SwingRun.PLAN)
+    VGA.Plan.update(run, plan, VGA.SwingRun.PLAN)
 end

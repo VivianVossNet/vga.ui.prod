@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: the item tooltip fixed into a window, as the accepted draft draws it (manual/view/vga-tooltip.html, K0604) after Crusader Kings III: while an item's tooltip shows and the mouse stands still, a small grey figure at its upper right counts the seconds down - 5, 4, 3, 2, 1 - (K0759); at the end of the seconds the settings choose - Aus or 1 to 5, five by default, on the tab Komfort; Aus fixes no tooltip by waiting, the middle mouse button still does (K0796) - the tooltip becomes a window of LibVGA's dialog laid so that the item's lines stay exactly where the tooltip showed them, the tooltip's own frame and gold corner gone (K0756): »Gegenstand« in the head with LibVGA's dialog pin and the close - every new window starts free, to be dragged where it is wanted, pinned it holds its place (K0764) -, the game's lines of the item beneath, and LibVGA's accordions »AUKTIONEN« and »ENTZAUBERN« with their chevrons, opened and closed by a click - the auctions with the history graph of thirty days, market value, lowest now, the seven days' trend as a chip and the basis; disenchanting with each material's amount, chance and market value, the expected value and the basis (K0752). The middle mouse button fixes at once; nothing is fixed in a fight. A window not pinned goes a second after the mouse leaves it; a pinned one stays until closed (K0753).
 
--- {K1159} {K1151} {K1146} {K1138} {K1136} {K0802} {K0796} {K0789} {K0753} {K0764} {K0759} {K0756} {K0604} {K0752}
+-- {K1198} {K1159} {K1151} {K1146} {K1138} {K1136} {K0802} {K0796} {K0789} {K0753} {K0764} {K0759} {K0756} {K0604} {K0752}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -144,7 +144,7 @@ end
 local function update_section(label, word, copper, top, width, fill)
     local open = check_open(label.key)
     local height = VGA.Accordion.read_height()
-    VGA.Accordion.update(label, { word = VGA.Text.read_capitals(word), open = open, width = width, count = copper == nil and "–" or nil, copper = copper })
+    VGA.Accordion.update(label, { word = VGA.Text.read_capitals(word), open = open, width = width, count = copper == nil and "–" or false, copper = copper or false })
     label:ClearAllPoints()
     label:SetPoint("TOPLEFT", 0, -top)
     label:Show()
@@ -210,7 +210,7 @@ local function create_window()
     VGA.Window.update(window, { pin = TIP_PIN })
     window.lines = CreateFrame("GameTooltip", "VGATipWindowLines", window.body, "GameTooltipTemplate")
     window.lines.vga_window = true
-    VGA.Tooltip.update(window.lines, { bare = true })
+    VGA.Tooltip.update(window.lines, { bare = true, embedded = false })
     window.lines:SetScript("OnSizeChanged", function() VGA.Safely.update("tip window size", addon.update_tip_window) end)
     window.auctions = create_section("auctions")
     window.auctions.fold.graph = VGA.Graph.create(window.auctions.fold)
@@ -227,7 +227,7 @@ local function render_window(link)
     VGA.Window.update(window)
     window.lines:SetOwner(window, "ANCHOR_NONE")
     window.lines:SetHyperlink(link)
-    VGA.Tooltip.update(window.lines, { bare = true })
+    VGA.Tooltip.update(window.lines, { bare = true, embedded = false })
     window.lines:Show()
     window:ClearAllPoints()
     local inner, head = VGA.Scale.read_size(-4), VGA.Scale.read_size(4)

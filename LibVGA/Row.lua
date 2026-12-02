@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's settings row (K0565, K0794, K1035, K1092, K1129): one line of a page - its label, the place of its control, its hairline and its applied tick. Made by one maker from a plan: label, kind (plain; heading, in capitals with a fieldset's lines; wide, for a row of pictures), a note beneath the label in the small quiet face, a stripe before both in a colour of its user's, four draft pixels wide and ten clear of the label, a tip shown in the game's tooltip under the mouse with the label in white above it, and its control - the control's object and that control's own plan, which the row hands on and knows nothing more of. How a control stands in a row the control says itself, by its constant IN_ROW: "fill" stands at the column's left and takes the column's width, "left" stands there at its own width, "fit" stands at the right and counts for the column, none stands at the right and does not; a control that keeps room of its own at its right says so by read_room, in place of the tick's (K1134). A row asked for a preview carries LibVGA's eye before its control. update changes what a plan names - label, enabled, active (LibVGA's mark of the active row), members (the rows a heading's fieldset holds), when (whether the row shows), quiet (the label in the quiet ink), part (a control of the page's own, a frame the row then lays as its control, K1134) - and, told its column, lays its own parts; the rows of a page are placed by VGA.RowList. Every row but a heading keeps the room of the applied tick at its right, so a setting shows its tick when applied and nothing moves.
 
--- {K1163} {K1134} {K1133} {K1130} {K1129} {K1092} {K1035} {K0794} {K0779} {K0721} {K0565}
+-- {K1198} {K1163} {K1134} {K1133} {K1130} {K1129} {K1092} {K1035} {K0794} {K0779} {K0721} {K0565}
 
 local VGA = LibVGA
 VGA.Row = {}
@@ -91,27 +91,6 @@ local function update_when(row, when)
     row.when = when
 end
 
-VGA.Row.PLAN = {
-    { "label", "string", update_label },
-    { "kind", "string" },
-    { "note", "string" },
-    { "stripe", "colour" },
-    { "tip", "string" },
-    { "control", "table" },
-    { "plan", "table" },
-    { "on_preview", "function" },
-    { "part", "frame", update_part },
-    { "quiet", "boolean", update_quiet },
-    { "enabled", "boolean", update_enabled },
-    { "active", "boolean", update_active },
-    { "members", "table", update_members },
-    { "when", "function", update_when },
-    { "column", "number" },
-    { "inset", "number" },
-    { "width", "number" },
-    { "last", "frame" },
-}
-
 function VGA.Row.create(parent, plan)
     local row, heading = CreateFrame("Frame", nil, parent), plan.kind == "heading"
     row.kind = plan.kind
@@ -173,7 +152,8 @@ local function update_row_tick(row, pad)
     return VGA.Tick.read_room() + VGA.Scale.read_draft_size(TICK_GAP)
 end
 
-local function update_control_wide(row, pad, plan)
+local function update_control_wide(row, pad)
+    local plan = row.plan
     local width = plan.width
     row.control:ClearAllPoints()
     row.control:SetPoint("LEFT", row, "LEFT", pad, 0)
@@ -194,11 +174,11 @@ local function update_control_placed(row, pad, tick, column)
     row.eye:SetPoint("RIGHT", control, "LEFT", -pad / 2, 0)
 end
 
-local function update_control(row, pad, plan)
+local function update_control(row, pad)
     local tick = update_row_tick(row, pad)
     if not row.control then return end
-    if row.kind == "wide" then return update_control_wide(row, pad, plan) end
-    update_control_placed(row, pad, tick, plan.column)
+    if row.kind == "wide" then return update_control_wide(row, pad) end
+    update_control_placed(row, pad, tick, row.plan.column)
 end
 
 local function update_row_look(row, left)
@@ -230,16 +210,37 @@ local function update_line(row, pad)
     row.line:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -pad, 0)
 end
 
-local function update_laid(row, plan)
+local function update_laid(row)
     local pad = VGA.Scale.read_size(0)
     local half = math.floor(pad / 2 + 0.5)
-    if plan.last then update_fieldset(row, plan.last, half) end
+    if row.plan.last then update_fieldset(row, row.plan.last, half) end
     update_row_label(row, pad, half)
-    update_control(row, pad, plan)
+    update_control(row, pad)
     update_line(row, pad)
 end
 
+VGA.Row.PLAN = {
+    { "label", "string", update_label },
+    { "kind", "string" },
+    { "note", "string" },
+    { "stripe", "colour" },
+    { "tip", "string" },
+    { "control", "table" },
+    { "plan", "table" },
+    { "on_preview", "function" },
+    { "part", "frame", update_part },
+    { "quiet", "boolean", update_quiet },
+    { "enabled", "boolean", update_enabled },
+    { "active", "boolean", update_active },
+    { "members", "table", update_members },
+    { "when", "function", update_when },
+    { "inset", "number" },
+    { "width", "number" },
+    { "last", "frame|false" },
+    { "column", "number", update_laid },
+}
+
 function VGA.Row.update(row, plan)
+    VGA.Plan.update_kept(row, plan, VGA.Row.PLAN)
     VGA.Plan.update(row, plan, VGA.Row.PLAN)
-    if plan.column then update_laid(row, plan) end
 end

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The settings' tab »Taschen«: the bags' size - small, normal, large -, and the order the bags show their items in: as they lie - the game's own places, the default -; by value, rising or falling, a stack counted at what it sells for; or by type, the type worth most in all first, within it the dearest first; the empty slots always last when sorted. The loot's moment after a quick loot, 0, 1 or 2 seconds, one by default (K0906). Only the view is sorted; no item is moved in the bags. Whatever the order, the fixed items stand at its end, after the empty slots - or, chosen on the page Komfort, at its start (the setting bag_pins_place) -: the player's own pins first, in the order pinned (LibVGAAccount.bag_pins, by item number), then the tools of the professions as Forever knows them (measured, K0898), the hearthstone the very last - mirrored at the start, the hearthstone the very first. The hearthstone and the tools are always fixed; the player adds or removes only items of their own (addon.write_bag_pin).
+-- Scope: The settings' tab »Taschen«: the bags' size - small, normal, large -, and the order the bags show their items in: as they lie - the game's own places, the default -; by value, rising or falling, a stack counted at what it sells for; or by type, the type worth most in all first, within it the dearest first; the empty slots always last when sorted. The loot's moment after a quick loot, 0, 1 or 2 seconds, one by default (K0906). Only the view is sorted; no item is moved in the bags. Whatever the order, the fixed items stand at its end, after the empty slots - or, chosen on the page Komfort, at its start (the setting bag_pins_place) -: the player's own pins first, in the order pinned (VGA.Account's store bag_pins, by item number), then the tools of the professions as Forever knows them (measured, K0898), the hearthstone the very last - mirrored at the start, the hearthstone the very first. The hearthstone and the tools are always fixed; the player adds or removes only items of their own (addon.write_bag_pin).
 
--- {K1159} {K1132} {K1129} {K0906} {K0898} {K0414} {K0415}
+-- {K1195} {K1159} {K1132} {K1129} {K0906} {K0898} {K0414} {K0415}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -56,7 +56,7 @@ function addon.read_bag_order()
 end
 
 local function read_pin_ranks()
-    local ranks, own = {}, LibVGAAccount.bag_pins or {}
+    local ranks, own = {}, VGA.Account.read_store("bag_pins")
     for index, id in ipairs(own) do ranks[id] = index end
     for index, id in ipairs(FIXED) do ranks[id] = #own + index end
     return ranks
@@ -75,8 +75,8 @@ end
 
 function addon.write_bag_pin(id)
     if addon.check_bag_pin_fixed(id) then return end
-    LibVGAAccount.bag_pins = LibVGAAccount.bag_pins or {}
-    local own = LibVGAAccount.bag_pins
+    local own = VGA.Account.read_store("bag_pins")
+    VGA.Account.write("bag_pins", own)
     for index, pinned in ipairs(own) do
         if pinned == id then return table.remove(own, index) end
     end

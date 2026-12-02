@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: The settings' tab »Leisten« as the accepted drafts order it (manual/view/vga-settings.html, vga-settings-one.html): the form as three picture tiles - Eine Reihe, Zwei Reihen, Frei -, under Eine Reihe the number of bars; a row 1 to 8 choosing a bar, and beneath it, in a fieldset named after it, that bar's own settings - Anzeigen, Tasten je Reihe as pictures of the shape, Größe, Hintergrund -, what the form fixes for bars 1 to 3 greyed with its fixed value; under Frei the game menu and the bag bar as widgets; a bar's gold corner choosing it. Its settings rows with a popup, pictures or a slider are LibVGA's (VGA.Row.create_popup, VGA.Row.create_pictures, VGA.Row.create_slider, K0872). The form's last rows switch the emote bar on or off, on by default (»Emote-Leiste«, K1071), and, in the free form only, the stance and work bars (»Haltungsleiste«, »Arbeitsleiste«, K1073).
 
--- {K1175} {K1163} {K1159} {K1154} {K1134} {K1130} {K1129} {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
+-- {K1198} {K1175} {K1163} {K1159} {K1154} {K1134} {K1130} {K1129} {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -103,7 +103,6 @@ local function write_ground_reset()
 end
 
 local function write_form(_, index)
-    page.count:SetShown(index == 1)
     VGA.Settings.write("mainbar_form", FORMS[index])
     addon.update_bar_bindings()
     update_bar_rows()
@@ -165,8 +164,7 @@ local function create_form_rows(texts)
     local labels, pictures = { texts.one_row, texts.two_rows, texts.free }, {}
     for index, rects in ipairs(FORM_PICTURES) do pictures[index] = { box = FORM_BOX, rects = rects, label = labels[index] } end
     local form = VGA.Row.create(page, { label = "", kind = "wide", control = VGA.PictureChoice, plan = { items = pictures, chosen = read_form_index(), on_choose = write_form, kind = "tile" } })
-    page.count = VGA.Row.create(page, { label = texts.bars, control = VGA.Choice, plan = { labels = { texts.count_two, texts.count_three }, chosen = VGA.Settings.read("mainbar_count") == "two" and 1 or 2, on_choose = write_count } })
-    page.count:SetShown(read_form_index() == 1)
+    page.count = VGA.Row.create(page, { label = texts.bars, when = addon.bars.read_one_row, control = VGA.Choice, plan = { labels = { texts.count_two, texts.count_three }, chosen = VGA.Settings.read("mainbar_count") == "two" and 1 or 2, on_choose = write_count } })
     page.end_left = create_end_row(texts, texts.end_left, "bar_end_left")
     page.end_right = create_end_row(texts, texts.end_right, "bar_end_right")
     page.menu_icons = VGA.Row.create(page, { label = texts.menu_icons, control = VGA.Choice, plan = { labels = { texts.game_pictures, texts.vga_icons }, chosen = VGA.Settings.read("menu_icons") == "ours" and 2 or 1, on_choose = write_menu_icons } })

@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's round cell (K0793, K1142): a cell with a rounded ground and a fine ring, gold while lit - the minimap's buttons, the quest items' box -, where asked with a picture of its own under a rounded mask; and the portrait, a disc with a black rim and a band, gold while lit, silver else, as the talk shows who speaks. Its plan when made: frame, name, template, picture, portrait; update takes lit, alpha - named, the whole cell is laid, its ground at that alpha - and masked, a picture to round under the cell's mask.
 
--- {K1163} {K1143} {K1142} {K0793}
+-- {K1198} {K1163} {K1143} {K1142} {K0793}
 
 local VGA = LibVGA
 VGA.RoundCell = {}
@@ -81,8 +81,15 @@ local function update_round(cell, lit, alpha)
     cell.icon:SetPoint("BOTTOMRIGHT", -inset, inset)
 end
 
-local function update_ring(cell, lit)
+local function update_lit(cell, lit)
+    cell.lit = lit
+    if cell.band then return update_portrait(cell, lit) end
     VGA.Ring.update(cell.ring, { thickness = 1, colour = lit and colours.gold or colours.metal_top, alpha = 1, rounding = false })
+end
+
+local function update_alpha(cell, alpha)
+    if cell.band then return update_portrait(cell, cell.lit) end
+    update_round(cell, cell.lit, alpha)
 end
 
 VGA.RoundCell.PLAN = {
@@ -91,9 +98,9 @@ VGA.RoundCell.PLAN = {
     { "template", "string" },
     { "picture", "boolean" },
     { "portrait", "boolean" },
-    { "lit", "boolean" },
-    { "alpha", "number" },
-    { "masked", "frame" },
+    { "masked", "frame", update_mask },
+    { "lit", "boolean", update_lit },
+    { "alpha", "number", update_alpha },
 }
 
 function VGA.RoundCell.create(parent, plan)
@@ -101,10 +108,5 @@ function VGA.RoundCell.create(parent, plan)
 end
 
 function VGA.RoundCell.update(cell, plan)
-    if plan.masked then update_mask(cell, plan.masked) end
-    if plan.lit ~= nil then cell.lit = plan.lit end
-    if plan.lit == nil and not plan.alpha then return end
-    if cell.band then return update_portrait(cell, cell.lit) end
-    if plan.alpha then return update_round(cell, cell.lit, plan.alpha) end
-    update_ring(cell, cell.lit)
+    VGA.Plan.update(cell, plan, VGA.RoundCell.PLAN)
 end

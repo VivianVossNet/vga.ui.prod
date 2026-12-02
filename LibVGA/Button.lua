@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's buttons as the accepted draft draws them (manual/view/vga-settings.html, .button): gold for the one action a page offers - »Anordnen …« -, large and in VGA's orange, the mark's, for »Fertig«, which ends arranging, plain metal for the way elsewhere - »Alle Einstellungen …« -, and a quiet red word for what cannot be taken back - »Alles zurücksetzen …«, which asks once before it acts. Every button answers a press: while held its face turns darker, its light at the bottom, and its word sinks a pixel (K0638). A button whose action cannot be done now is shown off - the metal face at half strength, its word in the quiet ink, taking no click (VGA.Button.update with enabled, K0683).
 
--- {K1128} {K1125} {K0383} {K0638} {K0683}
+-- {K1197} {K1128} {K1125} {K0383} {K0638} {K0683}
 
 local VGA = LibVGA
 VGA.Button = {}
@@ -69,6 +69,7 @@ end
 
 VGA.Button.PLAN = {
     { "kind", "string" },
+    { "template", "string" },
     { "on_click", "function" },
     { "words", "string", update_words },
     { "ask", "string|false", update_ask },
@@ -98,7 +99,7 @@ local function render_clicked(button)
 end
 
 function VGA.Button.create(parent, plan)
-    local button = CreateFrame("Button", nil, parent)
+    local button = CreateFrame("Button", nil, parent, plan.template)
     button.kind, button.on_click = plan.kind, plan.on_click
     button.edge = VGA.Surface.create(button, { layer = "BACKGROUND", level = 0 })
     button.face = VGA.Surface.create(button, { layer = "BACKGROUND", level = 1 })
@@ -107,7 +108,7 @@ function VGA.Button.create(parent, plan)
     button:SetScript("OnMouseDown", update_pressed)
     button:SetScript("OnMouseUp", update_released)
     button:SetScript("OnHide", update_released)
-    button:SetScript("OnClick", render_clicked)
+    if not plan.template then button:SetScript("OnClick", render_clicked) end
     VGA.Plan.update(button, plan, VGA.Button.PLAN)
     return button
 end

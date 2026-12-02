@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's tooltip skin, as the accepted template draws .vt-tip (manual/view/vga-template.css, K0340) and the catalogue names it (K0775): a game tooltip's own frame hidden, a rounded dark ground at a fixed 0.95 inside a black line and a grey rim, the small gold corner; embedded tooltips left as they are; a tooltip laid bare inside a window of ours - the fixed item tooltip's lines - without any frame or corner (K0756), each piece of the skin's surfaces hidden on its own (K0758). Moved here from vga.ui's Tooltips.lua, which only hooks the game's tooltips to it (K0795).
 
--- {K1163} {K1152} {K1151} {K0795} {K0340} {K0756} {K0758} {K0775}
+-- {K1198} {K1163} {K1152} {K1151} {K0795} {K0340} {K0756} {K0758} {K0775}
 
 local VGA = LibVGA
 VGA.Tooltip = {}
@@ -60,12 +60,15 @@ local function update_skin(tip, embedded)
     skin.corner:SetPoint("TOPRIGHT", tip, "TOPRIGHT", -VGA.Scale.read_size(-6), -VGA.Scale.read_size(-6))
 end
 
+local function update_bare_kept(tip, bare)
+    tip.vga_bare = bare or nil
+end
+
 VGA.Tooltip.PLAN = {
-    { "bare", "boolean" },
-    { "embedded", "boolean" },
+    { "bare", "boolean", update_bare_kept },
+    { "embedded", "boolean", update_skin },
 }
 
 function VGA.Tooltip.update(tip, plan)
-    if plan.bare ~= nil then tip.vga_bare = plan.bare or nil end
-    update_skin(tip, plan.embedded)
+    VGA.Plan.update(tip, plan, VGA.Tooltip.PLAN)
 end

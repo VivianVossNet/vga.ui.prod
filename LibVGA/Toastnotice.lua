@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: the toast's form »notice« (K1102, K1104), one of its two forms, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Toast«, K0772, K0775) and manual/view/vga-toast-colours.html colours it: the boxed notice of quests, rest, mail, bags, trade, gear, PvP, duels, the character's rise and every other - a picture at its left, its head word in small gold capitals, its line beneath and a second where one is given, each broken over as many lines as its words need, never cut off, only the head kept to one line (K1022); on the dark ground as opaque as »Hintergrund« says (K1062), tinted a tenth in its kind's colour (K1065), in a fine line - its rim and the black outline round it rings with nothing inside (VGA.Surface.create_ring with a rounding, K1064) -, its corners parallel to its gold corner's arc (K1051), 360 wide; LibVGA's green tick at its right for a thing done, its room kept in every notice (K1039, K1042); the ornament above and beneath where its user asks (plan.ornate, K1037). Its parts lie on a frame of their own, its picture, words and tick on one above it, so the ground never lies over the words (K1102). Changing it changes nothing of the banner (LibVGA/Toastbanner.lua). One task: the boxed notice.
 
--- {K1163} {K1152} {K1151} {K1143} {K1142} {K1104} {K1102} {K1065} {K1064} {K1062} {K1051} {K1042} {K1039} {K1037} {K1034} {K1033} {K1022} {K0794} {K0775} {K0772}
+-- {K1198} {K1163} {K1152} {K1151} {K1143} {K1142} {K1104} {K1102} {K1065} {K1064} {K1062} {K1051} {K1042} {K1039} {K1037} {K1034} {K1033} {K1022} {K0794} {K0775} {K0772}
 
 local VGA = LibVGA
 VGA.ToastNotice = {}
@@ -44,7 +44,7 @@ function VGA.ToastNotice.create(toast)
 end
 
 local function update_line(text, kind, words, across)
-    VGA.Text.update(text, { kind = kind, across = across, width = 0, words = words or "", shown = words ~= nil })
+    VGA.Text.update(text, { kind = kind, across = across, width = 0, words = words or "", shown = words and true or false })
 end
 
 local function update_ring_place(place, toast, out)
@@ -64,13 +64,14 @@ local function update_frame(notice, toast, rim)
     VGA.Surface.update(notice.tint, { inset = 0, radius = radius, top = rim, bottom = rim, alpha = TINT })
 end
 
-local function update_tick(notice, toast, plan, pad)
+local function update_tick(notice, toast, pad)
     notice.tick:ClearAllPoints()
     notice.tick:SetPoint("RIGHT", toast, "RIGHT", -pad, 0)
-    VGA.Tick.update(notice.tick, { kept = plan.done and true or false })
+    VGA.Tick.update(notice.tick, { kept = notice.plan.done and true or false })
 end
 
-local function update_words(notice, toast, plan, left, room)
+local function update_words(notice, toast, left, room)
+    local plan = notice.plan
     update_line(notice.head, "caption", plan.head and VGA.Text.read_capitals(plan.head) or nil, "LEFT")
     update_line(notice.line, "body", plan.line, "LEFT")
     notice.line:SetTextColor(unpack(plan.tinted and VGA.Toast.read_rim(plan.kind) or colours.ink))
@@ -88,20 +89,21 @@ local function update_words(notice, toast, plan, left, room)
 end
 
 function VGA.ToastNotice.update(notice, plan)
-    local toast = notice.frame:GetParent()
+    VGA.Plan.update_kept(notice, plan, VGA.ToastNotice.PLAN)
+    local toast, kept = notice.frame:GetParent(), notice.plan
     local draft = VGA.Scale.read_draft_size
     local width, pad, picture = draft(WIDTH), draft(PAD), draft(PICTURE)
-    update_frame(notice, toast, VGA.Toast.read_rim(plan.kind))
-    notice.picture:SetTexture(plan.picture or VGA.MEDIA .. "Mark")
+    update_frame(notice, toast, VGA.Toast.read_rim(kept.kind))
+    notice.picture:SetTexture(kept.picture or VGA.MEDIA .. "Mark")
     notice.picture:SetSize(picture, picture)
     notice.picture:ClearAllPoints()
     notice.picture:SetPoint("LEFT", toast, "LEFT", pad, 0)
-    update_tick(notice, toast, plan, pad)
+    update_tick(notice, toast, pad)
     local left = pad + picture + draft(10)
-    local bottom = update_words(notice, toast, plan, left, width - 2 * pad - picture - 2 * draft(10) - VGA.Tick.read_room())
+    local bottom = update_words(notice, toast, left, width - 2 * pad - picture - 2 * draft(10) - VGA.Tick.read_room())
     toast:SetSize(width, math.max(picture + 2 * pad, bottom + pad))
     VGA.Corner.update(notice.corner)
-    VGA.Ornaments.update(notice.ornaments, { around = toast, shown = plan.ornate == true, colour = VGA.Toast.read_rim(plan.kind), away = CLEAR })
+    VGA.Ornaments.update(notice.ornaments, { around = toast, shown = kept.ornate == true, colour = VGA.Toast.read_rim(kept.kind), away = CLEAR })
     notice.around = VGA.Ornaments.read_room(notice.ornaments)
 end
 

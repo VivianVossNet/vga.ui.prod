@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's item row, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Liste mit Kopf und Gegenstandszeile«, K0775) after the auction house's rows (manual/view/vga-auctions.html .results .r; K0632): a row of LibVGA's list showing one item - its picture 26 draft pixels square at the row's left, veiled where the player cannot use it (VGA.Unusable.create), its name beside it in LibVGA's one quality colour - rare and epic a shade brighter so they read on the dark ground (K0700) -, held to its column and ended in »…«; a row that can be chosen is a button and, chosen, lies on a faint gold ground in a fine gold ring. The item's tooltip opens only over its picture and its name, following the pointer sixteen pixels to its right and thirty-two above it (VGA.ItemRow.update_tip_owner, K0787), never over the rest of the row, so the row's other parts stay usable (VGA.ItemRow.create_hover, K0786). A row may show its picture in a cell - the ground, the edge in the item's quality colour from uncommon up, else the slot's grey, the count at its lower right (plan.cell) - and a second, quiet line under the name (item.sub), the name then bold, as the windows of the game's figures draw them (K0836). Its user fills the columns after the name and says what hovering and clicking do (K0785). VGA.Item.read_quality_colour is every item name's colour. The comparison tooltips the game hangs beside an item row's tooltip - »Ausgerüstet«, at a merchant shown at once - end with it at its bottom, on the side the game chose, so they too stay above the pointer and the rows beneath stay readable (K0842). A row may carry a tag after its name - a chip with a picture and a word (item.tag, K0848), or LibVGA's sign (VGA.Sign.create, K0857), its word as its tooltip and a click on it the row's, as the merchant's answer in the talk carries the gold anvil for »Reparatur« (item.tag.sign, K0855) -, the name giving way to it. A row asked for more lines (item.lines) breaks its name over up to that many, ending only the last in »…«, and VGA.ItemRow.read_height gives the height that holds it, six draft pixels above and below, never less than the row's own (K0866). A row given a click is a button, and a row asked to (plan.lit) lies on a faint gold ground while the mouse is over it, its tooltip's part too; its cell rims a quest item in gold with a small gold question mark at its lower left (item.quest, VGA.Cell.create_quest), a fixed item with the two blue rounded corners of the bags (item.pinned, VGA.Cell.create_pinned, K0901), its second line may take a colour of its own (item.sub_colour), money stands in its name's place in LibVGA's money, bold (item.money, in copper), and a row taken is greyed - the cell's picture, edge, count and mark without colour and darkened, the name, its second line and the money in LibVGA's grey - in its place, as the loot's rows show it (item.taken, manual/view/vga-loot.html C, K0874). The row owns its item's tooltip (K0911): its user only names how the game fills it (plan.tip(line, tip), true where it filled it - SetMerchantItem, SetQuestItem, SetTrainerService and their kin), and the row sets its owner, shows it over picture and name and hides it on leaving, alike in every list; a row whose picture is to be veiled red though the game has no item to ask is told so (item.unusable, K0933); the veil lies on the frame that holds the picture - the cell where there is one -, never beneath it (K0934); a row of a list that is only shown, not chosen from, is told so (item.choosable = false) and then takes no click and shows no choice, its tooltip kept, as the rewards of a quest offered. The game keeps SetPropagateMouseClicks for its own code in a fight (a protected function); a row made in a fight passes its hover's click on to the row itself instead, as on a client without it (K0993).
 
--- {K1166} {K1164} {K1147} {K1146} {K1142} {K1129} {K0993} {K0934} {K0933} {K0911} {K0901} {K0874} {K0866} {K0857} {K0855} {K0848} {K0842} {K0836} {K0787} {K0786} {K0785} {K0700} {K0632} {K0775}
+-- {K1198} {K1166} {K1164} {K1147} {K1146} {K1142} {K1129} {K0993} {K0934} {K0933} {K0911} {K0901} {K0874} {K0866} {K0857} {K0855} {K0848} {K0842} {K0836} {K0787} {K0786} {K0785} {K0700} {K0632} {K0775}
 
 local VGA = LibVGA
 VGA.ItemRow = {}
@@ -82,20 +82,6 @@ local function render_tip_hidden()
     GameTooltip:Hide()
 end
 
-VGA.ItemRow.PLAN = {
-    { "choosable", "boolean" },
-    { "lit", "boolean" },
-    { "cell", "boolean" },
-    { "tip", "any" },
-    { "on_click", "function" },
-    { "on_enter", "function" },
-    { "on_leave", "function" },
-    { "item", "table" },
-    { "left", "number" },
-    { "right", "number" },
-    { "chosen", "boolean" },
-}
-
 function VGA.ItemRow.create(parent, plan)
     local line = CreateFrame((plan.choosable or plan.on_click) and "Button" or "Frame", nil, parent)
     line:EnableMouse(true)
@@ -159,8 +145,7 @@ end
 
 local function update_words(line, item, holder, gap, width)
     local colour = item.taken and colours.greyed or VGA.Item.read_quality_colour(item.quality)
-    line.name:SetWordWrap((item.lines or 1) > 1)
-    line.name:SetMaxLines(item.lines or 1)
+    VGA.Text.update(line.name, { lines = item.lines or 1 })
     line.name:SetText(item.money and "" or item.name)
     line.name:SetTextColor(colour[1], colour[2], colour[3], 1)
     line.name:ClearAllPoints()
@@ -185,7 +170,7 @@ end
 local function read_tag(line, tag)
     if tag.sign then
         line.sign = line.sign or VGA.Sign.create(line, { on_click = render_sign_clicked })
-        VGA.Sign.update(line.sign, { name = tag.sign, colour = tag.colour, word = tag.word })
+        VGA.Sign.update(line.sign, { name = tag.sign, colour = tag.colour or false, word = tag.word or false })
         return line.sign
     end
     line.tag = line.tag or VGA.Chip.create(line)
@@ -224,7 +209,7 @@ local function update_laid(line)
     local size, gap = VGA.Scale.read_draft_size(ICON), VGA.Scale.read_size(-4)
     line.icon:SetTexture(item.icon)
     update_picture_taken(line.icon, item.taken)
-    VGA.Unusable.update(line.unusable, { item = item.id, unusable = item.unusable })
+    VGA.Unusable.update(line.unusable, { item = item.id or false, unusable = item.unusable })
     if line.SetEnabled then line:SetEnabled(item.choosable ~= false) end
     local holder = line.cell or line.icon
     holder:SetSize(size, size)
@@ -251,8 +236,21 @@ local function update_chosen(line, chosen)
     VGA.Ring.update(line.ring, { thickness = 1, colour = colours.gold, alpha = chosen and 1 or 0, rounding = false })
 end
 
+VGA.ItemRow.PLAN = {
+    { "choosable", "boolean" },
+    { "lit", "boolean" },
+    { "cell", "boolean" },
+    { "tip", "any" },
+    { "on_click", "function" },
+    { "on_enter", "function" },
+    { "on_leave", "function" },
+    { "left", "number" },
+    { "right", "number" },
+    { "chosen", "boolean", update_chosen },
+    { "item", "table", update_laid },
+}
+
 function VGA.ItemRow.update(line, plan)
     VGA.Plan.update_kept(line, plan, VGA.ItemRow.PLAN)
-    if plan.chosen ~= nil then update_chosen(line, plan.chosen) end
-    if plan.item or plan.left or plan.right then update_laid(line) end
+    VGA.Plan.update(line, plan, VGA.ItemRow.PLAN)
 end

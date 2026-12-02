@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's debug row, one entry of the debug console as the accepted draft draws it (manual/view/vga-debug.html B, K0919): a button thirty draft pixels high on a faint ground of its kind - red for an error, a muted gold for a blocked action, none for a message -, a chevron pointing right, down when open, a small disc of its kind with »!« or »i«, the text in a light shade of its kind ended in »…«, its source quiet beside it, the counter as LibVGA's chip of its kind and the time last seen; a gold stroke at its left while it is new. Open, beneath it, the whole text and its stack in a field of its own in LibVGA's input skin, laid above the detail's ground so its frame shows (K0920), that can be read and marked but not changed, the first and last time beneath and »Markieren«, which marks the field for Ctrl+C. Its owner gives it the entry and the width and hears a click; it gives back its height. One task: show one entry.
 
--- {K1163} {K1154} {K0920} {K0919}
+-- {K1198} {K1163} {K1154} {K0920} {K0919}
 
 local VGA = LibVGA
 VGA.DebugRow = {}
@@ -149,7 +149,9 @@ local function update_detail(row, entry, width)
 end
 
 function VGA.DebugRow.update(row, plan)
-    local entry, width = plan.entry, plan.width
+    VGA.Plan.update_kept(row, plan, VGA.DebugRow.PLAN)
+    local entry, width = row.plan.entry, row.plan.width
+    if not entry then return end
     row.entry = entry
     local look = KINDS[entry.kind] or KINDS.test
     update_parts(row, width)

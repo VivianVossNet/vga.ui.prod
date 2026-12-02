@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's history graph as the accepted draft draws it (manual/view/vga-auctions.html, K0603, K0617), built of the game's lines the way the experience bar's tooltip draws its graphs: bars along the foot for a quantity, a band between two series - the day's lowest and median - drawn smooth as trapezoids from day to day, and lines for series, solid or dashed in true dashes of four draft pixels and gaps of three along their length, as the draft draws them (K0640); the values scaled between the lowest and the highest shown, the band's included, so nothing is drawn outside the graph, which clips its pieces too, the bars to the lower third; an optional note in its middle where there is too little to draw (K0628) - then none of the few real values is drawn, only a faint sample graph behind the note, so nothing looks broken and the player sees what is to come (K0634).
 
--- {K1146} {K0617} {K0628} {K0634} {K0640}
+-- {K1198} {K1146} {K0617} {K0628} {K0634} {K0640}
 
 local VGA = LibVGA
 VGA.Graph = {}
@@ -147,7 +147,9 @@ VGA.Graph.PLAN = {
 }
 
 function VGA.Graph.update(graph, plan)
-    local data, width, height = plan.data, plan.width, plan.height
+    VGA.Plan.update_kept(graph, plan, VGA.Graph.PLAN)
+    local data, width, height = graph.plan.data, graph.plan.width, graph.plan.height
+    if not data then return end
     local note = data.note
     if note then data = read_sample(data) end
     graph:SetSize(width, height)

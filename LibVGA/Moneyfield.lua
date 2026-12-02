@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's money field as the accepted draft draws .input.money (manual/view/vga-auctions.html, K0632): one dark rounded field with a fine line, inside it gold, silver and copper to type, each figure followed by its coin as LibVGA's money shows them, each part as wide as its digits need; read back as copper.
 
--- {K1146} {K0789} {K0632}
+-- {K1198} {K1146} {K0789} {K0632}
 
 local VGA = LibVGA
 VGA.MoneyField = {}
@@ -10,11 +10,6 @@ local colours = VGA.COLOURS
 local FIELD = { 0.031, 0.035, 0.043 }
 local COINS = { "CoinGold", "CoinSilver", "CoinCopper" }
 local DIGITS = { 5, 2, 2 }
-
-VGA.MoneyField.PLAN = {
-    { "on_change", "function" },
-    { "copper", "number" },
-}
 
 function VGA.MoneyField.create(parent, plan)
     local field = CreateFrame("Frame", nil, parent)
@@ -71,9 +66,14 @@ local function update_copper(field, copper)
     for index, part in ipairs(field.parts) do part:SetText(parts[index]) end
 end
 
+VGA.MoneyField.PLAN = {
+    { "on_change", "function" },
+    { "copper", "number", update_copper },
+}
+
 function VGA.MoneyField.update(field, plan)
     if not plan then return update_laid(field) end
-    if plan.copper then update_copper(field, plan.copper) end
+    VGA.Plan.update(field, plan, VGA.MoneyField.PLAN)
 end
 
 function VGA.MoneyField.read_value(field)

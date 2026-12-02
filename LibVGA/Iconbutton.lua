@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's icon button, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Bildknopf«, K0775) after the dialog's head buttons (vga-template.css .vt-x, vga-loot.html Pin): a button showing one picture, in one of two kinds - »head«, a small rounded metal face in a black ring with a light along its top, the picture centred at seven tenths of its size, its hit area four pixels larger than it on every side (K0773), as the dialog's close, pin and further head buttons wear it; »bare«, the picture alone filling the button in a quiet or given tint, as the auction search's star, the quest pin, the minimap's calendar and letter and the page switch's arrows wear it. A button the game must protect is made with the template and name its user gives. Its user names the picture, what a click does and what hovering shows, and lays it with its size (K0792).
 
--- {K1128} {K1125} {K0792} {K0773} {K0775}
+-- {K1198} {K1128} {K1125} {K0792} {K0773} {K0775}
 
 local VGA = LibVGA
 VGA.IconButton = {}
@@ -41,7 +41,7 @@ end
 
 function VGA.IconButton.create(parent, plan)
     local button = CreateFrame(plan.frame or "Button", plan.name, parent, plan.template)
-    button.vga_icon_button, button.kind = true, plan.kind or "bare"
+    button.vga_icon_button, button.kind, button.vga_iconbutton = true, plan.kind or "bare", {}
     if button.kind == "head" then create_head(button) end
     if plan.picture then create_picture(button, plan) end
     if plan.on_click then button:SetScript("OnClick", plan.on_click) end
@@ -66,8 +66,8 @@ local function update_head(button, size)
 end
 
 function VGA.IconButton.update(button, plan)
-    VGA.Plan.update_kept(button, plan, VGA.IconButton.PLAN)
-    local size = button.plan.size
+    VGA.Plan.update_kept(button.vga_iconbutton, plan, VGA.IconButton.PLAN)
+    local size = button.vga_iconbutton.plan.size
     if not size then return end
     button:SetSize(size, size)
     if button.kind == "head" then update_head(button, size) end

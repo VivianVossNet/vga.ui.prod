@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's list of rows (K0565, K1129): the rows of one settings page laid beneath one another - each as high as its kind needs, the rows a heading holds set in by half the pad inside its fieldset with a gap beneath the group, the rows standing together outside a fieldset on one rounded, faintly lighter card in the way of the macOS System Settings (K0565), a hairline beneath each row but the last of its run. update_shown shows each row or not by its own word (when); read_size gives the width and height the shown rows need, the controls' column measured without laying anything; update lays every control to that column and places the rows in their page (plan: parent, top, width) (K1134); read_shown gives the rows shown. How a control counts for the column and takes its width the control says itself (IN_ROW); the list asks its object and nothing else.
 
--- {K1134} {K1130} {K1129} {K0721} {K0565}
+-- {K1198} {K1134} {K1130} {K1129} {K0721} {K0565}
 
 local VGA = LibVGA
 VGA.RowList = {}
@@ -121,7 +121,9 @@ VGA.RowList.PLAN = {
 }
 
 function VGA.RowList.update(rows, plan)
-    local parent, below, half = plan.parent, plan.top or 0, math.floor(VGA.Scale.read_size(0) / 2 + 0.5)
+    VGA.Plan.update_kept(rows, plan, VGA.RowList.PLAN)
+    local parent, below, half = rows.plan.parent, rows.plan.top or 0, math.floor(VGA.Scale.read_size(0) / 2 + 0.5)
+    if not parent then return end
     local shown, group_end, runs, column = VGA.RowList.read_shown(rows), 0, {}, read_column(rows)
     for _, row in ipairs(rows) do update_control(row, column) end
     for index, row in ipairs(shown) do
@@ -133,7 +135,7 @@ function VGA.RowList.update(rows, plan)
         row:SetHeight(height)
         below = below + height
         if heading then group_end = read_group_end(shown, index) end
-        VGA.Row.update(row, { column = column, inset = inset, width = plan.width or parent:GetWidth(), last = heading and shown[group_end] or nil })
+        VGA.Row.update(row, { column = column, inset = inset, width = rows.plan.width or parent:GetWidth(), last = heading and shown[group_end] or false })
         row.line:SetShown(index < #shown and index ~= group_end and not heading)
         if index == group_end then below = below + read_group_gap() end
         update_runs(runs, row, not heading and index > group_end)

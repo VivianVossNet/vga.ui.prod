@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's list page, a meta-object (K0871, K0860) as the accepted draft draws the lists of the trainer, the flight master and the merchant's pages (manual/view/vga-npc-windows.html, K0836): on its parent, stacked by a grid of its owner's plan, an optional row of tools above - its own frame, laid by a grid of its own - and LibVGA's item table beneath (VGA.ItemTable.create, K0862), its head 26 draft pixels, its rows 40, its cells kept LibVGA's small pad from its edges, unless its owner names others. Its owner feeds it a plan once - { table = the item table's plan, grid = the stack's grid plan, leave = the draft lengths the table leaves of its room, each reckoned on its own, tools = { grid = the tools' grid plan, create, update } where it has tools } -: create(frame, listing) makes the tools on the tools' frame and gives them back as listing.tools, update(listing, width) lays them to the width inside the stack's padding and gives back their row, which is laid after the table, so a region of the table may stand in it. At each laying it gets the items, its width and its room; the table takes the width inside the padding and the room the leave does not take. One task: lay a list of items under its tools.
 
--- {K1163} {K1136} {K0871} {K0860} {K0862} {K0836}
+-- {K1198} {K1163} {K1136} {K0871} {K0860} {K0862} {K0836}
 
 local VGA = LibVGA
 VGA.ListPage = {}
@@ -54,12 +54,12 @@ local function update_holder(listing, row, width)
     return { { listing.holder }, { listing.table } }
 end
 
-function VGA.ListPage.update(listing, laid)
-    VGA.Plan.update_kept(listing, laid, VGA.ListPage.PLAN)
-    local plan = listing.plan
-    local items, width, room = plan.items, plan.width, plan.room
-    local inner = read_inner(plan, width)
-    local tools = plan.tools and plan.tools.update(listing, inner)
-    VGA.ItemTable.update(listing.table, { items = items, width = inner, height = room - read_leave(plan) })
+function VGA.ListPage.update(listing, plan)
+    VGA.Plan.update_kept(listing, plan, VGA.ListPage.PLAN)
+    local kept = listing.plan
+    local items, width, room = kept.items, kept.width, kept.room
+    local inner = read_inner(kept, width)
+    local tools = kept.tools and kept.tools.update(listing, inner)
+    VGA.ItemTable.update(listing.table, { items = items, width = inner, height = room - read_leave(kept) })
     VGA.Grid.update(listing.grid, { rows = tools and update_holder(listing, tools, inner) or { { listing.table } }, width = width or false, start = 0 })
 end

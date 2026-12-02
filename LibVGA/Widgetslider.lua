@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: the slider of a widget's background row (manual/view/vga-settings-one.html .row.w, K0733, K1134): LibVGA's slider at its own width whatever the column, with room kept at its right for the widest of its words - »wie Allgemein«, »100 %« - so they never run past the row. It says itself how it stands in a settings row, as every control does: IN_ROW "fit", its width for the column by read_width, the room kept at its right by read_room; the row and the list ask it and know nothing of widgets.
 
--- {K1138} {K1136} {K1134} {K0733}
+-- {K1198} {K1138} {K1136} {K1134} {K0733}
 
 local VGA = LibVGA
 VGA.WidgetSlider = {}
@@ -18,7 +18,7 @@ function VGA.WidgetSlider.create(parent, plan)
 end
 
 function VGA.WidgetSlider.update(slider, plan)
-    VGA.Plan.update(slider, plan, VGA.Slider.PLAN)
+    VGA.Plan.update(slider, plan, VGA.WidgetSlider.PLAN)
     VGA.Slider.update(slider, { width = VGA.Slider.read_width() })
 end
 

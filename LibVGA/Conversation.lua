@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's conversation, as the accepted draft draws it (manual/view/vga-npc-chat.html, K0840): the course of a talk in a scroll, written from the top as a real dialogue and following the newest once it is longer than its room. The figure speaks at the left in LibVGA's bubbles with its round portrait ringed in silver, the player at the right in gold with the player's ringed in gold, each ring two draft pixels inside a black line, as the draft draws .face (VGA.Cell.update_portrait, K0858); long words are cut at their sentences into bubbles of at most three lines, only the first of them beside the portrait. A card - a quest's - never stands in the course: it belongs with the answers beneath the line, where its owner lays it (K0859, before in the course, K0856). A done thing, as »Quest angenommen«, stands with the green tick in a green bubble of its own without a tail, across the course from side to side, its words centred (K0859). Its owner writes, clears and lays it; the conversation keeps the entries and draws them anew at each laying, so a change of size lays every bubble again. Paced, where its owner asks for immersion, the figure sends its bubbles one by one - a paragraph always a bubble of its own -, each next one after the last has been read at twenty-five letters a second, typing dots in a small parchment bubble meanwhile, the player's words and the ticks at once; a click in the course shows everything; read_conversation_done tells its owner when all is shown, so the answers may follow (K0844).
 
--- {K1152} {K1151} {K1142} {K1136} {K0859} {K0858} {K0856} {K0844} {K0840}
+-- {K1198} {K1152} {K1151} {K1142} {K1136} {K0859} {K0858} {K0856} {K0844} {K0840}
 
 local VGA = LibVGA
 VGA.Conversation = {}
@@ -40,7 +40,8 @@ function VGA.Conversation.create(parent)
     return conversation
 end
 
-local function update_cleared(conversation)
+local function update_cleared(conversation, cleared)
+    if not cleared then return end
     conversation.entries = {}
     conversation.laid, conversation.visible, conversation.waiting = 0, nil, nil
 end
@@ -283,7 +284,12 @@ local function write_entries(conversation, width, used)
     return top, 0
 end
 
-local function update_laid(conversation, width, room)
+local function update_paced(conversation, paced)
+    conversation.paced = paced
+end
+
+local function update_laid(conversation, width)
+    local room = conversation.plan.room
     local used = { bubbles = 0, faces = 0, ticks = 0, items = 0 }
     local top, gap = write_entries(conversation, width, used)
     conversation.more = used.stopped
@@ -302,14 +308,13 @@ local function update_laid(conversation, width, room)
 end
 
 VGA.Conversation.PLAN = {
-    { "width", "number" },
+    { "cleared", "boolean", update_cleared },
+    { "paced", "boolean", update_paced },
+    { "width", "number", update_laid },
     { "room", "number" },
-    { "paced", "boolean" },
-    { "cleared", "boolean" },
 }
 
 function VGA.Conversation.update(conversation, plan)
-    if plan.cleared then update_cleared(conversation) end
-    if plan.paced ~= nil then conversation.paced = plan.paced end
-    if plan.width then update_laid(conversation, plan.width, plan.room) end
+    VGA.Plan.update_kept(conversation, plan, VGA.Conversation.PLAN)
+    VGA.Plan.update(conversation, plan, VGA.Conversation.PLAN)
 end
