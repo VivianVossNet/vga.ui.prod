@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the minimap's filters, as the accepted draft draws them (manual/view/vga-minimap-filters.html B, K0952): the magnifier opens our list - LibVGA's list of switches on the widgets' frame and head, »Verfolgen« (K0954), its ground at three quarters (K0956), each row with its sign - instead of the game's menu, holding what the game's menu holds, each tracking known by its picture's number, not its name (K0951): the searches of a race or a class - every tracking of the kind »spell« the player has - first, under »Suchen«, in a round cell with the game's own picture; then »Reisen«, »Dienste«, »Lehrer und Quests«. What vga.ui draws itself - flight masters, inns, auction, repair, trainers, the low quests - is switched in our own state (the store map_filters, each on until the player turns it off, whatever the game's tracking was - the values once taken from the game cleared a single time, the setting map_filters_started marking it (K1077)) and kept off in the game; bank, mailbox, stable and battle masters are ours too, from Questie (K0957); the searches switch the game's own tracking, and while one of them is on the game's signs are shown on the minimap, so the finds of a search appear as the game's yellow points, the game's arrow beneath ours. addon.check_minimap_kind_shown answers the minimap's signs - never a quest under way, whose »?« the game sets in the middle of its area and would read as a place to hand it in; a quest's »?« stands only where it is handed in (K0967) -; addon.read_game_signs_shown the scale of the game's signs. The low quests are the game's own since K1106: the owner on 30 November 2026, their marks above the NPCs gone though switched on in the game's options, asked, »⭐ Nur niedrige Quests«, »⭐ Spiel entscheidet« - their tracking (237607) is never switched off by us, our row switches the game's own tracking, and the minimap shows our faint gold »!« while the game's tracking is on.
+-- Scope: the minimap's filters, as the accepted draft draws them (manual/view/vga-minimap-filters.html B, K0952): the magnifier opens our list - LibVGA's list of switches on the widgets' frame and head, »Verfolgen« (K0954), its ground at three quarters (K0956), each row with its sign - instead of the game's menu, holding what the game's menu holds, each tracking known by its picture's number, not its name (K0951): the searches of a race or a class - every tracking of the kind »spell« the player has - first, under »Suchen«, in a round cell with the game's own picture; then »Reisen«, »Dienste«, »Lehrer und Quests«. What vga.ui draws itself - flight masters, inns, auction, repair, trainers, the low quests - is switched in our own state (the store map_filters, each on until the player turns it off, whatever the game's tracking was - the values once taken from the game cleared a single time, the setting map_filters_started marking it (K1077)) and kept off in the game; bank, mailbox, stable and battle masters are ours too, from Questie (K0957); vendors and barbers, which the game tracks under no picture, have rows of our own under »Dienste«, the vendors before the repairers, the barbers after them, on until the player turns them off, switching the minimap's signs alone (K1191); the searches switch the game's own tracking, and while one of them is on the game's signs are shown on the minimap, so the finds of a search appear as the game's yellow points, the game's arrow beneath ours. addon.check_minimap_kind_shown answers the minimap's signs - never a quest under way, whose »?« the game sets in the middle of its area and would read as a place to hand it in; a quest's »?« stands only where it is handed in (K0967) -; addon.read_game_signs_shown the scale of the game's signs. The low quests are the game's own since K1106: the owner on 30 November 2026, their marks above the NPCs gone though switched on in the game's options, asked, »⭐ Nur niedrige Quests«, »⭐ Spiel entscheidet« - their tracking (237607) is never switched off by us, our row switches the game's own tracking, and the minimap shows our faint gold »!« while the game's tracking is on.
 
--- {K1159} {K1136} {K1106} {K1077} {K0967} {K0957} {K0956} {K0954} {K0952} {K0951}
+-- {K1191} {K1159} {K1136} {K1106} {K1077} {K0967} {K0957} {K0956} {K0954} {K0952} {K0951}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -14,9 +14,10 @@ local OURS = {
     [136455] = { "ClassTrainer" }, [136463] = { "ProfessionTrainer" },
     [136453] = { "Bank" }, [136459] = { "Mail" }, [136466] = { "Stable" }, [136454] = { "Battle" },
 }
+local UNTRACKED = { Vendor = "map_vendor", Barber = "map_barber" }
 local GROUPS = {
     { key = "map_filter_travel", rows = { { 136456, "Flight" }, { 136466, "Stable" } } },
-    { key = "map_filter_services", rows = { { 136458, "Inn" }, { 136453, "Bank" }, { 136459, "Mail" }, { 136452, "Auction" }, { 136465, "Repair" }, { 136454, "Battle" } } },
+    { key = "map_filter_services", rows = { { 136458, "Inn" }, { 136453, "Bank" }, { 136459, "Mail" }, { 136452, "Auction" }, { "Vendor", "Vendor" }, { 136465, "Repair" }, { "Barber", "Barber" }, { 136454, "Battle" } } },
     { key = "map_filter_teachers", rows = { { 136455, "ClassTrainer" }, { 136463, "ProfessionTrainer" }, { 237607, "QuestTakeLow" } } },
 }
 local GROUND = 0.75
@@ -58,6 +59,7 @@ end
 
 function addon.check_minimap_kind_shown(kind)
     if NEVER[kind] then return false end
+    if UNTRACKED[kind] then return VGA.Settings.read_store("map_filters")[kind] ~= false end
     if GAME_KEPT[kind] then
         local tracking = read_trackings()[GAME_KEPT[kind]]
         return not tracking or tracking.active == true
@@ -83,8 +85,8 @@ end
 
 local function write_filter(texture, on)
     local tracking = read_trackings()[texture]
-    if not tracking then return end
-    if OURS[texture] then
+    if not (tracking or UNTRACKED[texture]) then return end
+    if OURS[texture] or UNTRACKED[texture] then
         read_filters()
         VGA.Settings.write_store("map_filters", texture, on)
         return
@@ -94,6 +96,12 @@ end
 
 local function read_row(texture, kind, tracking)
     local row = { key = texture, word = tracking.name, on = OURS[texture] and read_own(texture) or tracking.active }
+    row.picture, row.tint, row.faint = VGA.MapMark.read_picture(kind)
+    return row
+end
+
+local function read_untracked_row(kind)
+    local row = { key = kind, word = texts[UNTRACKED[kind]], on = read_own(kind) }
     row.picture, row.tint, row.faint = VGA.MapMark.read_picture(kind)
     return row
 end
@@ -108,6 +116,7 @@ local function read_groups(trackings)
     for _, group in ipairs(GROUPS) do
         local made = { heading = texts[group.key], rows = {} }
         for _, entry in ipairs(group.rows) do
+            if UNTRACKED[entry[1]] then made.rows[#made.rows + 1] = read_untracked_row(entry[1]) end
             if trackings[entry[1]] then made.rows[#made.rows + 1] = read_row(entry[1], entry[2], trackings[entry[1]]) end
         end
         if #made.rows > 0 then groups[#groups + 1] = made end
