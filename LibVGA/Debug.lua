@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's debug console, a meta-object (K0860) as the accepted draft draws it (manual/view/vga-debug.html B, K0919), grown from the debug dialog (K0917): LibVGA's dialog the size of the talk, 460 by 600 draft pixels, headed »Debug-Protokoll«, in the middle of the screen in front of everything; opened only by the red counter on the VGA badge or by a test writing into it (VGA.Debug.render), never on its own. Its areas are objects of their own: a segmented choice Alle, Fehler, Blockiert, Tests with their counts and, at the right, how many are new; beneath, scrolling, LibVGA's debug rows (VGA.Debug.create_row) for what the debug log gathered (LibVGA/Debuglog.lua), the last seen first, each opening on a click to its copyable field; its room reckoned from the dialog's own size, never asked of a frame not yet laid (K0918). The foot notes the entries and messages and carries »Leeren« and the gold »Alles markieren«, which shows every entry of the filter in one field, marked for Ctrl+C, until a filter is chosen or the field left by Escape. Opening it ends the badge's counter; closing it ends the gold strokes of the new. Test output goes here, never into the chat (K0917). One task: show the debug log.
 
--- {K1169} {K1163} {K1154} {K1136} {K0919} {K0918} {K0917} {K0860}
+-- {K1184} {K1169} {K1163} {K1154} {K1136} {K0919} {K0918} {K0917} {K0860}
 
 local VGA = LibVGA
 VGA.DebugWindow = {}
@@ -187,7 +187,7 @@ end
 function VGA.DebugWindow.render(plan)
     local message = plan and plan.message
     if (issecretvalue and issecretvalue(message)) or message ~= nil then VGA.Debug.write("test", VGA.TEXTS.debug_test, message) end
-    render_opened()
+    if VGA.Maintainer.check_on() then render_opened() end
 end
 
 function VGA.DebugWindow.read_window()

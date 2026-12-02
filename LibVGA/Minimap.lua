@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: The VGA button on the minimap's rim, as manual/view/vga-probe.html draws .mapc .btn: a small badge as the code forges show them: the original VGA mark at its left, then a label in the dark ground of our widgets with »VGA.RUN« small in white, its corners slightly rounded, where the minimap of vga.ui asks for it, or else on the round rim at the lower right; a click opens the settings for every frame; a red counter at its upper right counts the errors and blocked actions the debug log gathered and nobody has seen, and a click on the counter alone opens the debug console (K0919).
 
--- {K1163} {K1154} {K0919} {K0331} {K0421} {K0424} {K0427} {K0429} {K0431} {K0432}
+-- {K1184} {K1163} {K1154} {K0919} {K0331} {K0421} {K0424} {K0427} {K0429} {K0431} {K0432}
 
 local VGA = LibVGA
 local WHITE = { 1, 1, 1 }
@@ -29,7 +29,7 @@ local function render_settings_safely()
 end
 
 local function render_console_safely()
-    VGA.Safely.update("debug console", VGA.DebugWindow.render)
+    if VGA.Maintainer.check_on() then VGA.Safely.update("debug console", VGA.DebugWindow.render) end
 end
 
 local function create_counter(button)
@@ -71,7 +71,7 @@ local function update_place(width, height)
 end
 
 function update_counter()
-    local counter, unseen = button.counter, VGA.Debug.read_unseen and VGA.Debug.read_unseen() or 0
+    local counter, unseen = button.counter, VGA.Maintainer.check_on() and VGA.Debug.read_unseen() or 0
     counter:SetShown(unseen > 0)
     if unseen == 0 then return end
     local high = VGA.Scale.read_draft_size(COUNTER)

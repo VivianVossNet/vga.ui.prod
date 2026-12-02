@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: The settings' tab »Leisten« as the accepted drafts order it (manual/view/vga-settings.html, vga-settings-one.html): the form as three picture tiles - Eine Reihe, Zwei Reihen, Frei -, under Eine Reihe the number of bars; a row 1 to 8 choosing a bar, and beneath it, in a fieldset named after it, that bar's own settings - Anzeigen, Tasten je Reihe as pictures of the shape, Größe, Hintergrund -, what the form fixes for bars 1 to 3 greyed with its fixed value; under Frei the game menu and the bag bar as widgets; a bar's gold corner choosing it. Its settings rows with a popup, pictures or a slider are LibVGA's (VGA.Row.create_popup, VGA.Row.create_pictures, VGA.Row.create_slider, K0872). The form's last rows switch the emote bar on or off, on by default (»Emote-Leiste«, K1071), and, in the free form only, the stance and work bars (»Haltungsleiste«, »Arbeitsleiste«, K1073).
 
--- {K1163} {K1159} {K1154} {K1134} {K1130} {K1129} {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
+-- {K1175} {K1163} {K1159} {K1154} {K1134} {K1130} {K1129} {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -22,6 +22,13 @@ local SHAPES = {
     { { 5, 0, 8, 14 } },
     { { 6, 0, 6, 14 } },
     { { 8, 0, 2, 14 } },
+}
+local WAYS = { "right", "left", "up", "down" }
+local WAY_PICTURES = {
+    { { 2, 6, 10, 2 }, { 10, 3, 2, 8 }, { 12, 4, 2, 6 }, { 14, 5, 2, 4 }, { 16, 6, 2, 2 } },
+    { { 6, 6, 10, 2 }, { 6, 3, 2, 8 }, { 4, 4, 2, 6 }, { 2, 5, 2, 4 }, { 0, 6, 2, 2 } },
+    { { 8, 5, 2, 8 }, { 5, 4, 8, 2 }, { 6, 3, 6, 1 }, { 7, 2, 4, 1 }, { 8, 1, 2, 1 } },
+    { { 8, 1, 2, 8 }, { 5, 8, 8, 2 }, { 6, 10, 6, 1 }, { 7, 11, 4, 1 }, { 8, 12, 2, 1 } },
 }
 local page
 
@@ -141,6 +148,19 @@ local function create_bar_switch(label, key)
     return VGA.Row.create(page, { label = label, when = addon.bars.read_loose, control = VGA.Switch, plan = { on = VGA.Settings.read(key), on_change = write_bar_shown } })
 end
 
+local function create_way_row(title, key)
+    local shapes = {}
+    for place, rects in ipairs(WAY_PICTURES) do shapes[place] = { box = SHAPE_BOX, rects = rects } end
+    local function write_way(_, place)
+        VGA.Settings.write(key, WAYS[place])
+    end
+    return VGA.Row.create(page, { label = VGA.TEXTS.direction .. " · " .. title, when = addon.bars.read_loose, control = VGA.PictureChoice, plan = { items = shapes, chosen = read_place(WAYS, VGA.Settings.read(key)), on_choose = write_way, kind = "shape" } })
+end
+
+local function create_way_rows(texts)
+    return { create_way_row(texts.stance_bar, "stancebar_way"), create_way_row(texts.pet_bar, "petbar_way"), create_way_row(texts.emote_bar, "emotebar_way"), create_way_row(texts.work_bar, "workbar_way") }
+end
+
 local function create_form_rows(texts)
     local labels, pictures = { texts.one_row, texts.two_rows, texts.free }, {}
     for index, rects in ipairs(FORM_PICTURES) do pictures[index] = { box = FORM_BOX, rects = rects, label = labels[index] } end
@@ -153,8 +173,12 @@ local function create_form_rows(texts)
     page.emotes = VGA.Row.create(page, { label = texts.emote_bar, control = VGA.Switch, plan = { on = VGA.Settings.read("emote_bar"), on_change = write_emote_bar } })
     page.stances = create_bar_switch(texts.stance_bar, "stancebar_shown")
     page.works = create_bar_switch(texts.work_bar, "workbar_shown")
-    local heading = VGA.Row.create(page, { label = texts.form, kind = "heading", members = { form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.works } })
-    return { heading, form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.works }
+    local rows = { form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.works }
+    for _, row in ipairs(create_way_rows(texts)) do rows[#rows + 1] = row end
+    local heading = VGA.Row.create(page, { label = texts.form, kind = "heading", members = rows })
+    local all = { heading }
+    for _, row in ipairs(rows) do all[#all + 1] = row end
+    return all
 end
 
 local function create_bar_rows(texts)
