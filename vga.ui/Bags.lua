@@ -236,6 +236,7 @@ local function update_bags()
     local body_height = update_lines(tools_height, grid_height)
     bags:SetSize(inner + 2 * pad + 2 * VGA.Scale.read_size(-4), VGA.Window.read_frame_height(bags) + body_height)
     addon.update_bag_place(bags)
+    addon.update_bag_tips()
 end
 
 local function update_bags_safely()
@@ -380,6 +381,14 @@ events:SetScript("OnEvent", function(_, event)
         update_on_event()
     end
 end)
+local function read_bag_slot(bag, slot)
+    local holder = bags and bags.holders[bag]
+    local button = holder and holder.slots[slot]
+    if button and button:IsVisible() then return button end
+    return nil
+end
+
 addon.read_bag_slots = read_bag_slots
+addon.read_bag_slot = read_bag_slot
 addon.read_final_bag = read_final_bag
 

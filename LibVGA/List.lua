@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's list (K0631): rows of one height over any number of items, the scrolling body of LibVGA/Scroll.lua its frame and its bar; only as many rows are made as the room shows and one more, their height and the gap between them on whole screen pixels so every gap is even (K0829), and they are laid anew on the items in view whenever the list scrolls or its items change, so no window makes rows or a scroll bar of its own; a hairline between the rows as the draft's lists draw them (K0632). Heads made by VGA.SortHead.create (Sorthead.lua, K1136) sort the list by a click - ascending, a second click descending - after the reader the user gives for each key (list.sorters), a small arrow beside the chosen head, the list then laid anew (list.on_sort): every listing sorts by its column titles (K0655). The user gives a maker of one row and a filler that sets a row to an item, and may hear when the rows in view were laid (list.on_rows), to make a column of chips one width (VGA.List.read_rows_shown). A column title whose value needs explaining shows its explanation as a tooltip once the mouse has rested on it for a second - the text given, else the texts' head_tip_ and the column's key - and hides it when the mouse leaves (K0685). A list's columns are laid by VGA.Grid.read_columns: every column as wide as the widest it can hold - a title, the largest money of 9 999 gold - or the largest its owner names, as the flight master's dearest flight (K0969) -, a figure - and one, the name's, taking what is left, at least four draft pixels between any two, so no column runs into the next whatever it shows (VGA.Money.read_widest, VGA.Text.read_widest, K0686). Items its user names to stand last (list.read_last) stay after the others, whatever the list is sorted by, each part in its order - the bags' fixed items at the merchant's sell page (K0943). A list standing in a group beneath its column heads lies below the heads' band, its word for an empty list one row further down (VGA.List.update_in_group, K0798). One item may stand open (list.plan.open, K1225): its user names how the open item is found, the frame that stands in its place and that frame's height; the frame takes the item's place, the rows after it move down by what it adds and the scroll length grows by as much - Kaufen's open result (VGA.OfferFold). A list told no open item lays as before.
+-- Scope: LibVGA's list (K0631): rows of one height over any number of items, the scrolling body of LibVGA/Scroll.lua its frame and its bar; only as many rows are made as the room shows and one more, their height and the gap between them on whole screen pixels so every gap is even (K0829), and they are laid anew on the items in view whenever the list scrolls or its items change, so no window makes rows or a scroll bar of its own; a hairline between the rows as the draft's lists draw them (K0632). Heads made by VGA.SortHead.create (Sorthead.lua, K1136) sort the list by a click - ascending, a second click descending - after the reader the user gives for each key (list.sorters), a small arrow beside the chosen head, the list then laid anew (list.on_sort): every listing sorts by its column titles (K0655). The user gives a maker of one row and a filler that sets a row to an item, and may hear when the rows in view were laid (list.on_rows), to make a column of chips one width (VGA.List.read_rows_shown). A column title whose value needs explaining shows its explanation as a tooltip once the mouse has rested on it for a second - the text given, else the texts' head_tip_ and the column's key - and hides it when the mouse leaves (K0685). A list's columns are laid by VGA.Grid.read_columns: every column as wide as the widest it can hold - a title, the largest money of 9 999 gold - or the largest its owner names, as the flight master's dearest flight (K0969) -, a figure - and one, the name's, taking what is left, at least four draft pixels between any two, so no column runs into the next whatever it shows (VGA.Money.read_widest, VGA.Text.read_widest, K0686). Items its user names to stand last (list.read_last) stay after the others, whatever the list is sorted by, each part in its order - the bags' fixed items at the merchant's sell page (K0943). A list standing in a group beneath its column heads lies below the heads' band, its word for an empty list one row further down (VGA.List.update_in_group, K0798). One item may stand open (list.plan.open, K1225): its user names how the open item is found, the frame that stands in its place and that frame's height; the frame takes the item's place, the rows after it move down by what it adds and the scroll length grows by as much - Kaufen's open result (VGA.OfferFold). A list told no open item lays as before. An item may be a heading (list.plan.heading, K1250): its user names a reader that gives a heading's words for such an item and nothing for the others; in that row's place the list lays LibVGA's list heading (VGA.ListHeading), in from the left by list.plan.heading_left, and no row - the sell list's »Favoriten« and »Weitere«.
 
--- {K1225} {K1163} {K1137} {K1136} {K0969} {K0943} {K0829} {K0798} {K0631} {K0632} {K0655} {K0685} {K0686}
+-- {K1250} {K1225} {K1163} {K1137} {K1136} {K0969} {K0943} {K0829} {K0798} {K0631} {K0632} {K0655} {K0685} {K0686}
 
 local VGA = LibVGA
 VGA.List = {}
@@ -43,6 +43,31 @@ local function update_open_place(list, step)
     open.frame:SetSize(list.width, list.open_height)
 end
 
+local function update_row_laid(list, row, item, index, step)
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", list.content, "TOPLEFT", 0, -read_row_top(list, index, step))
+    row:SetSize(list.width, list.row_height)
+    row.index = index
+    row.rule = row.rule or VGA.Hairline.create(row)
+    row.rule:ClearAllPoints()
+    row.rule:SetPoint("TOPLEFT", row, "TOPLEFT", 0, list.gap / 2)
+    row.rule:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, list.gap / 2)
+    row.rule:SetShown(index > 1)
+    list.update_row(row, item, index)
+end
+
+local function update_heading_laid(list, slot, index, words, step)
+    local heading = list.headings[slot]
+    if heading then heading:SetShown(words ~= nil) end
+    if not words then return end
+    heading = heading or VGA.ListHeading.create(list.content)
+    list.headings[slot] = heading
+    heading:Show()
+    heading:ClearAllPoints()
+    heading:SetPoint("TOPLEFT", list.content, "TOPLEFT", 0, -read_row_top(list, index, step))
+    VGA.ListHeading.update(heading, { words = words, left = list.plan.heading_left or 0, width = list.width, height = list.row_height })
+end
+
 local function update_rows(list)
     local step = list.row_height + list.gap
     local first = read_first_row(list, step)
@@ -50,20 +75,11 @@ local function update_rows(list)
     for slot = 1, count do list.rows[slot] = list.rows[slot] or list.create_row(list.content, slot) end
     for slot, row in ipairs(list.rows) do
         local index = first + slot - 1
-        local item = slot <= count and list.items[index] or nil
-        row:SetShown(item ~= nil and index ~= list.open_index)
-        if item and index ~= list.open_index then
-            row:ClearAllPoints()
-            row:SetPoint("TOPLEFT", list.content, "TOPLEFT", 0, -read_row_top(list, index, step))
-            row:SetSize(list.width, list.row_height)
-            row.index = index
-            row.rule = row.rule or VGA.Hairline.create(row)
-            row.rule:ClearAllPoints()
-            row.rule:SetPoint("TOPLEFT", row, "TOPLEFT", 0, list.gap / 2)
-            row.rule:SetPoint("TOPRIGHT", row, "TOPRIGHT", 0, list.gap / 2)
-            row.rule:SetShown(index > 1)
-            list.update_row(row, item, index)
-        end
+        local item = slot <= count and index ~= list.open_index and list.items[index] or nil
+        local words = item and list.plan.heading and list.plan.heading(item) or nil
+        row:SetShown(item ~= nil and words == nil)
+        update_heading_laid(list, slot, index, words, step)
+        if item and not words then update_row_laid(list, row, item, index, step) end
     end
     update_open_place(list, step)
     if list.on_rows then list.on_rows(list) end
@@ -77,11 +93,13 @@ VGA.List.PLAN = {
     { "room", "number" },
     { "row_height", "number" },
     { "open", "table|false" },
+    { "heading", "function" },
+    { "heading_left", "number" },
 }
 
 function VGA.List.create(parent, plan)
     local list = VGA.Scroll.create(parent)
-    list.rows, list.items, list.gap = {}, {}, 2
+    list.rows, list.headings, list.items, list.gap = {}, {}, {}, 2
     list.create_row, list.update_row = plan.create_row, plan.update_row
     list.on_scroll = update_rows
     return list

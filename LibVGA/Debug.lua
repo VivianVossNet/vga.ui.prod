@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's debug console, a meta-object (K0860) as the accepted draft draws it (manual/view/vga-debug.html B, K0919), grown from the debug dialog (K0917): LibVGA's dialog the size of the talk, 460 by 600 draft pixels, headed »Debug-Protokoll«, in the middle of the screen in front of everything; opened only by the red counter on the VGA badge or by a test writing into it (VGA.Debug.render), never on its own. Its areas are objects of their own: a segmented choice Alle, Fehler, Blockiert, Tests with their counts and, at the right, how many are new; beneath, scrolling, LibVGA's debug rows (VGA.Debug.create_row) for what the debug log gathered (LibVGA/Debuglog.lua), the last seen first, each opening on a click to its copyable field; its room reckoned from the dialog's own size, never asked of a frame not yet laid (K0918). The foot notes the entries and messages and carries »Leeren« and the gold »Alles markieren«, which shows every entry of the filter in one field, marked for Ctrl+C, until a filter is chosen or the field left by Escape. Opening it ends the badge's counter; closing it ends the gold strokes of the new. Test output goes here, never into the chat (K0917). One task: show the debug log.
+-- Scope: LibVGA's debug console, a meta-object (K0860) as the accepted draft draws it (manual/view/vga-debug.html B, K0919), grown from the debug dialog (K0917): LibVGA's dialog the size of the talk, 460 by 600 draft pixels, headed »Debug-Protokoll«, in the middle of the screen in front of everything; opened only by the red counter on the VGA badge or by a test writing into it (VGA.Debug.render), never on its own. Its areas are objects of their own: a segmented choice Alle, Fehler, Blockiert, Tests with their counts and, at the right, how many are new; beneath, scrolling, LibVGA's debug rows (VGA.Debug.create_row) for what the debug log gathered (LibVGA/Debuglog.lua), the last seen first, each opening on a click to its copyable field; its room reckoned from the dialog's own size, never asked of a frame not yet laid (K0918). The foot notes the entries and messages and carries »Leeren« and the gold »Alles markieren«, which shows every entry of the filter in LibVGA's copy field (VGA.CopyField, K1244), marked for Ctrl+C, until a filter is chosen or the field left by Escape. Opening it ends the badge's counter; closing it ends the gold strokes of the new. Test output goes here, never into the chat (K0917). One task: show the debug log.
 
--- {K1184} {K1169} {K1163} {K1154} {K1136} {K0919} {K0918} {K0917} {K0860}
+-- {K1244} {K1184} {K1169} {K1163} {K1154} {K1136} {K0919} {K0918} {K0917} {K0860}
 
 local VGA = LibVGA
 VGA.DebugWindow = {}
@@ -38,16 +38,9 @@ local function update_all_field(width, room)
     local field = dialog.all
     field:SetShown(dialog.marking == true)
     if not dialog.marking then return end
-    field.words = read_all_words(dialog.shown)
-    dialog.measure:SetFontObject(VGA.Face.read_font("small"))
-    dialog.measure:SetWidth(width)
-    dialog.measure:SetText(field.words)
-    field:SetFontObject(VGA.Face.read_font("small"))
-    field:SetText(field.words)
-    field:SetSize(width, math.max(room, math.ceil(VGA.Text.read_height(dialog.measure))))
-    VGA.Scroll.update(dialog.scroll, { width = width, room = room, length = field:GetHeight() })
-    field:SetFocus()
-    field:HighlightText()
+    VGA.CopyField.update(field, { words = read_all_words(dialog.shown), width = width, least = room })
+    VGA.Scroll.update(dialog.scroll, { width = width, room = room, length = VGA.CopyField.read_height(field) })
+    VGA.CopyField.render_marked(field)
 end
 
 local function render_row_toggled(row)
@@ -133,23 +126,14 @@ local function render_emptied()
     VGA.Debug.write_cleared()
 end
 
-local function update_all_left(field, by_user)
-    if by_user then field:SetText(field.words or "") end
-end
-
 local function render_all_ended()
     dialog.marking = false
     update_console()
 end
 
 local function create_all_field(parent)
-    local field = CreateFrame("EditBox", nil, parent)
-    field:SetMultiLine(true)
-    field:SetAutoFocus(false)
-    field:SetTextColor(colours.ink[1], colours.ink[2], colours.ink[3], 1)
+    local field = VGA.CopyField.create(parent, { on_escape = render_all_ended })
     field:SetPoint("TOPLEFT", parent, "TOPLEFT")
-    field:SetScript("OnEscapePressed", function() VGA.Safely.update("debug all ended", render_all_ended) end)
-    field:SetScript("OnTextChanged", function(self, by_user) VGA.Safely.update("debug all kept", update_all_left, self, by_user) end)
     field:Hide()
     return field
 end
@@ -164,9 +148,6 @@ local function create_console()
     dialog.tools_line = VGA.Hairline.create(dialog.body)
     dialog.scroll = VGA.Scroll.create(dialog.body)
     dialog.all = create_all_field(dialog.scroll.content)
-    dialog.measure = VGA.Text.create(dialog.body, { kind = "small", colour = colours.ink })
-    dialog.measure:SetWordWrap(true)
-    dialog.measure:Hide()
     dialog:HookScript("OnHide", function() VGA.Safely.update("debug seen", VGA.Debug.update_seen) end)
     dialog:Hide()
     VGA.DebugListener.create(update_console)

@@ -1,6 +1,6 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's toast (K0794), a meta-object (K0860) since K1102: the shell of the house's way to show briefly what a player would otherwise miss (K1018) - what every toast shares and nothing of how one looks. At the top centre of the screen, at most three, the newest on top, the toasts stacked keeping room for what stands above and beneath each; each going after its stay - two, four or six seconds, four by default (the setting toast_stay, VGA.Toast.read_stays, K1041) - fading out; a toast given a key that is still shown counted on in its place, its words new and its time begun again, never a second stacked (K1038); a toast held until its user lets it go (plan.held, VGA.Toast.update_released), a new one never taking a held one's place while another is free (K1080); each kind silenced on the settings' tab »Hinweise« (the store notices, VGA.Toast.read_notice_on, VGA.Toast.write_notice, K1035), its colour after manual/view/vga-toast-colours.html (VGA.Toast.read_rim, K1034): white for a known place (K1044), blue for the rest area, the map's features and the mail, gold for a quest, a discovery and the character's rise, copper for PvP and a duel, wine red for damaged gear and full bags, green for trade (K1040), ice blue for a rare creature (K1087), the light grey for every other (K1033); the ground's opacity »Hintergrund«, 25 to 100 per cent, 75 by default (the setting toast_ground, VGA.Toast.read_grounds, K1062). Each toast wears one of two forms, each its own object with its own maker, and the shell lays the one its plan asks: the notice (LibVGA/Toastnotice.lua), boxed, for every kind but the centred; the banner (LibVGA/Toastbanner.lua), on the brush stroke, for a plan centred - the place, the discovery, the rare (K1098). A banner fades in over one second as it comes, its stay counted after; one counted on in its place shows at once, and a notice as before (toast.rise, K1100). Changing one form changes nothing of the other (K1102, K1104). Its user names picture, head, line, second line, kind and form and calls VGA.Toast.render; nothing else. One task: show, stack and time the toasts.
+-- Scope: LibVGA's toast (K0794), a meta-object (K0860) since K1102: the shell of the house's way to show briefly what a player would otherwise miss (K1018) - what every toast shares and nothing of how one looks. At the top centre of the screen, at most three, the newest on top, the toasts stacked keeping room for what stands above and beneath each; each going after its stay - two, four or six seconds, four by default (the setting toast_stay, VGA.Toast.read_stays, K1041) - fading out; a toast given a key that is still shown counted on in its place, its words new and its time begun again, never a second stacked (K1038); a toast held until its user lets it go (plan.held, VGA.Toast.update_released), a new one never taking a held one's place while another is free (K1080); a toast asked to (plan.closable) goes at once when clicked, held or not, the others below moving up - every other lets the mouse through to the world beneath (T0064); each kind silenced on the settings' tab »Hinweise« (the store notices, VGA.Toast.read_notice_on, VGA.Toast.write_notice, K1035), its colour after manual/view/vga-toast-colours.html (VGA.Toast.read_rim, K1034): white for a known place (K1044), blue for the rest area, the map's features and the mail, gold for a quest, a discovery and the character's rise, copper for PvP and a duel, wine red for damaged gear and full bags, green for trade (K1040), ice blue for a rare creature (K1087), the light grey for every other (K1033); the ground's opacity »Hintergrund«, 25 to 100 per cent, 75 by default (the setting toast_ground, VGA.Toast.read_grounds, K1062). Each toast wears one of two forms, each its own object with its own maker, and the shell lays the one its plan asks: the notice (LibVGA/Toastnotice.lua), boxed, for every kind but the centred; the banner (LibVGA/Toastbanner.lua), on the brush stroke, for a plan centred - the place, the discovery, the rare (K1098). A banner fades in over one second as it comes, its stay counted after; one counted on in its place shows at once, and a notice as before (toast.rise, K1100). Changing one form changes nothing of the other (K1102, K1104). Its user names picture, head, line, second line, kind and form and calls VGA.Toast.render; nothing else. One task: show, stack and time the toasts.
 
 -- {K1198} {K1163} {K1158} {K1152} {K1151} {K1132} {K1104} {K1102} {K1100} {K1098} {K1087} {K1080} {K1062} {K1044} {K1041} {K1040} {K1038} {K1035} {K1034} {K1033} {K1018} {K0860} {K0794}
 
@@ -15,6 +15,7 @@ VGA.Toast.PLAN = {
     { "key", "string" },
     { "done", "boolean" },
     { "held", "boolean" },
+    { "closable", "boolean" },
     { "ornate", "boolean" },
     { "centred", "boolean" },
     { "chevron", "string|false" },
@@ -161,12 +162,20 @@ function VGA.Toast.update_released(key)
     end
 end
 
+local function render_closed(toast)
+    toast.held = false
+    toast:Hide()
+    update_stack()
+end
+
 function VGA.Toast.render(plan)
     if not VGA.Toast.read_notice_on(plan.kind or "other") then return end
     VGA.Toast.create()
     local kept = read_toast_kept(plan.key)
     local toast = kept or read_toast_free()
     toast.key, toast.kind, toast.held, toast.centred = plan.key, plan.kind, plan.held == true, plan.centred == true
+    toast:EnableMouse(plan.closable == true)
+    toast:SetScript("OnMouseUp", render_closed)
     table.insert(toasts, 1, toast)
     update_form(toast, plan)
     toast.time, toast.rise = 0, (toast.centred and not kept) and RISE or 0

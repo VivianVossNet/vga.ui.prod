@@ -33,19 +33,19 @@ local function create_hint(tip)
     return hint
 end
 
-local function check_bag_owner(tip)
+local function read_bag_owner(tip)
     local owner = tip.GetOwner and tip:GetOwner()
     local holder = owner and owner.GetParent and owner:GetParent()
     local bag = holder and holder.slots and holder:GetID()
-    return bag ~= nil and bag >= 0 and bag <= addon.read_final_bag()
+    if bag ~= nil and bag >= 0 and bag <= addon.read_final_bag() then return owner, bag end
+    return nil
 end
 
-local function read_hint(item, tip)
+local function read_hint(item, owner, bag)
     local texts = VGA.TEXTS
     if addon.check_bag_pin_fixed(item) then return texts.tip_pinned_fixed end
     local pin = addon.check_bag_pinned({ itemID = item }) and texts.tip_unpin_hint or texts.tip_pin_hint
-    local owner = tip:GetOwner()
-    local sellable = addon.check_bag_sellable and addon.check_bag_sellable(owner:GetParent():GetID(), owner:GetID())
+    local sellable = addon.check_bag_sellable and addon.check_bag_sellable(bag, owner:GetID())
     return sellable and (texts.tip_sell_hint .. "\n" .. pin) or pin
 end
 
@@ -57,10 +57,11 @@ local function update_hint_laid(tip)
 end
 
 local function update_hint(tip, item)
-    if not check_bag_owner(tip) then return end
+    local owner, bag = read_bag_owner(tip)
+    if not owner then return end
     hints[tip] = hints[tip] or create_hint(tip)
     local hint = hints[tip]
-    hint.text:SetText(read_hint(item, tip))
+    hint.text:SetText(read_hint(item, owner, bag))
     hint.frame:Show()
     VGA.TooltipBlock.update_foot(tip, { rank = HINT_RANK, height = update_hint_laid(tip), lay = update_hint_laid, frame = hint.frame })
 end

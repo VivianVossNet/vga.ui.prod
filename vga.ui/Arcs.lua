@@ -354,8 +354,9 @@ local function update_marks(side, shown)
 end
 
 local function read_resource_wanted(points)
-    local ran, empty = pcall(function() return UnitPower("player") == 0 end)
-    if ran and empty and (points or 0) == 0 then return 0 end
+    local power = UnitPower("player")
+    if issecretvalue and issecretvalue(power) then return 1 end
+    if power == 0 and (points or 0) == 0 then return 0 end
     return 1
 end
 

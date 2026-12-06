@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's pop-up menu as manual/view/vga-settings-apple.html draws it (K0565), in the way of macOS: a button on a dark rounded ground with the chosen value's word and a small chevron; a click opens beneath it a menu on the dialog's ground, its values in sections under small quiet headings in capitals, the chosen one in gold on a faint ground, the elite's gold chevron turned to the left beside it at the right, pointing at it, the entries with room before and after them (K0571); a click on a value takes it and closes the menu, a click anywhere else closes it unchanged; the menu hangs from the screen, not from the dialog, which clips what reaches past it, so its entries always take the mouse, and it closes when its button hides (K0572). Its sections may be given anew while it stands, as the damage meter's recent fights change (K0721).
+-- Scope: LibVGA's pop-up menu as manual/view/vga-settings-apple.html draws it (K0565), in the way of macOS: a button on a dark rounded ground with the chosen value's word and a small chevron (LibVGA's open-or-closed arrow, VGA.Disclosure, K1249); a click opens beneath it a menu on the dialog's ground, its values in sections under small quiet headings in capitals, the chosen one in gold on a faint ground, the elite's gold chevron turned to the left beside it at the right, pointing at it, the entries with room before and after them (K0571); a click on a value takes it and closes the menu, a click anywhere else closes it unchanged; the menu hangs from the screen, not from the dialog, which clips what reaches past it, so its entries always take the mouse, and it closes when its button hides (K0572). Its sections may be given anew while it stands, as the damage meter's recent fights change (K0721).
 
--- {K1142} {K1129} {K1128} {K1125} {K0794} {K0565} {K0571} {K0572} {K0721}
+-- {K1249} {K1142} {K1129} {K1128} {K1125} {K0794} {K0565} {K0571} {K0572} {K0721}
 
 local VGA = LibVGA
 VGA.Popup = {}
@@ -10,7 +10,6 @@ VGA.Popup.IN_ROW = "fit"
 local colours = VGA.COLOURS
 local WHITE = { 1, 1, 1 }
 local MENU = { 0.102, 0.11, 0.129 }
-local CHEVRON_TOP, CHEVRON_FOOT = 0.25, 0.75
 
 local function read_label(popup, value)
     for _, section in ipairs(popup.sections) do
@@ -159,10 +158,7 @@ function VGA.Popup.create(parent, plan)
     popup.popup, popup.on_choose, popup.headings, popup.items = true, plan.on_choose, {}, {}
     popup.ground = VGA.Surface.create(popup, { layer = "BACKGROUND", level = 0 })
     popup.text = VGA.Text.create(popup, { kind = "small", colour = colours.ink })
-    popup.chevron = popup:CreateTexture(nil, "ARTWORK")
-    popup.chevron:SetTexture(VGA.MEDIA .. "NaviChevron")
-    popup.chevron:SetTexCoord(0, 1, CHEVRON_TOP, CHEVRON_FOOT)
-    popup.chevron:SetRotation(math.pi)
+    popup.chevron = VGA.Disclosure.create(popup)
     popup.catcher = CreateFrame("Button", nil, UIParent)
     popup.catcher:SetAllPoints(UIParent)
     popup.catcher:SetFrameStrata("FULLSCREEN")
@@ -194,8 +190,7 @@ function VGA.Popup.update(popup, plan)
     popup.text:SetText(read_label(popup, popup.value))
     popup.text:ClearAllPoints()
     popup.text:SetPoint("LEFT", popup, "LEFT", pad * 2, 0)
-    popup.chevron:SetSize(chevron, math.floor(chevron / 2 + 0.5))
-    popup.chevron:SetVertexColor(colours.quiet[1], colours.quiet[2], colours.quiet[3], 1)
+    VGA.Disclosure.update(popup.chevron, { way = "down", size = chevron, colour = colours.quiet })
     popup.chevron:ClearAllPoints()
     popup.chevron:SetPoint("RIGHT", popup, "RIGHT", -pad * 2, 0)
 end

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the minimap's filters, as the accepted draft draws them (manual/view/vga-minimap-filters.html B, K0952): the magnifier opens our list - LibVGA's list of switches on the widgets' frame and head, »Verfolgen« (K0954), its ground at three quarters (K0956), each row with its sign - instead of the game's menu, holding what the game's menu holds, each tracking known by its picture's number, not its name (K0951): the searches of a race or a class - every tracking of the kind »spell« the player has - first, under »Suchen«, in a round cell with the game's own picture; then »Reisen«, »Dienste«, »Lehrer und Quests«. What vga.ui draws itself - flight masters, inns, auction, repair, trainers, the low quests - is switched in our own state (the store map_filters, each on until the player turns it off, whatever the game's tracking was - the values once taken from the game cleared a single time, the setting map_filters_started marking it (K1077)) and kept off in the game; bank, mailbox, stable and battle masters are ours too, from Questie (K0957); vendors and barbers, which the game tracks under no picture, have rows of our own under »Dienste«, the vendors before the repairers, the barbers after them, on until the player turns them off, switching the minimap's signs alone (K1191); the searches switch the game's own tracking, and while one of them is on the game's signs are shown on the minimap, so the finds of a search appear as the game's yellow points, the game's arrow beneath ours. addon.check_minimap_kind_shown answers the minimap's signs - never a quest under way, whose »?« the game sets in the middle of its area and would read as a place to hand it in; a quest's »?« stands only where it is handed in (K0967) -; addon.read_game_signs_shown the scale of the game's signs. The low quests are the game's own since K1106: the owner on 30 November 2026, their marks above the NPCs gone though switched on in the game's options, asked, »⭐ Nur niedrige Quests«, »⭐ Spiel entscheidet« - their tracking (237607) is never switched off by us, our row switches the game's own tracking, and the minimap shows our faint gold »!« while the game's tracking is on.
+-- Scope: the minimap's filters, as the accepted draft draws them (manual/view/vga-minimap-filters.html B, K0952): the magnifier opens our list - LibVGA's list of switches on the widgets' frame and head, »Verfolgen« (K0954), its ground at three quarters (K0956), each row with its sign - instead of the game's menu, holding what the game's menu holds, each tracking known by its picture's number, not its name (K0951): the searches of a race or a class - every tracking of the kind »spell« the player has - first, under »Suchen«, in a round cell with the game's own picture; then »Reisen«, »Dienste«, »Lehrer und Quests«. What vga.ui draws itself - flight masters, inns, auction, repair, trainers, the low quests - is switched in our own state (the store map_filters, each on until the player turns it off, whatever the game's tracking was - the values once taken from the game cleared a single time, the setting map_filters_started marking it (K1077)) and kept off in the game; bank, mailbox, stable and battle masters are ours too, from Questie (K0957); vendors and barbers, which the game tracks under no picture, have rows of our own under »Dienste«, the vendors before the repairers, the barbers after them, on until the player turns them off, switching the minimap's signs alone (K1191); the searches switch the game's own tracking, and while one of them is on the game's signs are shown on the minimap, so the finds of a search appear as the game's yellow points, the game's arrow beneath ours. addon.check_minimap_kind_shown answers the minimap's signs - never a quest under way, whose »?« the game sets in the middle of its area and would read as a place to hand it in; a quest's »?« stands only where it is handed in (K0967) -; addon.read_game_signs_shown the scale of the game's signs. The low quests are the game's own since K1106: the owner on 30 November 2026, their marks above the NPCs gone though switched on in the game's options, asked, »⭐ Nur niedrige Quests«, »⭐ Spiel entscheidet« - their tracking (237607) is never switched off by us, our row switches the game's own tracking, and the minimap shows our faint gold »!« while the game's tracking is on. It is the one place of vga.ui that switches the game's tracking: the work bar asks it whether a search of a spell runs (addon.check_search_on) and has it switched off (addon.write_search_off, K1246).
 
--- {K1191} {K1159} {K1136} {K1106} {K1077} {K0967} {K0957} {K0956} {K0954} {K0952} {K0951}
+-- {K1246} {K1191} {K1159} {K1136} {K1106} {K1077} {K0967} {K0957} {K0956} {K0954} {K0952} {K0951}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -30,7 +30,7 @@ local function read_trackings()
     if not (C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo) then return found end
     for index = 1, C_Minimap.GetNumTrackingTypes() do
         local tracking = C_Minimap.GetTrackingInfo(index)
-        if tracking and not found[tracking.texture] then found[tracking.texture] = { index = index, name = tracking.name, active = tracking.active, search = tracking.type == SEARCHES } end
+        if tracking and not found[tracking.texture] then found[tracking.texture] = { index = index, name = tracking.name, active = tracking.active, search = tracking.type == SEARCHES, spell = tracking.spellID } end
     end
     return found
 end
@@ -77,6 +77,19 @@ function addon.read_game_signs_shown()
         if tracking.active and tracking.search then return true end
     end
     return false
+end
+
+function addon.check_search_on(spell)
+    for _, tracking in pairs(read_trackings()) do
+        if tracking.spell == spell then return tracking.active == true end
+    end
+    return false
+end
+
+function addon.write_search_off(spell)
+    for _, tracking in pairs(read_trackings()) do
+        if tracking.spell == spell and tracking.active and C_Minimap.SetTracking then C_Minimap.SetTracking(tracking.index, false) end
+    end
 end
 
 function addon.update_map_filters_kept()

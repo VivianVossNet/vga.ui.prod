@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's offer fold, a meta-object (K0860) made once for a result that opens in place, as the game's own auction house opens its rows (K1225; manual/view/vga-auction-open.html A-D, manual/view/vga-auction-open-buy.html E0-K2): LibVGA's item row, public as fold.row so its owner lays the columns after the name, with a thin chevron at its left - the navigation's, sized to the face, pointing right in the quiet grey while closed and down in gold while open, the row then on its faint gold ground -; open, beneath it in a box of LibVGA's group the column heads, one of LibVGA's offer rows for every offer line, each with its gold ring unseen at rest and gold when chosen (family rule 29), or the one line »Angebote werden geladen …« while the game answers; then the buying line - a text at the left, LibVGA's stepper, its place kept empty where the plan names none, and the gold button at the right, as wide as its wider word so »Kaufen« turns into »Bestätigen« in place, taking no click for the first 0.4 seconds after it turned, so a double click never buys -; and at most one message line beneath it, red for an alarm, else quiet, which never moves the button. Its owner fills every area by a plan and hears only what the player did: opened or closed the row, chose a line, stepped the quantity, pressed the button. VGA.OfferFold.read_height gives the height it took, for the list's open place (VGA.List, plan.open).
+-- Scope: LibVGA's offer fold, a meta-object (K0860) made once for a result that opens in place, as the game's own auction house opens its rows (K1225; manual/view/vga-auction-open.html A-D, manual/view/vga-auction-open-buy.html E0-K2): LibVGA's item row, public as fold.row so its owner lays the columns after the name, with a thin chevron at its left (LibVGA's open-or-closed arrow, VGA.Disclosure, K1249) - the navigation's, sized to the face, pointing right in the quiet grey while closed and down in gold while open, the row then on its faint gold ground -; open, beneath it in a box of LibVGA's group the column heads, one of LibVGA's offer rows for every offer line, each with its gold ring unseen at rest and gold when chosen (family rule 29), or the one line »Angebote werden geladen …« while the game answers; then the buying line - a text at the left, LibVGA's stepper, its place kept empty where the plan names none, and the gold button at the right, as wide as its wider word so »Kaufen« turns into »Bestätigen« in place, taking no click for the first 0.4 seconds after it turned, so a double click never buys -; and at most one message line beneath it, red for an alarm, else quiet, which never moves the button. Its owner fills every area by a plan and hears only what the player did: opened or closed the row, chose a line, stepped the quantity, pressed the button. VGA.OfferFold.read_height gives the height it took, for the list's open place (VGA.List, plan.open).
 
--- {K1225}
+-- {K1249} {K1225}
 
 local VGA = LibVGA
 VGA.OfferFold = {}
@@ -60,9 +60,7 @@ function VGA.OfferFold.create(parent, plan)
     fold.row = VGA.ItemRow.create(fold, row_plan)
     fold.row.fold = fold
     fold.row:SetPoint("TOPLEFT", fold, "TOPLEFT")
-    fold.chevron = fold.row:CreateTexture(nil, "ARTWORK")
-    fold.chevron:SetTexture(VGA.MEDIA .. "NaviChevron")
-    fold.chevron:SetTexCoord(0, 1, 0.25, 0.75)
+    fold.chevron = VGA.Disclosure.create(fold.row)
     fold.offers = VGA.Group.create(fold)
     fold.heads = { create_head(fold, "LEFT"), create_head(fold, "LEFT"), create_head(fold, "LEFT"), create_head(fold, "RIGHT") }
     fold.lines = {}
@@ -102,13 +100,9 @@ VGA.OfferFold.PLAN = {
 }
 
 local function update_chevron(fold, open)
-    local size = VGA.Scale.read_draft_size(CHEVRON)
-    local tint = open and colours.gold or colours.quiet
-    fold.chevron:SetSize(size, math.floor(size / 2 + 0.5))
     fold.chevron:ClearAllPoints()
     fold.chevron:SetPoint("LEFT", fold.row, "LEFT", VGA.Scale.read_draft_size(PAD), 0)
-    fold.chevron:SetRotation(open and math.pi or -math.pi / 2)
-    fold.chevron:SetVertexColor(tint[1], tint[2], tint[3], 1)
+    VGA.Disclosure.update(fold.chevron, { way = open and "down" or "right", size = VGA.Scale.read_draft_size(CHEVRON), colour = open and colours.gold or colours.quiet })
 end
 
 local function read_line(fold, number)
@@ -141,7 +135,8 @@ end
 
 local function update_lines(fold, kept, width)
     local top = kept.heads and VGA.Scale.read_draft_size(HEAD) or 0
-    local step = VGA.Scale.read_draft_size(LINE) + LINE_GAP
+    local gap = VGA.Scale.read_draft_size(LINE_GAP)
+    local step = VGA.Scale.read_draft_size(LINE) + gap
     local lines = kept.loading and {} or kept.lines or {}
     for number, line_plan in ipairs(lines) do
         local line = read_line(fold, number)
@@ -159,7 +154,7 @@ local function update_lines(fold, kept, width)
     fold.loading:ClearAllPoints()
     fold.loading:SetPoint("CENTER", fold.offers, "TOP", 0, -(top + VGA.Scale.read_draft_size(LINE) / 2))
     local count = kept.loading and 1 or #lines
-    return top + math.max(count, 1) * step - LINE_GAP
+    return top + math.max(count, 1) * step - gap
 end
 
 local function update_buying(fold, kept, width, top)
@@ -235,7 +230,6 @@ function VGA.OfferFold.update(fold, plan)
     local message_top = buy_top + VGA.Scale.read_draft_size(BUY + MESSAGE_GAP)
     local message = update_message(fold, kept, width, message_top)
     fold.height = buy_top + VGA.Scale.read_draft_size(BUY + AFTER) + message
-    fold.stepper:SetShown(kept.stepper ~= nil and kept.stepper ~= false)
 end
 
 function VGA.OfferFold.read_height(fold)

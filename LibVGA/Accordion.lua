@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's accordion label, first drawn for the quest tracker's zones (manual/view/vga-questzones.html, K0547) and lifted here (K0633) for the item tooltip's Auktionen and Entzaubern (manual/view/vga-tooltip.html, K0604): a thin line above, a chevron pointing right when closed and down when open - none where the label cannot be opened, as in the plain item tooltip, the word then at the chevron's place (K0752) -, the word in small capitals and a figure or money at the right, all in VGA's orange but the money in the ink; twenty-six draft pixels high, with eight draft pixels of room before the line and eight more after it by default, so a separator never sits tight against the lines around it (K0671).
+-- Scope: LibVGA's accordion label, first drawn for the quest tracker's zones (manual/view/vga-questzones.html, K0547) and lifted here (K0633) for the item tooltip's Auktionen and Entzaubern (manual/view/vga-tooltip.html, K0604): a thin line above, a chevron pointing right when closed and down when open (LibVGA's open-or-closed arrow, VGA.Disclosure, K1249) - none where the label cannot be opened, as in the plain item tooltip, the word then at the chevron's place (K0752) -, the word in small capitals and a figure or money at the right, all in VGA's orange but the money in the ink; twenty-six draft pixels high, with eight draft pixels of room before the line and eight more after it by default, so a separator never sits tight against the lines around it (K0671).
 
--- {K1198} {K1163} {K1146} {K0837} {K0789} {K0752} {K0547} {K0633} {K0671}
+-- {K1249} {K1198} {K1163} {K1146} {K0837} {K0789} {K0752} {K0547} {K0633} {K0671}
 
 local VGA = LibVGA
 VGA.Accordion = {}
@@ -15,10 +15,7 @@ function VGA.Accordion.create(parent)
     local label = CreateFrame("Button", nil, parent)
     label.line = label:CreateTexture(nil, "BACKGROUND")
     label.line:SetColorTexture(colours.edge[1], colours.edge[2], colours.edge[3], 1)
-    label.chevron = label:CreateTexture(nil, "ARTWORK")
-    label.chevron:SetTexture(VGA.MEDIA .. "NaviChevron")
-    label.chevron:SetTexCoord(0, 1, 0.25, 0.75)
-    label.chevron:SetVertexColor(colours.orange[1], colours.orange[2], colours.orange[3], 1)
+    label.chevron = VGA.Disclosure.create(label)
     label.name = VGA.Text.create(label, { kind = "caption", colour = colours.orange })
     label.count = VGA.Text.create(label, { kind = "small", colour = colours.orange })
     label.money = VGA.Money.create(label, { colour = colours.ink, kind = "small" })
@@ -38,6 +35,11 @@ VGA.Accordion.PLAN = {
     { "copper", "number|false" },
 }
 
+local function read_way(open)
+    if open == nil then return false end
+    return open and "down" or "right"
+end
+
 function VGA.Accordion.update(label, plan)
     VGA.Plan.update_kept(label, plan, VGA.Accordion.PLAN)
     local word, open, width, count, copper = label.plan.word, label.plan.open, label.plan.width, label.plan.count, label.plan.copper
@@ -50,11 +52,9 @@ function VGA.Accordion.update(label, plan)
     label.line:SetPoint("TOPLEFT", label, "TOPLEFT", 0, -margin)
     label.line:SetPoint("TOPRIGHT", label, "TOPRIGHT", 0, -margin)
     label.line:SetHeight(1)
-    label.chevron:SetSize(chevron, math.floor(chevron / 2 + 0.5))
     label.chevron:ClearAllPoints()
     label.chevron:SetPoint("LEFT", label, "LEFT", pad, middle)
-    label.chevron:SetRotation(open and math.pi or -math.pi / 2)
-    label.chevron:SetShown(open ~= nil)
+    VGA.Disclosure.update(label.chevron, { way = read_way(open), size = chevron, colour = colours.orange })
     label.name:SetFontObject(VGA.Face.read_frame_font("caption"))
     label.name:SetText(word)
     label.name:ClearAllPoints()

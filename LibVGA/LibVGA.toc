@@ -2,7 +2,7 @@
 ## Title: LibVGA
 ## Notes: The graphics library of vga.ui: frames, widgets, bars and settings in VGA's look, for every VGA addon.
 ## Author: Vivian Voss
-## Version: 0.11.0
+## Version: 0.11.1
 ## IconTexture: Interface/AddOns/LibVGA/Media/Mark
 ## SavedVariables: LibVGAAccount, LibVGASettings
 ## SavedVariablesPerCharacter: LibVGACharacter
@@ -30,12 +30,14 @@ Hairline.lua
 Fill.lua
 Choice.lua
 Switch.lua
+Disclosure.lua
 Popup.lua
 Chip.lua
 Graph.lua
 Daybars.lua
 Unusable.lua
 Scroll.lua
+Listheading.lua
 List.lua
 Sorthead.lua
 Table.lua
@@ -53,6 +55,8 @@ Celldress.lua
 Roundcell.lua
 Cell.lua
 Minibar.lua
+Choicebar.lua
+Choicekeybar.lua
 Keybar.lua
 Slotpage.lua
 Sign.lua
@@ -113,10 +117,13 @@ Slot.lua
 Confirm.lua
 Debuglistener.lua
 Debuglog.lua
+Copyfield.lua
 Debugrow.lua
 Debug.lua
 Actionkey.lua
 Overlaps.lua
+Guidestep.lua
+Guide.lua
 Settingswindow.lua
 Gamepanel.lua
 Widgetslider.lua

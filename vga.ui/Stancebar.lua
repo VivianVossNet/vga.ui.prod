@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's own stance bar, built as the pet bar (Petbar.lua): a protected key of our own for each of the player's stances, forms, auras or presences, each casting its form's spell, dressed as the main bar's keys - rounded, a black line, the icon cropped, edged as the bags' slots - three pixels with gently rounded corners over the icon, the slot's grey, gold while its form is taken -, bound to the player's own stance keys, a click taken on press and on release; shown while the player has a form; standing four pixels above the main bar's widget, its left edge sixteen draft pixels in from the widget's, in the one-row and two-row forms alike, at the bars' scale, free to be placed on its own in the edit mode. Blizzard's stance bar is put away; nothing protected is moved or changed in a fight, a form learnt in one is laid after it. Each key shows the game's tooltip of its form (K0726). In the free form of the bars it is a bar of its own: moved under »Anordnen« and kept at its place, shown or hidden by »Haltungsleiste« on »Aktionsleisten«, on by default (the setting stancebar_shown); in a fixed form it stands on the widget, a place moved before ignored there (K1073). Its first free place is thirty-two pixels left of bar one, at its foot, reckoned from bar one's place at each layout, since a protected bar may hang from no other frame (manual/16 R2.3, K1075). A change of its keys lays the minibars' row anew (K1078). The shaman's totem bar, the game's own, stands exactly where the stance bar stands and at its scale, in the fixed and the free form alike, put back there out of a fight whenever the game places it anew - the owner on 6 December 2026: »die totemleiste des schamamnen muss exakt wie die haltungen in der gleichen unserer leisten untergracht und somit positioniert werden« (T0064); not yet seen in the game.
+-- Scope: vga.ui's own stance bar, built as the pet bar (Petbar.lua): a protected key of our own for each of the player's stances, forms, auras or presences, each casting its form's spell, dressed as the main bar's keys - rounded, a black line, the icon cropped, edged as the bags' slots - three pixels with gently rounded corners over the icon, the slot's grey, gold while its form is taken -, bound to the player's own stance keys, a click taken on press and on release; shown while the player has a form; standing four pixels above the main bar's widget, its left edge sixteen draft pixels in from the widget's, in the one-row and two-row forms alike, at the bars' scale, free to be placed on its own in the edit mode. Blizzard's stance bar is put away; nothing protected is moved or changed in a fight, a form learnt in one is laid after it. Each key shows the game's tooltip of its form (K0726). In the free form of the bars it is a bar of its own: moved under »Anordnen« and kept at its place, shown or hidden by »Haltungsleiste« on »Aktionsleisten«, on by default (the setting stancebar_shown); in a fixed form it stands on the widget, a place moved before ignored there (K1073). Its first free place is thirty-two pixels left of bar one, at its foot, reckoned from bar one's place at each layout, since a protected bar may hang from no other frame (manual/16 R2.3, K1075). A change of its keys lays the minibars' row anew (K1078). The shaman's totems stand on vga.ui's own totem bar (Totembar.lua, K1233), next after this one in the minibars' row.
 
--- {K1198} {K1175} {K1159} {K1146} {K1142} {K1078} {K1075} {K1073} {K0781} {K0377} {K0518} {K0726}
+-- {K1233} {K1198} {K1175} {K1159} {K1146} {K1142} {K1078} {K1075} {K1073} {K0781} {K0377} {K0518} {K0726}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -13,7 +13,6 @@ local ABOVE = 4
 local LOOSE_GAP = 32
 local INWARD = 16
 local stancebar
-local totems_placing = false
 
 local read_draft = VGA.Scale.read_draft_size
 
@@ -71,32 +70,6 @@ local function update_place()
     stancebar:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", widget:GetLeft() / scale + read_draft(INWARD), (widget:GetTop() + ABOVE) / scale)
 end
 
-local function update_totem_place()
-    local totems = MultiCastActionBarFrame
-    if not totems or InCombatLockdown() or not stancebar:GetPoint(1) then return end
-    local point, relative, relative_point, x, y = stancebar:GetPoint(1)
-    totems_placing = true
-    totems:SetScale(stancebar:GetScale())
-    totems:ClearAllPoints()
-    totems:SetPoint(point, relative, relative_point, x, y)
-    totems_placing = false
-end
-
-local function update_totem_kept()
-    if totems_placing then return end
-    VGA.Safely.update("totem bar kept", update_totem_place)
-end
-
-local function update_totems()
-    local totems = MultiCastActionBarFrame
-    if not totems then return end
-    if not stancebar.totems_kept then
-        stancebar.totems_kept = true
-        hooksecurefunc(totems, "SetPoint", update_totem_kept)
-    end
-    update_totem_place()
-end
-
 local function update_bindings()
     ClearOverrideBindings(stancebar)
     for index, key in ipairs(stancebar.keys) do
@@ -127,7 +100,6 @@ local function update_stancebar()
     update_layout()
     update_shown()
     update_place()
-    update_totems()
     if addon.update_minibar_middle then addon.update_minibar_middle() end
 end
 

@@ -227,17 +227,14 @@ local function update_detail(page)
     update_kept_word(page, entry)
 end
 
+local function read_heading(entry)
+    return entry.heading
+end
+
 local function update_entry_line(line, entry)
     local page = sell_page
     local chosen, pad = page.chosen == entry, VGA.Scale.read_draft_size(12)
-    line.money:SetShown(not entry.heading)
     line:SetAlpha(entry.hidden and HIDDEN_ALPHA or 1)
-    if entry.heading then
-        VGA.ItemRow.update(line, { item = { heading = entry.heading }, left = pad, right = page.list_width - pad })
-        VGA.ItemRow.update(line, { chosen = false })
-        line.rule:Hide()
-        return
-    end
     local level = addon.read_item_level(entry.item)
     local sub = string.format(VGA.TEXTS.pieces, entry.count) .. ((level and level > 1) and (" · " .. VGA.TEXTS.level .. " " .. addon.read_level_text(level)) or "")
     VGA.Money.update(line.money, { copper = math.floor((addon.read_market(entry.item) or 0) + 0.5) })
@@ -281,7 +278,7 @@ local function update_lines(page)
     VGA.Group.update(page.list_group)
     page.list:ClearAllPoints()
     page.list:SetPoint("TOPLEFT", page.list_group, "TOPLEFT")
-    VGA.List.update(page.list, { items = page.entries, width = page.list_width, room = math.max(room - foot, height), row_height = height })
+    VGA.List.update(page.list, { items = page.entries, width = page.list_width, room = math.max(room - foot, height), row_height = height, heading = read_heading, heading_left = VGA.Scale.read_draft_size(12) })
     update_list_foot(page, room)
 end
 
@@ -753,7 +750,7 @@ local function update_post_answer(event, message)
     if not (page and page.posting) then return end
     write_post_measure(event)
     if event == "UI_ERROR_MESSAGE" then
-        page.refusal = message
+        page.refusal = not (issecretvalue and issecretvalue(message)) and message or nil
         return
     end
     if event == "AUCTION_HOUSE_AUCTION_CREATED" then
