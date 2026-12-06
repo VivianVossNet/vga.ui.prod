@@ -1,35 +1,65 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' page Beobachtet (K0655): every item watched by the eye on Kaufen in LibVGA's list in one of LibVGA's groups under sortable heads - picture, name in its quality's colour, required level, today's lowest, the market value, the lowest against it as a chip, and the eye, whose click lets the item go -; a quiet line where nothing is watched. The buy threshold and the notice of the accepted draft follow.
+-- Scope: vga.auctions' page Beobachtet (K0655): every item watched by the eye on Kaufen in LibVGA's list in one of LibVGA's groups under sortable heads - picture, name in its quality's colour, required level, today's lowest, the market value, the lowest against it as a chip, and the eye, whose click lets the item go -; a quiet line where nothing is watched. Beside each its buy threshold in LibVGA's money field, »Kaufen unter« - the market value less 10 % until the player types one of his own, kept per realm (addon.read_threshold, addon.write_threshold) -, today's lowest or a quiet »keins«, and the lowest against the threshold as a chip, »Zur Schwelle«: gold at 15 % below and more, green below, grey above; the market value's columns gave way to it, as the accepted draft draws the page (manual/view/vga-auctions.html »Seite Beobachtet und der Hinweis«, K1221). The notice is Watchtoast.lua's.
 
--- {K1146} {K0798} {K0789} {K0785} {K0655} {K0686}
+-- {K1221} {K1146} {K0798} {K0789} {K0785} {K0655} {K0686}
 
 local _, addon = ...
 local VGA = LibVGA
 local colours = VGA.COLOURS
+local BARGAIN = -0.15
 local watch_page
 
 local function read_name(row) return row.name end
 local function read_level(row) return addon.read_item_level(row.item) end
 local function read_lowest(row) return row.lowest end
-local function read_market(row) return row.market end
+local function read_threshold(row) return row.threshold end
 
-local function read_deal_share(row)
-    return row.market and row.lowest and row.market > 0 and row.lowest / row.market or nil
+local function read_threshold_share(row)
+    return row.threshold and row.lowest and row.threshold > 0 and row.lowest / row.threshold or nil
+end
+
+function addon.read_threshold_chip(lowest, threshold)
+    if not (lowest and threshold and threshold > 0) then return nil end
+    local share = (lowest - threshold) / threshold
+    local figure = math.floor(math.abs(share) * 100 + 0.5) .. " %"
+    if share <= BARGAIN then return { kind = "gold", arrow = "▼", figure = figure } end
+    if share < 0 then return { kind = "green", arrow = "▼", figure = figure } end
+    return { kind = "grey", arrow = "▲", figure = figure }
 end
 
 local function read_eye_room()
     return VGA.Scale.read_size(2)
 end
 
+local function read_field_room()
+    local probe = watch_page.probe_field
+    VGA.MoneyField.update(probe)
+    return probe:GetWidth()
+end
+
 local function read_rows()
     local rows = {}
     for _, item in ipairs(addon.read_watched()) do
-        local market, lowest = addon.read_market(item)
+        local _, lowest = addon.read_market(item)
         local name, _, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(item)
-        rows[#rows + 1] = { item = item, name = name or tostring(item), quality = quality, icon = icon or 134400, market = market, lowest = lowest }
+        rows[#rows + 1] = { item = item, name = name or tostring(item), quality = quality, icon = icon or 134400, threshold = addon.read_threshold(item), lowest = lowest }
     end
     return rows
+end
+
+local function update_row_chip(line)
+    local chip = addon.read_threshold_chip(line.row.lowest, line.row.threshold)
+    line.chip:SetShown(chip ~= nil)
+    if chip then VGA.Chip.update(line.chip, chip) end
+end
+
+local function render_threshold_changed(field)
+    local line = field:GetParent()
+    if not line.row then return end
+    line.row.threshold = VGA.MoneyField.read_value(field)
+    addon.write_threshold(line.row.item, line.row.threshold)
+    update_row_chip(line)
 end
 
 local function update_watch_row(line, row)
@@ -38,15 +68,15 @@ local function update_watch_row(line, row)
     local columns, x = page.table.columns, page.table.pad
     VGA.ItemRow.update(line, { item = { icon = row.icon, id = row.item, name = row.name, quality = row.quality }, left = x, right = x + columns.rights[1] })
     line.level:SetText(addon.read_level_text(addon.read_item_level(row.item)))
+    VGA.MoneyField.update(line.threshold)
+    VGA.MoneyField.update(line.threshold, { copper = row.threshold or 0 })
     VGA.Money.update(line.lowest, { copper = math.floor((row.lowest or 0) + 0.5) })
     line.lowest:SetShown(row.lowest ~= nil)
-    VGA.Money.update(line.market, { copper = math.floor((row.market or 0) + 0.5) })
-    line.market:SetShown(row.market ~= nil)
-    local kind, arrow, figure = addon.read_deal(row.lowest or 0, row.market)
-    VGA.Chip.update(line.chip, { kind = kind or "grey", arrow = arrow or false, figure = figure or "" })
+    line.none:SetShown(row.lowest == nil)
+    update_row_chip(line)
     VGA.Eye.update(line.eye)
     VGA.Eye.update(line.eye, { on = true })
-    VGA.Grid.update_columns(line, columns, x, { { line.level, 2 }, { line.lowest, 3, "right" }, { line.market, 4, "right" }, { line.chip, 5 }, { line.eye, 6, "right" } })
+    VGA.Grid.update_columns(line, columns, x, { { line.level, 2 }, { line.threshold, 3 }, { line.lowest, 4, "right" }, { line.none, 4, "right" }, { line.chip, 5 }, { line.eye, 6, "right" } })
 end
 
 local function render_unwatched(line)
@@ -62,8 +92,10 @@ end
 local function create_watch_row(parent)
     local line = VGA.ItemRow.create(parent, { on_enter = render_row_tip, on_leave = addon.update_item_tip_hidden })
     line.level = VGA.Text.create(line, { kind = "figures_small", colour = colours.label })
+    line.threshold = VGA.MoneyField.create(line, { on_change = render_threshold_changed })
     line.lowest = VGA.Money.create(line, { colour = colours.ink })
-    line.market = VGA.Money.create(line, { colour = colours.quiet })
+    line.none = VGA.Text.create(line, { kind = "small", colour = colours.quiet })
+    line.none:SetText(VGA.TEXTS.none_offered)
     line.chip = VGA.Chip.create(line)
     local function render_eye_turned() render_unwatched(line) end
     line.eye = VGA.Eye.create(line, { on_change = render_eye_turned, tips = { VGA.TEXTS.watch_on, VGA.TEXTS.watch_off } })
@@ -77,12 +109,14 @@ end
 function addon.create_watch_page(page)
     local texts = VGA.TEXTS
     watch_page = page
+    page.probe_field = VGA.MoneyField.create(page, {})
+    page.probe_field:Hide()
     local columns = {
         { key = "item", word = texts.item, sort = read_name, inset = "icon" },
         { key = "level", word = texts.level, sort = read_level, least = "60" },
+        { key = "buy_below", word = texts.buy_below, sort = read_threshold, least = read_field_room },
         { key = "lowest_now", word = texts.lowest_now, sort = read_lowest, least = "money", x = "right" },
-        { key = "market_value", word = texts.market_value, sort = read_market, least = "money", x = "right" },
-        { key = "to_market", word = texts.to_market, sort = read_deal_share, least = "chip" },
+        { key = "to_threshold", word = texts.to_threshold, sort = read_threshold_share, least = "chip" },
         { key = "eye", least = read_eye_room },
     }
     page.table = VGA.ItemTable.create(page, { columns = columns, create_row = create_watch_row, update_row = update_watch_row, empty = texts.watched_empty, on_sort = render_watch_sorted })

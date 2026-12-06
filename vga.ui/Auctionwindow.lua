@@ -239,6 +239,16 @@ local function update_sidebar_entries()
     VGA.Sidebar.update_entry(window.sidebar, "sell", { count = sellable and sellable > 0 and sellable or false, alert = false })
 end
 
+function addon.check_auction_open()
+    return window ~= nil and window:IsShown()
+end
+
+function addon.update_sell_listing()
+    if not window then return end
+    update_sidebar_entries()
+    if window:IsShown() and window.chosen == "sell" then update_page("sell") end
+end
+
 local function update_scan_line()
     if not (window and window:IsShown()) then return end
     local line, share = read_scan_line()

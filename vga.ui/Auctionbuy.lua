@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' page Kaufen, step 3c rethought and made calm (K0627: the gold »Suchen« beside the field, the path line always there, fine lines round the fields, a header over the results, »Suche läuft …« until the game answers) (manual/view/vga-auctions.html »Kaufen, neu gedacht« and »Die Ebenen, zu Ende gedacht«, K0603, K0621, K0622, K0624): one search field as Spotlight draws it - the lens, ✕ to empty it, ☆ to keep the search, gold when kept -, the kept searches, up to eight for the account, in the window's sidebar under their own heading as the draft draws them (K0632); then the path - »Alle« and every level chosen, each a way back - and the next choice as LibVGA's segmented choice, »Alle« first, the quality from which on, as the game names and colours it, and on the same line the level from and to (K0638) with »Alle Stufen« or »Passend für meine Stufe ±2« as a segmented choice too, no pills (K0634); the levels run to the end - weapons to their sorts, armour to the places on the body by the game's inventory types, the chest with the robe, jewellery to its places, trade goods, recipes and bags to the game's own subclasses -, a chosen last level staying on the path with its siblings beside it;  the game's own obsolete classes - named »…(OBSOLETE)« by the game, as Jewelry and Generic in Forever - left out at every level (K0667); every opening of the window starting afresh - text, path, quality and levels reset, the list empty (K0666), and the purchase too: no »Bestätigen«, no price, the quantity back at one; the watched items stay (K0683) -; nothing listed until »Suchen« or Enter is pressed - setting a filter only sets it, ✕ only empties the field (K0661) -; a search takes the filters as they stand and runs through the game's own auction window as its engine, as NaowhForever does - its Buy mode, the category our node names in the game's words, the text, the levels and the qualities set there and its own SendBrowseQuery called, once the throttle is ready; a node standing for several of the game's categories - Ausrüstung, Handwerk, bundles - searched once in each, one after another, the answers merged; a node with no counterpart searched without a category (K0664), a named path the game's tree does not hold skipped, never searched without a category (K0667) -; only the answers after our query are shown, cut to our finer levels where the game's categories are coarser; buying always at the live price (K0662); empty text meaning everything in the path, the qualities from the chosen one on asked for, all by default as the game's own window does; the search, the path, the choice and the levels in one of LibVGA's groups, the results in another under their heads (K0632), in LibVGA's list, scrolling, as many as the game sends (K0631) - picture, name in its quality's colour, the required level - red above the player's (K0647) -, quantity, lowest price, market value, the lowest price against it as a chip -, an eye at the row's end watching the item (K0655); every column title sorting the results, a second click the other way (K0655); the columns laid by VGA.Grid.read_columns, each as wide as its widest content, never running into each other (K0686); where the path runs through Handwerk, Behälter or Quest, whose items have no level, the level fields, the level choice and the level column are hidden, the name taking the column's room, the row keeping its height, and the search asks for every level (K0687); the chosen ringed in gold on a faint gold ground, known by its item key so a fresh reading of the results keeps it (K0642); beneath, the quantity and the gold »Kaufen«, which asks the game for the real price first and turns into »Bestätigen«, so nothing is bought by one click; »Kaufen« and »Bestätigen« shown off and taking no click while the player's money does not cover the price - the lowest price times the quantity, then the real price -, weighed again whenever the money changes (K0683); every query sent only when the game's throttle is ready, a refused one sent once more a second later (K0629). The results list is LibVGA's item table (K0862): its columns, sorters and heads a plan filled once, a path without levels laying the level column without width and its head hidden.
+-- Scope: vga.auctions' page Kaufen, step 3c rethought and made calm (K0627: the gold »Suchen« beside the field, the path line always there, fine lines round the fields, a header over the results, »Suche läuft …« until the game answers) (manual/view/vga-auctions.html »Kaufen, neu gedacht« and »Die Ebenen, zu Ende gedacht«, K0603, K0621, K0622, K0624): one search field as Spotlight draws it - the lens, ✕ to empty it, ☆ to keep the search, gold when kept -, the kept searches, up to eight for the account, in the window's sidebar under their own heading as the draft draws them (K0632); then the path - »Alle« and every level chosen, each a way back - and the next choice as LibVGA's segmented choice, »Alle« first, the quality from which on, as the game names and colours it, and on the same line the level from and to (K0638) with »Alle Stufen« or »Passend für meine Stufe ±2« as a segmented choice too, no pills (K0634); the levels run to the end - weapons to their sorts, armour to the places on the body by the game's inventory types, the chest with the robe, jewellery to its places, trade goods, recipes and bags to the game's own subclasses -, a chosen last level staying on the path with its siblings beside it;  the game's own obsolete classes - named »…(OBSOLETE)« by the game, as Jewelry and Generic in Forever - left out at every level (K0667); every opening of the window starting afresh - text, path, quality and levels reset, the list empty (K0666), and the purchase too: no »Bestätigen«, no price, the quantity back at one; the watched items stay (K0683) -; nothing listed until »Suchen« or Enter is pressed - setting a filter only sets it, ✕ only empties the field (K0661) -; a search takes the filters as they stand and runs through the game's own auction window as its engine, as NaowhForever does - its Buy mode, the category our node names in the game's words, the text, the levels and the qualities set there and its own SendBrowseQuery called, once the throttle is ready; a node standing for several of the game's categories - Ausrüstung, Handwerk, bundles - searched once in each, one after another, the answers merged; a node with no counterpart searched without a category (K0664), a named path the game's tree does not hold skipped, never searched without a category (K0667) -; only the answers after our query are shown, cut to our finer levels where the game's categories are coarser; buying always at the live price (K0662); empty text meaning everything in the path, the qualities from the chosen one on asked for, all by default as the game's own window does; the search, the path, the choice and the levels in one of LibVGA's groups, the results in another under their heads (K0632), in LibVGA's list, scrolling, as many as the game sends (K0631) - picture, name in its quality's colour, the required level - red above the player's (K0647) -, quantity, lowest price, market value, the lowest price against it as a chip -, an eye at the row's end watching the item (K0655); every column title sorting the results, a second click the other way (K0655); the columns laid by VGA.Grid.read_columns, each as wide as its widest content, never running into each other (K0686); where the path runs through Handwerk, Behälter or Quest, whose items have no level, the level fields, the level choice and the level column are hidden, the name taking the column's room, the row keeping its height, and the search asks for every level (K0687); the chosen ringed in gold on a faint gold ground, known by its item key so a fresh reading of the results keeps it (K0642); the gold »Kaufen« asks the game for the real price first and turns into »Bestätigen«, so nothing is bought by one click; »Kaufen« and »Bestätigen« shown off and taking no click while the player's money does not cover the price, weighed again whenever the money changes (K0683); every query sent only when the game's throttle is ready, a refused one sent once more a second later (K0629). Every result opens in place, as the game's own auction house opens its rows (K1225): each row is LibVGA's offer fold (VGA.OfferFold), closed with its chevron pointing right; a click opens it - one at a time, a second click closes it - and asks the game once for the item's offers, »Angebote werden geladen …« standing until it answers; beneath the row its offer lines (vga.ui/Auctionsteps.lua), which are the price steps too, and the whole purchase in the open row - the bar beneath the list with the quantity, »Kaufen« and the status line is gone (manual/view/vga-auction-open-buy.html, Entwurf 2). A commodity's price line, clicked, starts the quantity at one and rings the cheapest line - the quantity always starts at one, the owner on 6 December 2026: »das muss ja mit 1 starten - immer« -; the stepper runs the quantity through the lines, the last reached ringed, a line only partly taken told »6 von 80«; »Kaufen« asks the real price - the button off, »Der echte Preis wird abgefragt …« - then »Bestätigen« stands in its place and buys; an item's line, chosen, buys its own cheapest auction not the player's, and where it has gone since, says so and takes none. One message line beneath the buying line says what blocks or warns: the gold missing, the price risen since the list was read, the last pieces 25 % dearer, a failed purchase, an offer gone, less on offer than chosen. Changing the quantity, choosing another line or closing the row gives a quote back where the game allows it (C_AuctionHouse.CancelCommoditiesPurchase, not yet seen in the game). After a purchase the row stays open, its offers read again, a green line says what was bought for how much, and »Kaufen« is off until a line is chosen. The results list is LibVGA's item table (K0862): its columns, sorters and heads a plan filled once, a path without levels laying the level column without width and its head hidden.
 
--- {K1146} {K0911} {K0862} {K0802} {K0800} {K0798} {K0795} {K0792} {K0789} {K0785} {K0777} {K0621} {K0622} {K0624} {K0627} {K0629} {K0631} {K0632} {K0634} {K0638} {K0642} {K0647} {K0648} {K0649} {K0655} {K0660} {K0661} {K0662} {K0664} {K0666} {K0667} {K0683} {K0686} {K0687}
+-- {K1225} {K1221} {K1146} {K0911} {K0862} {K0802} {K0800} {K0798} {K0795} {K0792} {K0789} {K0785} {K0777} {K0621} {K0622} {K0624} {K0627} {K0629} {K0631} {K0632} {K0634} {K0638} {K0642} {K0647} {K0648} {K0649} {K0655} {K0660} {K0661} {K0662} {K0664} {K0666} {K0667} {K0683} {K0686} {K0687}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -161,21 +161,30 @@ local function check_saved(text)
     return false
 end
 
-local function update_status(page, text, money)
-    page.status:SetText(text or "")
-    page.status_money:SetShown(money ~= nil)
-    if money then VGA.Money.update(page.status_money, { copper = money or 0 }) end
+local function check_commodity(page)
+    local row = page.chosen
+    if not row then return false end
+    if row.known.isCommodity == nil then
+        local known = C_AuctionHouse.GetItemKeyInfo(row.key)
+        row.known.isCommodity = known and known.isCommodity
+    end
+    return row.known.isCommodity and true or false
 end
 
 local function read_buy_cost(page)
     if page.confirming and page.pending then return page.pending.price end
-    return page.chosen and page.chosen.price and page.chosen.price * (page.quantity or 1)
+    if not page.line then return nil end
+    if check_commodity(page) then
+        local takes = addon.read_taken(page.offers, page.quantity or 1)
+        return addon.read_taken_sum(page.offers, takes)
+    end
+    local line = page.offers[page.line]
+    return line and line.unit
 end
 
-local function update_buy_button(page, confirming)
-    page.confirming = confirming
-    local cost = read_buy_cost(page)
-    VGA.Button.update(page.buy, { words = confirming and VGA.TEXTS.confirm or VGA.TEXTS.buy_now, enabled = cost ~= nil and cost <= GetMoney() })
+local function update_purchase_reset(page)
+    if page.confirming and check_commodity(page) and C_AuctionHouse.CancelCommoditiesPurchase then C_AuctionHouse.CancelCommoditiesPurchase() end
+    page.confirming, page.pending, page.asking, page.listed = false, nil, false, nil
 end
 
 local function read_class_filters(page)
@@ -270,10 +279,9 @@ end
 local function render_search(page, text)
     page.search_text = text or page.input:GetText() or ""
     page.query, page.engine_sent, page.answered, page.collected, page.chain_index = read_query(page), false, false, {}, 0
-    page.chosen, page.chosen_key = nil, nil
+    update_purchase_reset(page)
+    page.chosen, page.chosen_key, page.offers, page.line = nil, nil, {}, nil
     page.none:SetText(VGA.TEXTS.searching)
-    update_buy_button(page, false)
-    update_status(page)
     update_results(page)
     write_next_chain(page)
 end
@@ -335,31 +343,43 @@ local function read_result_rows()
     return rows
 end
 
-local function update_result_row(line, row)
+local function update_result_row(fold, row)
     local page = buy_page
+    local line = fold.row
     local market = addon.read_market(row.known.itemID)
     local columns, x = page.table.columns, page.table.pad
-    VGA.ItemRow.update(line, { item = { icon = row.known.iconFileID, id = row.known.itemID, name = row.known.itemName, quality = row.known.quality }, left = x, right = x + columns.rights[1] })
-    line.level:SetText(addon.read_level_text(addon.read_item_level(row.known.itemID)))
-    line.level:SetShown(not page.levelless)
-    line.quantity:SetText(row.quantity)
-    VGA.Money.update(line.price, { copper = row.price or 0 })
-    VGA.Money.update(line.market, { copper = math.floor((market or 0) + 0.5) })
-    line.market:SetShown(market ~= nil)
+    fold.result = row
+    VGA.OfferFold.update(fold, { open = fold == page.fold })
+    VGA.ItemRow.update(line, { item = { icon = row.known.iconFileID, id = row.known.itemID, name = row.known.itemName, quality = row.known.quality }, left = x + VGA.OfferFold.read_inset(), right = x + columns.rights[1] })
+    fold.level:SetText(addon.read_level_text(addon.read_item_level(row.known.itemID)))
+    fold.level:SetShown(not page.levelless)
+    fold.quantity:SetText(row.quantity)
+    VGA.Money.update(fold.price, { copper = row.price or 0 })
+    VGA.Money.update(fold.market, { copper = math.floor((market or 0) + 0.5) })
+    fold.market:SetShown(market ~= nil)
     local kind, arrow, figure = addon.read_deal(row.price, market)
-    VGA.Chip.update(line.chip, { kind = kind or "grey", arrow = arrow or false, figure = figure or "" })
-    VGA.Eye.update(line.eye)
-    VGA.Eye.update(line.eye, { on = (addon.check_watched(row.known.itemID)) or false })
-    VGA.Grid.update_columns(line, columns, x, { { line.level, 2 }, { line.quantity, 3 }, { line.price, 4, "right" }, { line.market, 5, "right" }, { line.chip, 6 }, { line.eye, 7, "right" } })
+    VGA.Chip.update(fold.chip, { kind = kind or "grey", arrow = arrow or false, figure = figure or "" })
+    VGA.Eye.update(fold.eye)
+    VGA.Eye.update(fold.eye, { on = (addon.check_watched(row.known.itemID)) or false })
+    VGA.Grid.update_columns(line, columns, x, { { fold.level, 2 }, { fold.quantity, 3 }, { fold.price, 4, "right" }, { fold.market, 5, "right" }, { fold.chip, 6 }, { fold.eye, 7, "right" } })
     line.item = { key = row.key, id = row.known.itemID }
-    local chosen = page.chosen_key == read_key_text(row.key)
-    VGA.ItemRow.update(line, { chosen = chosen or false })
+end
+
+local function update_more_offers(page)
+    local row = page.chosen
+    if not (row and not row.known.isCommodity and not page.more_asked and C_AuctionHouse.HasFullItemSearchResults and C_AuctionHouse.RequestMoreItemSearchResults) then return end
+    if C_AuctionHouse.HasFullItemSearchResults(row.key) then return end
+    local bottom, seen = page.fold:GetBottom(), page.list:GetBottom()
+    if not (bottom and seen and page.fold:IsShown()) or bottom < seen then return end
+    page.more_asked = true
+    addon.write_auction_query(function() C_AuctionHouse.RequestMoreItemSearchResults(row.key) end)
 end
 
 local function update_chip_column(list)
     local chips = {}
     for _, line in ipairs(VGA.List.read_rows_shown(list)) do chips[#chips + 1] = line.chip end
     VGA.Chip.update_widths(chips)
+    if buy_page and buy_page.fold then update_more_offers(buy_page) end
 end
 
 local function read_sort_name(row) return row.known.itemName end
@@ -382,19 +402,97 @@ local function read_eye_room()
     return VGA.Scale.read_size(2)
 end
 
+local function read_fold_heads(page)
+    local texts = VGA.TEXTS
+    if check_commodity(page) then return { texts.to_first, texts.quantity, false, texts.price_each } end
+    return { texts.to_first, texts.offers_count, texts.level, texts.price }
+end
+
+local function read_fold_lines(page)
+    local lines, offers = {}, page.offers or {}
+    local first = offers[1] and offers[1].unit or 0
+    local commodity = check_commodity(page)
+    local takes, last = {}, page.line
+    if commodity and page.line then takes, last = addon.read_taken(offers, page.quantity or 1) end
+    for index, offer in ipairs(offers) do
+        local part = commodity and index == last and (takes[index] or 0) < addon.read_line_free(offer) or false
+        local quantity = part and string.format(VGA.TEXTS.part_of, takes[index], offer.quantity) or offer.quantity
+        lines[index] = { chip = addon.read_step_chip(offer.unit, first), quantity = quantity, own = offer.own > 0 and VGA.TEXTS.yours or false, copper = offer.unit, level = offer.level or false, chosen = index == last, part = part }
+    end
+    return lines
+end
+
+local function read_line_words(page)
+    local line = page.offers[page.line]
+    local free = line and line.auctions and #line.auctions or 0
+    if free == 1 then return VGA.TEXTS.line_single end
+    return string.format(VGA.TEXTS.line_cheapest, free)
+end
+
+local function read_fold_words(page)
+    local texts, money = VGA.TEXTS, VGA.Money.read_text
+    if page.done then return page.done end
+    if page.asking then return texts.price_asked end
+    if not page.line then return false end
+    local commodity, quantity = check_commodity(page), page.quantity or 1
+    if page.confirming and page.pending then
+        if not commodity then return read_line_words(page) .. ": " .. money(page.pending.price) end
+        return string.format(texts.price_quoted, money(page.pending.price), money(math.floor(page.pending.price / quantity + 0.5)))
+    end
+    if not commodity then return read_line_words(page) end
+    local cost = read_buy_cost(page) or 0
+    return string.format(texts.up_to_here, quantity, money(cost), money(math.floor(cost / quantity + 0.5)))
+end
+
+local function read_fold_message(page)
+    local words = VGA.Money.read_words
+    if page.message then return page.message, page.alarm or false end
+    local cost = read_buy_cost(page)
+    if cost and cost > GetMoney() then return string.format(VGA.TEXTS.money_short, words(cost - GetMoney())), false end
+    if not (page.confirming and page.pending and check_commodity(page)) then return false, false end
+    local listed, total = page.listed or 0, page.pending.price
+    if listed > 0 and total > listed then return string.format(VGA.TEXTS.price_risen_words, words(total - listed), words(total), words(listed)), true end
+    local dear = addon.read_dear_words(page.offers, (addon.read_taken(page.offers, page.quantity or 1)))
+    return dear or false, dear ~= nil
+end
+
+local function read_fold_button(page)
+    local cost = read_buy_cost(page)
+    local ready = not page.asking and not page.done and cost ~= nil and cost <= GetMoney()
+    return { words = page.confirming and VGA.TEXTS.confirm or VGA.TEXTS.buy_now, enabled = ready, confirm = page.confirming or false }
+end
+
+local function update_fold(page)
+    local fold = page.fold
+    if not page.chosen then return VGA.OfferFold.update(fold, { open = false }) end
+    local message, alarm = read_fold_message(page)
+    update_result_row(fold, page.chosen)
+    VGA.OfferFold.update(fold, { open = true, width = page.table:GetWidth(), row_height = page.list.row_height or VGA.Scale.read_draft_size(40), heads = read_fold_heads(page), lines = read_fold_lines(page),
+        loading = page.loading or false, words = read_fold_words(page), done = page.done ~= nil, stepper = check_commodity(page) and (page.quantity or 1) or false,
+        button = read_fold_button(page), message = message, alarm = alarm })
+end
+
+local function check_open(item)
+    return buy_page.chosen_key ~= nil and read_key_text(item.key) == buy_page.chosen_key
+end
+
 local function update_results_table(page)
     local sheet = page.table
     page.levelless = check_levelless(page)
     page.heads[2]:SetShown(not page.levelless)
     sheet.heads[2] = not page.levelless and page.heads[2] or nil
-    VGA.ItemTable.update(sheet, { items = page.rows, width = sheet:GetWidth(), height = sheet:GetHeight() })
+    update_fold(page)
+    local open = page.chosen and { check = check_open, frame = page.fold, height = VGA.OfferFold.read_height(page.fold) } or false
+    VGA.ItemTable.update(sheet, { items = page.rows, width = sheet:GetWidth(), height = sheet:GetHeight(), open = open })
 end
 
 function update_results(page)
     page.rows = read_result_rows()
+    local found
     for _, row in ipairs(page.rows) do
-        if read_key_text(row.key) == page.chosen_key then page.chosen = row end
+        if read_key_text(row.key) == page.chosen_key then found = row end
     end
+    if page.chosen_key and found then page.chosen = found end
     update_results_table(page)
     if page.answered then page.none:SetText(VGA.TEXTS.no_results) end
     page.none:SetShown(page.query ~= nil and #page.rows == 0)
@@ -404,79 +502,152 @@ local function render_results_sorted()
     update_results(buy_page)
 end
 
-local function render_chosen(line)
+local function update_fresh_choice(page)
+    update_purchase_reset(page)
+    page.done, page.message, page.alarm = nil, nil, false
+end
+
+local function render_open(fold)
+    local page, row = buy_page, fold.result
+    if not row then return end
+    update_fresh_choice(page)
+    page.line, page.wanted, page.quantity, page.bought, page.more_asked = nil, nil, 1, nil, false
+    if page.chosen_key == read_key_text(row.key) then
+        page.chosen, page.chosen_key, page.offers, page.loading = nil, nil, {}, false
+        return update_results(page)
+    end
+    page.chosen, page.chosen_key, page.offers, page.loading = row, read_key_text(row.key), {}, true
+    check_commodity(page)
+    update_results(page)
+    addon.write_offers_query(row)
+end
+
+local function render_line(_, number)
     local page = buy_page
-    page.chosen, page.quantity = page.list.items[line.index], 1
-    page.buying = false
-    page.chosen_key = page.chosen and read_key_text(page.chosen.key)
-    VGA.Stepper.update(page.stepper, { number = 1 })
-    update_buy_button(page, false)
-    update_status(page)
+    local offer = page.offers and page.offers[number]
+    if not offer then return end
+    update_fresh_choice(page)
+    if check_commodity(page) then
+        if addon.read_offered(page.offers) == 0 then return update_results(page) end
+        page.quantity = 1
+        local _, last = addon.read_taken(page.offers, 1)
+        page.line = last
+    else
+        page.line, page.wanted = number, { unit = offer.unit, level = offer.level }
+    end
     update_results(page)
 end
 
-local function render_step(stepper, step)
+local function render_step(_, step)
     local page = buy_page
-    if not page.chosen then return end
-    local most = page.chosen.known.isCommodity and page.chosen.quantity or 1
+    if not (page.chosen and check_commodity(page)) then return end
+    update_fresh_choice(page)
+    local most = math.max(addon.read_offered(page.offers or {}), 1)
     page.quantity = math.max(1, math.min(most, (page.quantity or 1) + step))
-    VGA.Stepper.update(stepper, { number = page.quantity })
-    update_buy_button(page, false)
+    local _, last = addon.read_taken(page.offers or {}, page.quantity)
+    page.line = last
+    update_results(page)
+end
+
+local function render_confirmed(page, row)
+    local commodity = check_commodity(page)
+    page.bought = { quantity = commodity and (page.quantity or 1) or 1, price = page.pending.price }
+    if commodity then
+        C_AuctionHouse.ConfirmCommoditiesPurchase(row.known.itemID, page.quantity or 1)
+    else
+        C_AuctionHouse.PlaceBid(page.pending.auction, page.pending.price)
+    end
+    page.confirming, page.pending = false, nil
+    update_results(page)
 end
 
 local function render_buy()
     local page, row = buy_page, buy_page.chosen
-    if not row then return end
-    local item = row.known.itemID
-    if page.confirming and page.pending then
-        if row.known.isCommodity then
-            C_AuctionHouse.ConfirmCommoditiesPurchase(item, page.quantity or 1)
-        else
-            C_AuctionHouse.PlaceBid(page.pending.auction, page.pending.price)
-        end
-        page.pending = nil
-        update_buy_button(page, false)
+    if not (row and page.line) or page.asking or page.done then return end
+    if page.confirming and page.pending then return render_confirmed(page, row) end
+    page.message, page.alarm = nil, false
+    if check_commodity(page) then
+        page.listed = read_buy_cost(page)
+        page.asking = true
+        C_AuctionHouse.StartCommoditiesPurchase(row.known.itemID, page.quantity or 1)
+    else
+        page.asking = true
+        addon.write_offers_query(row)
+    end
+    update_results(page)
+end
+
+local function read_wanted_index(page)
+    local wanted = page.wanted
+    if not wanted then return nil end
+    for index, offer in ipairs(page.offers) do
+        if offer.unit == wanted.unit and offer.level == wanted.level then return index end
+    end
+    return nil
+end
+
+local function update_item_quote(page)
+    page.line = read_wanted_index(page)
+    if not page.asking then return end
+    page.asking = false
+    local offer = page.line and page.offers[page.line]
+    local auction = offer and offer.auctions[1]
+    if not auction then
+        page.line, page.wanted = nil, nil
+        page.message, page.alarm = VGA.TEXTS.offer_gone, false
         return
     end
-    if row.known.isCommodity == nil then
-        local known = C_AuctionHouse.GetItemKeyInfo(row.key)
-        row.known.isCommodity = known and known.isCommodity
+    page.pending, page.confirming = { auction = auction, price = offer.unit }, true
+end
+
+local function update_quantity_cut(page)
+    if not page.line then return end
+    local offered = addon.read_offered(page.offers)
+    if offered == 0 then
+        page.line = nil
+        return
     end
-    if row.known.isCommodity then
-        C_AuctionHouse.StartCommoditiesPurchase(item, page.quantity or 1)
-    else
-        page.buying = true
-        local price = Enum.AuctionHouseSortOrder and Enum.AuctionHouseSortOrder.Price or 0
-        C_AuctionHouse.SendSearchQuery(row.key, { { sortOrder = price, reverseSort = false } }, true)
+    if (page.quantity or 1) > offered then
+        update_purchase_reset(page)
+        page.quantity = offered
+        page.message, page.alarm = string.format(VGA.TEXTS.fewer_offered, offered), false
     end
+    local _, last = addon.read_taken(page.offers, page.quantity)
+    page.line = last
+end
+
+local function update_offers_heard(commodity)
+    local page = buy_page
+    if not (page and page.chosen) or check_commodity(page) ~= commodity then return end
+    page.offers = commodity and addon.read_commodity_lines(page.chosen.known.itemID) or addon.read_item_lines(page.chosen.key)
+    page.loading, page.more_asked = false, false
+    if commodity then update_quantity_cut(page) else update_item_quote(page) end
+    update_results(page)
 end
 
 local function update_commodity_price(total)
     local page = buy_page
-    if not (page and page.chosen and page.chosen.known.isCommodity) then return end
-    page.pending = { price = total }
-    update_status(page, VGA.TEXTS.total, total)
-    update_buy_button(page, true)
-end
-
-local function update_item_offer()
-    local page = buy_page
-    if not (page and page.chosen and not page.chosen.known.isCommodity) then return end
-    for index = 1, C_AuctionHouse.GetNumItemSearchResults(page.chosen.key) do
-        local found = C_AuctionHouse.GetItemSearchResultInfo(page.chosen.key, index)
-        if found and found.buyoutAmount and not found.containsOwnerItem then
-            page.pending = { auction = found.auctionID, price = found.buyoutAmount }
-            update_status(page, VGA.TEXTS.cheapest, found.buyoutAmount)
-            update_buy_button(page, true)
-            return
-        end
-    end
+    if not (page and page.chosen and page.asking and check_commodity(page)) then return end
+    page.pending, page.confirming, page.asking = { price = total }, true, false
+    update_results(page)
 end
 
 local function update_bought()
     local page = buy_page
-    if not page then return end
-    update_status(page, VGA.TEXTS.bought)
+    if not (page and page.chosen and page.bought) then return end
+    local bought = page.bought
+    page.done = string.format(VGA.TEXTS.bought_line, bought.quantity, page.chosen.known.itemName or "", VGA.Money.read_text(bought.price))
+    page.bought, page.line, page.wanted, page.quantity = nil, nil, nil, 1
+    addon.write_offers_query(page.chosen)
+    update_results(page)
+end
+
+local function update_failed()
+    local page = buy_page
+    if not (page and page.chosen and (page.bought or page.asking)) then return end
+    page.bought, page.asking, page.confirming, page.pending = nil, false, false, nil
+    page.message, page.alarm = VGA.TEXTS.buy_failed, true
+    addon.write_offers_query(page.chosen)
     update_results(page)
 end
 
@@ -630,35 +801,29 @@ local function render_line_tip(line)
 end
 
 local function create_line(parent, index)
-    local line = VGA.ItemRow.create(parent, { choosable = true, on_click = render_chosen, on_enter = render_line_tip, on_leave = addon.update_item_tip_hidden })
-    line.index = index
-    line.quantity = VGA.Text.create(line, { kind = "figures_small", colour = colours.quiet })
-    line.level = VGA.Text.create(line, { kind = "figures_small", colour = colours.label })
-    line.price = VGA.Money.create(line, { colour = colours.ink })
-    line.market = VGA.Money.create(line, { colour = colours.quiet })
-    line.chip = VGA.Chip.create(line)
+    local fold = VGA.OfferFold.create(parent, { row = { on_enter = render_line_tip, on_leave = addon.update_item_tip_hidden }, on_open = render_open, on_line = render_line, on_step = render_step, on_buy = render_buy })
+    local line = fold.row
+    fold.index = index
+    fold.quantity = VGA.Text.create(line, { kind = "figures_small", colour = colours.quiet })
+    fold.level = VGA.Text.create(line, { kind = "figures_small", colour = colours.label })
+    fold.price = VGA.Money.create(line, { colour = colours.ink })
+    fold.market = VGA.Money.create(line, { colour = colours.quiet })
+    fold.chip = VGA.Chip.create(line)
     local function render_watched(_, on) if line.item then addon.write_watched(line.item.id, on) end end
-    line.eye = VGA.Eye.create(line, { on_change = render_watched, tips = { VGA.TEXTS.watch_on, VGA.TEXTS.watch_off } })
-    return line
-end
-
-local function create_buy_row(page, texts)
-    page.stepper = VGA.Stepper.create(page, { on_step = render_step })
-    page.buy = VGA.Button.create(page, { words = texts.buy_now, kind = "gold", on_click = render_buy })
-    page.status = VGA.Text.create(page, { kind = "small", colour = colours.quiet })
-    page.status_money = VGA.Money.create(page, { colour = colours.ink })
+    fold.eye = VGA.Eye.create(line, { on_change = render_watched, tips = { VGA.TEXTS.watch_on, VGA.TEXTS.watch_off } })
+    fold.hover = line.hover
+    return fold
 end
 
 function addon.update_buy_visit()
     local page = buy_page
     if not page then return end
+    update_purchase_reset(page)
     page.query, page.search_text, page.engine_sent, page.answered, page.collected = nil, nil, false, false, nil
-    page.chosen, page.chosen_key, page.rows = nil, nil, {}
-    page.pending, page.buying, page.quantity = nil, false, 1
+    page.chosen, page.chosen_key, page.rows, page.offers, page.loading = nil, nil, {}, {}, false
+    page.line, page.wanted, page.quantity, page.done, page.message, page.alarm, page.bought = nil, nil, 1, nil, nil, false, nil
     page.path, page.quality_least, page.levels_sent = {}, 0, nil
-    VGA.Stepper.update(page.stepper, { number = 1 })
-    update_buy_button(page, false)
-    update_status(page)
+    VGA.OfferFold.update(page.fold, { open = false, words = false, message = false, stepper = 1, button = { words = VGA.TEXTS.buy_now, enabled = false, confirm = false } })
     VGA.Input.update(page.input, { words = "" })
     update_field(page)
     page.least:SetText("1")
@@ -705,8 +870,10 @@ function addon.create_buy_page(page)
     page.list, page.none, page.results_group = page.table.list, page.table.empty, page.table
     page.heads = { unpack(page.table.heads, 1, #columns - 1) }
     page.lines = page.list.rows
-    create_buy_row(page, texts)
-    page.rows = {}
+    page.fold = create_line(page.list.content, 0)
+    page.fold:Hide()
+    page.stepper, page.buy, page.status = page.fold.stepper, page.fold.button, page.fold.words
+    page.rows, page.offers, page.quantity = {}, {}, 1
 end
 
 local function update_search_field(page)
@@ -736,36 +903,33 @@ local function update_top(page, width)
     page.top_group:SetSize(width, top + 2 * inset)
     VGA.Group.update(page.top_group)
     local below = top + 2 * inset + apart
-    page.results_group:SetSize(width, math.max(page:GetHeight() - below - page.buy:GetHeight() - apart, VGA.Scale.read_draft_size(120)))
-    VGA.Grid.update(page.stack, { rows = { { page.top_group }, { page.results_group } }, width = width or false, start = 0 })
+    page.results_group:SetSize(width, math.max(page:GetHeight() - below, VGA.Scale.read_draft_size(120)))
+    local rows = { { page.top_group }, { page.results_group } }
+    VGA.Grid.update(page.stack, { rows = rows, width = width or false, start = 0 })
 end
 
 function addon.update_buy_page(page, width)
     page.full_width = width
     page.pad = VGA.Scale.read_draft_size(12)
     page.width = width - 2 * page.pad
-    local pad = VGA.Scale.read_size(-2)
-    VGA.Button.update(page.buy)
     update_top(page, width)
     page.none:SetFontObject(VGA.Face.read_font("body"))
-
-    VGA.Button.update(page.buy)
-    page.buy:ClearAllPoints()
-    page.buy:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT")
-    VGA.Stepper.update(page.stepper, { number = page.quantity or 1 })
-    page.stepper:ClearAllPoints()
-    page.stepper:SetPoint("RIGHT", page.buy, "LEFT", -pad, 0)
-    page.status:ClearAllPoints()
-    page.status:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", 0, VGA.Scale.read_size(-4))
-    page.status_money:ClearAllPoints()
-    page.status_money:SetPoint("LEFT", page.status, "RIGHT", VGA.Scale.read_size(-4), 0)
     update_results(page)
 end
 
+local function update_commodities_heard()
+    update_offers_heard(true)
+end
+
+local function update_items_heard()
+    update_offers_heard(false)
+end
+
 local events = CreateFrame("Frame")
-for _, name in ipairs({ "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "COMMODITY_PRICE_UPDATED", "ITEM_SEARCH_RESULTS_UPDATED", "COMMODITY_PURCHASE_SUCCEEDED", "ITEM_PURCHASED", "PLAYER_MONEY" }) do
+for _, name in ipairs({ "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "COMMODITY_PRICE_UPDATED", "COMMODITY_PRICE_UNAVAILABLE", "COMMODITY_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_UPDATED", "COMMODITY_PURCHASE_SUCCEEDED", "ITEM_PURCHASED", "COMMODITY_PURCHASE_FAILED", "AUCTION_HOUSE_SHOW_ERROR", "PLAYER_MONEY" }) do
     pcall(events.RegisterEvent, events, name)
 end
+local FAILED = { COMMODITY_PURCHASE_FAILED = true, COMMODITY_PRICE_UNAVAILABLE = true, AUCTION_HOUSE_SHOW_ERROR = true }
 events:SetScript("OnEvent", function(_, event, _, second)
     if not (buy_page and buy_page:IsVisible()) then return end
     if event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then
@@ -776,10 +940,14 @@ events:SetScript("OnEvent", function(_, event, _, second)
         VGA.Safely.update("auctions next search", write_next_chain, buy_page)
     elseif event == "COMMODITY_PRICE_UPDATED" then
         VGA.Safely.update("auctions price", update_commodity_price, second)
+    elseif event == "COMMODITY_SEARCH_RESULTS_UPDATED" then
+        VGA.Safely.update("auctions offers", update_commodities_heard)
     elseif event == "ITEM_SEARCH_RESULTS_UPDATED" then
-        VGA.Safely.update("auctions item offer", update_item_offer)
+        VGA.Safely.update("auctions item offers", update_items_heard)
+    elseif FAILED[event] then
+        VGA.Safely.update("auctions failed", update_failed)
     elseif event == "PLAYER_MONEY" then
-        VGA.Safely.update("auctions money", update_buy_button, buy_page, buy_page.confirming)
+        VGA.Safely.update("auctions money", update_results, buy_page)
     else
         VGA.Safely.update("auctions bought", update_bought)
     end

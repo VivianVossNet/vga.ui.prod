@@ -1,6 +1,6 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's item row, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Liste mit Kopf und Gegenstandszeile«, K0775) after the auction house's rows (manual/view/vga-auctions.html .results .r; K0632): a row of LibVGA's list showing one item - its picture 26 draft pixels square at the row's left, veiled where the player cannot use it (VGA.Unusable.create), its name beside it in LibVGA's one quality colour - rare and epic a shade brighter so they read on the dark ground (K0700) -, held to its column and ended in »…«; a row that can be chosen is a button and, chosen, lies on a faint gold ground in a fine gold ring. The item's tooltip opens only over its picture and its name, following the pointer sixteen pixels to its right and thirty-two above it (VGA.ItemRow.update_tip_owner, K0787), never over the rest of the row, so the row's other parts stay usable (VGA.ItemRow.create_hover, K0786). A row may show its picture in a cell - the ground, the edge in the item's quality colour from uncommon up, else the slot's grey, the count at its lower right (plan.cell) - and a second, quiet line under the name (item.sub), the name then bold, as the windows of the game's figures draw them (K0836). Its user fills the columns after the name and says what hovering and clicking do (K0785). VGA.Item.read_quality_colour is every item name's colour. The comparison tooltips the game hangs beside an item row's tooltip - »Ausgerüstet«, at a merchant shown at once - end with it at its bottom, on the side the game chose, so they too stay above the pointer and the rows beneath stay readable (K0842). A row may carry a tag after its name - a chip with a picture and a word (item.tag, K0848), or LibVGA's sign (VGA.Sign.create, K0857), its word as its tooltip and a click on it the row's, as the merchant's answer in the talk carries the gold anvil for »Reparatur« (item.tag.sign, K0855) -, the name giving way to it. A row asked for more lines (item.lines) breaks its name over up to that many, ending only the last in »…«, and VGA.ItemRow.read_height gives the height that holds it, six draft pixels above and below, never less than the row's own (K0866). A row given a click is a button, and a row asked to (plan.lit) lies on a faint gold ground while the mouse is over it, its tooltip's part too; its cell rims a quest item in gold with a small gold question mark at its lower left (item.quest, VGA.Cell.create_quest), a fixed item with the two blue rounded corners of the bags (item.pinned, VGA.Cell.create_pinned, K0901), its second line may take a colour of its own (item.sub_colour), money stands in its name's place in LibVGA's money, bold (item.money, in copper), and a row taken is greyed - the cell's picture, edge, count and mark without colour and darkened, the name, its second line and the money in LibVGA's grey - in its place, as the loot's rows show it (item.taken, manual/view/vga-loot.html C, K0874). The row owns its item's tooltip (K0911): its user only names how the game fills it (plan.tip(line, tip), true where it filled it - SetMerchantItem, SetQuestItem, SetTrainerService and their kin), and the row sets its owner, shows it over picture and name and hides it on leaving, alike in every list; a row whose picture is to be veiled red though the game has no item to ask is told so (item.unusable, K0933); the veil lies on the frame that holds the picture - the cell where there is one -, never beneath it (K0934); a row of a list that is only shown, not chosen from, is told so (item.choosable = false) and then takes no click and shows no choice, its tooltip kept, as the rewards of a quest offered. The game keeps SetPropagateMouseClicks for its own code in a fight (a protected function); a row made in a fight passes its hover's click on to the row itself instead, as on a client without it (K0993).
+-- Scope: LibVGA's item row, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Liste mit Kopf und Gegenstandszeile«, K0775) after the auction house's rows (manual/view/vga-auctions.html .results .r; K0632): a row of LibVGA's list showing one item - its picture 26 draft pixels square at the row's left, veiled where the player cannot use it (VGA.Unusable.create), its name beside it in LibVGA's one quality colour - rare and epic a shade brighter so they read on the dark ground (K0700) -, held to its column and ended in »…«; a row that can be chosen is a button and, chosen, lies on a faint gold ground in a fine gold ring. The item's tooltip opens only over its picture and its name, following the pointer sixteen pixels to its right and thirty-two above it (VGA.ItemRow.update_tip_owner, K0787), never over the rest of the row, so the row's other parts stay usable (VGA.ItemRow.create_hover, K0786). A row may show its picture in a cell - the ground, the edge in the item's quality colour from uncommon up, else the slot's grey, the count at its lower right (plan.cell) - and a second, quiet line under the name (item.sub), the name then bold, as the windows of the game's figures draw them (K0836). Its user fills the columns after the name and says what hovering and clicking do (K0785). VGA.Item.read_quality_colour is every item name's colour. The comparison tooltips the game hangs beside an item row's tooltip - »Ausgerüstet«, at a merchant shown at once - end with it at its bottom, on the side the game chose, so they too stay above the pointer and the rows beneath stay readable (K0842). A row may carry a tag after its name - a chip with a picture and a word (item.tag, K0848), or LibVGA's sign (VGA.Sign.create, K0857), its word as its tooltip and a click on it the row's, as the merchant's answer in the talk carries the gold anvil for »Reparatur« (item.tag.sign, K0855) -, the name giving way to it. A row asked for more lines (item.lines) breaks its name over up to that many, ending only the last in »…«, and VGA.ItemRow.read_height gives the height that holds it, six draft pixels above and below, never less than the row's own (K0866). A row given a click is a button, and a row asked to (plan.lit) lies on a faint gold ground while the mouse is over it, its tooltip's part too; its cell rims a quest item in gold with a small gold question mark at its lower left (item.quest, VGA.Cell.create_quest), a fixed item with the two blue rounded corners of the bags (item.pinned, VGA.Cell.create_pinned, K0901), its second line may take a colour of its own (item.sub_colour), money stands in its name's place in LibVGA's money, bold (item.money, in copper), and a row taken is greyed - the cell's picture, edge, count and mark without colour and darkened, the name, its second line and the money in LibVGA's grey - in its place, as the loot's rows show it (item.taken, manual/view/vga-loot.html C, K0874). The row owns its item's tooltip (K0911): its user only names how the game fills it (plan.tip(line, tip), true where it filled it - SetMerchantItem, SetQuestItem, SetTrainerService and their kin), and the row sets its owner, shows it over picture and name and hides it on leaving, alike in every list; a row whose picture is to be veiled red though the game has no item to ask is told so (item.unusable, K0933); the veil lies on the frame that holds the picture - the cell where there is one -, never beneath it (K0934); a row of a list that is only shown, not chosen from, is told so (item.choosable = false) and then takes no click and shows no choice, its tooltip kept, as the rewards of a quest offered. A row asked for actions (plan.actions, each { pictures = { off, on }, tips = { off, on }, on_change }) carries LibVGA's row actions at its right edge, twelve draft pixels in, their states given at each laying (plan.states) - the sell list's star and eye (VGA.RowActions, K1221) -, VGA.ItemRow.read_actions_width the room they take from its right; a row given a heading instead of an item (item.heading) is a group's heading in a list, as the sell list's »Favoriten« and »Weitere«: the words in the side menu's small capitals and quiet ink at the row's foot, no picture, no click. The game keeps SetPropagateMouseClicks for its own code in a fight (a protected function); a row made in a fight passes its hover's click on to the row itself instead, as on a client without it (K0993).
 
 -- {K1198} {K1166} {K1164} {K1147} {K1146} {K1142} {K1129} {K0993} {K0934} {K0933} {K0911} {K0901} {K0874} {K0866} {K0857} {K0855} {K0848} {K0842} {K0836} {K0787} {K0786} {K0785} {K0700} {K0632} {K0775}
 
@@ -17,6 +17,7 @@ local LIT_ALPHA = 0.08
 local DIMMED = 0.6
 local LUMA = { 0.2126, 0.7152, 0.0722 }
 local RADIUS = 8
+local ACTIONS_PAD = 12
 local function update_line_lit(line)
     line.light:Show()
 end
@@ -82,6 +83,35 @@ local function render_tip_hidden()
     GameTooltip:Hide()
 end
 
+local function render_actions_entered(frame)
+    VGA.RowActions.update_hovered(frame.vga_actions, true)
+end
+
+local function render_actions_left(frame)
+    VGA.RowActions.update_hovered(frame.vga_actions, false)
+end
+
+local function create_actions(line, actions)
+    line.actions = VGA.RowActions.create(line, { actions = actions })
+    for _, frame in ipairs({ line, line.hover }) do
+        frame.vga_actions = line.actions
+        frame:HookScript("OnEnter", render_actions_entered)
+        frame:HookScript("OnLeave", render_actions_left)
+    end
+end
+
+local function update_states(line, states)
+    if not line.actions then return end
+    VGA.RowActions.update(line.actions, { states = states })
+    line.actions:ClearAllPoints()
+    line.actions:SetPoint("RIGHT", line, "RIGHT", -VGA.Scale.read_draft_size(ACTIONS_PAD), 0)
+end
+
+function VGA.ItemRow.read_actions_width(line)
+    if not line.actions then return 0 end
+    return VGA.RowActions.read_width(#line.actions.actions) + VGA.Scale.read_draft_size(ACTIONS_PAD)
+end
+
 function VGA.ItemRow.create(parent, plan)
     local line = CreateFrame((plan.choosable or plan.on_click) and "Button" or "Frame", nil, parent)
     line:EnableMouse(true)
@@ -99,6 +129,7 @@ function VGA.ItemRow.create(parent, plan)
     if plan.on_click then line:SetScript("OnClick", plan.on_click) end
     line.tip = plan.tip
     if plan.tip then create_hover(line, render_tip_shown, render_tip_hidden) else create_hover(line, plan.on_enter, plan.on_leave) end
+    if plan.actions then create_actions(line, plan.actions) end
     return line
 end
 
@@ -204,8 +235,29 @@ local function update_money_name(line, item, holder, gap)
     line.hover:SetWidth(holder:GetWidth() + gap + line.money_name.vga_width)
 end
 
+local function update_heading(line, item, left)
+    local holder = line.cell or line.icon
+    holder:SetShown(not item.heading)
+    if line.sub then line.sub:SetShown(not item.heading and item.sub ~= nil) end
+    if line.actions then line.actions:SetShown(not item.heading) end
+    if not item.heading then return false end
+    if line.SetEnabled then line:SetEnabled(false) end
+    line.name:SetFontObject(VGA.Face.read_font("caption"))
+    VGA.Text.update(line.name, { lines = 1 })
+    line.name:SetText(VGA.Text.read_capitals(item.heading))
+    line.name:SetTextColor(colours.quiet[1], colours.quiet[2], colours.quiet[3], 1)
+    line.name:ClearAllPoints()
+    line.name:SetPoint("BOTTOMLEFT", line, "BOTTOMLEFT", left, VGA.Scale.read_draft_size(4))
+    line.hover:SetSize(1, 1)
+    if line.money_name then line.money_name:Hide() end
+    if line.tag then line.tag:Hide() end
+    if line.sign then line.sign:Hide() end
+    return true
+end
+
 local function update_laid(line)
     local item, left, right = line.plan.item, line.plan.left, line.plan.right
+    if update_heading(line, item, left) then return end
     local size, gap = VGA.Scale.read_draft_size(ICON), VGA.Scale.read_size(-4)
     line.icon:SetTexture(item.icon)
     update_picture_taken(line.icon, item.taken)
@@ -246,8 +298,10 @@ VGA.ItemRow.PLAN = {
     { "on_leave", "function" },
     { "left", "number" },
     { "right", "number" },
+    { "actions", "table" },
     { "chosen", "boolean", update_chosen },
     { "item", "table", update_laid },
+    { "states", "table", update_states },
 }
 
 function VGA.ItemRow.update(line, plan)

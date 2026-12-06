@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's buttons as the accepted draft draws them (manual/view/vga-settings.html, .button): gold for the one action a page offers - »Anordnen …« -, large and in VGA's orange, the mark's, for »Fertig«, which ends arranging, plain metal for the way elsewhere - »Alle Einstellungen …« -, and a quiet red word for what cannot be taken back - »Alles zurücksetzen …«, which asks once before it acts. Every button answers a press: while held its face turns darker, its light at the bottom, and its word sinks a pixel (K0638). A button whose action cannot be done now is shown off - the metal face at half strength, its word in the quiet ink, taking no click (VGA.Button.update with enabled, K0683).
+-- Scope: LibVGA's buttons as the accepted draft draws them (manual/view/vga-settings.html, .button): gold for the one action a page offers - »Anordnen …« -, large and in VGA's orange, the mark's, for »Fertig«, which ends arranging, plain metal for the way elsewhere - »Alle Einstellungen …« -, and a quiet red word for what cannot be taken back - »Alles zurücksetzen …«, which asks once before it acts -, and a bare word in the label's ink for a small way at a list's foot - »Zeigen« under the sell list's hidden items (kind »word«, K1221). Every button answers a press: while held its face turns darker, its light at the bottom, and its word sinks a pixel (K0638). A button whose action cannot be done now is shown off - the metal face at half strength, its word in the quiet ink, taking no click (VGA.Button.update with enabled, K0683). A button whose word changes in place keeps the width of its wider word (plan.room), so it never moves or grows - Kaufen turning into Bestätigen (manual/view/vga-auction-open-buy.html E, K1225).
 
--- {K1197} {K1128} {K1125} {K0383} {K0638} {K0683}
+-- {K1225} {K1197} {K1128} {K1125} {K0383} {K0638} {K0683}
 
 local VGA = LibVGA
 VGA.Button = {}
@@ -17,14 +17,17 @@ local function read_look(button, pressed)
     if button.off then return colours.face_top, colours.face_bottom, 0.5, colours.quiet end
     if button.kind == "orange" then return pressed and ORANGE_BOTTOM or ORANGE_TOP, pressed and ORANGE_TOP or ORANGE_BOTTOM, 1, ORANGE_INK end
     if button.kind == "gold" then return pressed and colours.gold or colours.gold_high, pressed and colours.gold_low or colours.gold, 1, colours.dark_ink end
-    local plain = button.kind == "alarm"
-    return pressed and colours.face_bottom or colours.face_top, pressed and colours.face_top or colours.face_bottom, plain and 0 or 1, plain and ALARM or colours.ink
+    local bare = button.kind == "alarm" or button.kind == "word"
+    local ink = button.kind == "alarm" and ALARM or button.kind == "word" and colours.label or colours.ink
+    return pressed and colours.face_bottom or colours.face_top, pressed and colours.face_top or colours.face_bottom, bare and 0 or 1, ink
 end
 
 local function update_sized(button, pressed)
     local pad, large = VGA.Scale.read_size(-2), button.kind == "orange"
-    button.text:SetFontObject(VGA.Face.read_font(large and "title" or (button.kind == "gold" and "caption" or "small")))
-    button:SetSize(math.ceil(button.text:GetStringWidth()) + (large and 4 or 2) * pad + (button.kind == "alarm" and 0 or pad), VGA.Scale.read_size(large and 4 or 2))
+    local font = VGA.Face.read_font(large and "title" or (button.kind == "gold" and "caption" or "small"))
+    button.text:SetFontObject(font)
+    local words = math.max(button.text:GetStringWidth(), button.room and VGA.Text.read_sample_width(font, button.room) or 0)
+    button:SetSize(math.ceil(words) + (large and 4 or 2) * pad + ((button.kind == "alarm" or button.kind == "word") and 0 or pad), VGA.Scale.read_size(large and 4 or 2))
     button.text:ClearAllPoints()
     button.text:SetPoint("CENTER", button, "CENTER", 0, pressed and -1 or 0)
 end
@@ -32,7 +35,7 @@ end
 local function update_faced(button, pressed)
     local radius = VGA.Scale.read_size(-6)
     local top, bottom, alpha, ink = read_look(button, pressed)
-    VGA.Surface.update(button.edge, { inset = -1, radius = radius + 1, top = colours.black, bottom = colours.black, alpha = button.kind == "alarm" and 0 or 1 })
+    VGA.Surface.update(button.edge, { inset = -1, radius = radius + 1, top = colours.black, bottom = colours.black, alpha = (button.kind == "alarm" or button.kind == "word") and 0 or 1 })
     VGA.Surface.update(button.face, { inset = 0, radius = radius, top = top, bottom = bottom, alpha = alpha })
     button.text:SetTextColor(unpack(ink))
 end
@@ -62,6 +65,10 @@ local function update_ask(button, ask)
     button.ask = ask or nil
 end
 
+local function update_room(button, room)
+    button.room = room or nil
+end
+
 local function update_enabled(button, on)
     button.off = not on
     button:SetEnabled(on)
@@ -74,6 +81,7 @@ VGA.Button.PLAN = {
     { "words", "string", update_words },
     { "ask", "string|false", update_ask },
     { "enabled", "boolean", update_enabled },
+    { "room", "string|false", update_room },
 }
 
 local function update_asked(button, asked)

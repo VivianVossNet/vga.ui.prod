@@ -1,6 +1,6 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the blue badge »Angepinnt« in an item's tooltip, as the accepted draft draws place C (manual/view/vga-tooltip-pinned.html, K0900): for every item that stands fixed at the end of the bags - the hearthstone, the tools, the player's own pins (addon.check_bag_pinned, K0898) - LibVGA's chip as a label without a sign, blue, at the right beneath the game's lines and a hairline, above vga.auctions' accordions, a layer of LibVGA's tooltip foot (VGA.TooltipBlock.update_foot); in every tooltip that shows an item, the fixed window excepted, which carries its own accordions. Beneath everything, the foot's lowest layer, a small quiet line tells how to pin, for an item in the bags alone, where the click works: »Alt + Rechtsklick: anpinnen«, »… lösen« for the player's own pins, »Immer angepinnt« for the hearthstone and the tools, which cannot be loosened (K0902).
+-- Scope: the blue badge »Angepinnt« in an item's tooltip, as the accepted draft draws place C (manual/view/vga-tooltip-pinned.html, K0900): for every item that stands fixed at the end of the bags - the hearthstone, the tools, the player's own pins (addon.check_bag_pinned, K0898) - LibVGA's chip as a label without a sign, blue, at the right beneath the game's lines and a hairline, above vga.auctions' accordions, a layer of LibVGA's tooltip foot (VGA.TooltipBlock.update_foot); in every tooltip that shows an item, the fixed window excepted, which carries its own accordions. Beneath everything, the foot's lowest layer, a small quiet line tells how to pin, for an item in the bags alone, where the click works: »Alt + Rechtsklick: anpinnen«, »… lösen« for the player's own pins, »Immer angepinnt« for the hearthstone and the tools, which cannot be loosened (K0902). While the auction house is open, an item of the bags it takes reads »Rechtsklick: in Verkaufen wählen« on a line of its own above the pinning hint, so the foot stays within the tooltip's width, every hint left-aligned, the right-click choosing it on Verkaufen (addon.check_bag_sellable, K1221 function 7); never while the house is closed.
 
 -- {K1151} {K0904} {K0902} {K0900} {K0898} {K0888} {K0780}
 
@@ -27,6 +27,7 @@ end
 local function create_hint(tip)
     local frame = CreateFrame("Frame", nil, tip)
     local hint = { frame = frame, text = VGA.Text.create(frame, { kind = "small", colour = VGA.COLOURS.quiet }) }
+    hint.text:SetJustifyH("LEFT")
     hint.grid = VGA.Grid.create(frame, { columns = { "rest" }, padding = { 0, INSET, GAP, INSET }, row = 0 })
     tip:HookScript("OnTooltipCleared", function() frame:Hide() end)
     return hint
@@ -39,10 +40,13 @@ local function check_bag_owner(tip)
     return bag ~= nil and bag >= 0 and bag <= addon.read_final_bag()
 end
 
-local function read_hint(item)
+local function read_hint(item, tip)
     local texts = VGA.TEXTS
     if addon.check_bag_pin_fixed(item) then return texts.tip_pinned_fixed end
-    return addon.check_bag_pinned({ itemID = item }) and texts.tip_unpin_hint or texts.tip_pin_hint
+    local pin = addon.check_bag_pinned({ itemID = item }) and texts.tip_unpin_hint or texts.tip_pin_hint
+    local owner = tip:GetOwner()
+    local sellable = addon.check_bag_sellable and addon.check_bag_sellable(owner:GetParent():GetID(), owner:GetID())
+    return sellable and (texts.tip_sell_hint .. "\n" .. pin) or pin
 end
 
 local function update_hint_laid(tip)
@@ -56,7 +60,7 @@ local function update_hint(tip, item)
     if not check_bag_owner(tip) then return end
     hints[tip] = hints[tip] or create_hint(tip)
     local hint = hints[tip]
-    hint.text:SetText(read_hint(item))
+    hint.text:SetText(read_hint(item, tip))
     hint.frame:Show()
     VGA.TooltipBlock.update_foot(tip, { rank = HINT_RANK, height = update_hint_laid(tip), lay = update_hint_laid, frame = hint.frame })
 end
