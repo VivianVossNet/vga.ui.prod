@@ -2,7 +2,7 @@
 ## Title: vga.ui
 ## Notes: The Video Game Almanach's interface for World of Warcraft: Forever - unit frames, bars, bags, minimap, quests and more, drawn with LibVGA.
 ## Author: Vivian Voss
-## Version: 0.11.1
+## Version: 0.11.2
 ## IconTexture: Interface/AddOns/LibVGA/Media/Mark
 ## Dependencies: LibVGA
 ## SavedVariables: VGAAuctions
@@ -31,6 +31,7 @@ Loot.lua
 Bags.lua
 Bagtips.lua
 Auctions.lua
+Auctionanswers.lua
 Disenchant.lua
 Auctionledger.lua
 Auctionsettings.lua

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' page Meine Auktionen as the accepted draft draws it (manual/view/vga-auctions.html, page »Meine Auktionen«, K0688): the player's own auctions asked of the game whenever the page is shown (C_AuctionHouse.QueryOwnedAuctions, answered by OWNED_AUCTIONS_UPDATED); in one of LibVGA's groups four figures - active, undercut in red, the value of the active ones, sold today from the ledger -; then the auctions in LibVGA's list under sortable heads, its columns by VGA.Grid.read_columns (K0686) - the item's picture and name in its quality's colour, the quantity, the price each, the state - undercut by how much as a red chip where a cheaper offer of the last reading stands below it, the cheapest as a green chip, sold and in the mailbox in quiet words -, the time left in hours, and one button: »Neu einstellen« where undercut, which withdraws it and opens Verkaufen with the item chosen once it is back in the bags, »Zurückziehen« where it is the cheapest, asking once as »Alles zurücksetzen« does; the game's deposit is lost on either; a note beneath as the draft's. The page fills LibVGA's ledger page (VGA.LedgerPage.create, K0870): its figure strip (K0869) with the four figures, its item table (K0862) with the auctions, its note. The auctions are asked for at every opening too, three seconds after it and patient until the throttle is ready, and every answer counts the undercut ones for the sidebar's red count beside »Meine Auktionen«, as the draft shows it (K0689). Between the figures and the list a line tells how old the state is and offers »Jetzt prüfen«, which checks every offered item afresh at the house (vga.ui/Auctionfresh.lua, K1221); once checked, the states follow that, not the last reading.
+-- Scope: vga.auctions' page Meine Auktionen as the accepted draft draws it (manual/view/vga-auctions.html, page »Meine Auktionen«, K0688): the player's own auctions asked of the game whenever the page is shown (C_AuctionHouse.QueryOwnedAuctions, answered by OWNED_AUCTIONS_UPDATED); in one of LibVGA's groups four figures - active, undercut in red, the value of the active ones, sold today from the ledger -; then the auctions in LibVGA's list under sortable heads, its columns by VGA.Grid.read_columns (K0686) - the item's picture and name in its quality's colour, the quantity, the price each, the state - undercut by how much as a red chip where the lowest the one place for prices holds lies below it (K1262), the cheapest as a green chip, sold and in the mailbox in quiet words -, the time left in hours, and one button: »Neu einstellen« where undercut, which withdraws it and opens Verkaufen with the item chosen once it is back in the bags, »Zurückziehen« where it is the cheapest, asking once as »Alles zurücksetzen« does; the game's deposit is lost on either; a note beneath as the draft's. The page fills LibVGA's ledger page (VGA.LedgerPage.create, K0870): its figure strip (K0869) with the four figures, its item table (K0862) with the auctions, its note. The auctions are asked for at every opening too, three seconds after it and patient until the throttle is ready, and every answer counts the undercut ones for the sidebar's red count beside »Meine Auktionen«, as the draft shows it (K0689). Between the figures and the list a line tells how old the state is and offers »Jetzt prüfen«, which checks every offered item afresh at the house (vga.ui/Auctionfresh.lua, K1221); its answers go into that place like every other.
 
--- {K1221} {K1163} {K1146} {K0870} {K0869} {K0862} {K0802} {K0798} {K0789} {K0785} {K0688} {K0689}
+-- {K1262} {K1221} {K1163} {K1146} {K0870} {K0869} {K0862} {K0802} {K0798} {K0789} {K0785} {K0688} {K0689}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -25,8 +25,7 @@ local function read_rows()
     for _, auction in ipairs(owned) do
         local item = auction.itemKey and auction.itemKey.itemID
         local name, _, quality, _, _, _, _, _, _, icon = C_Item.GetItemInfo(item or 0)
-        local checked, lowest = addon.read_fresh_lowest(item)
-        if not checked then lowest = select(2, addon.read_market(item)) end
+        local lowest = select(2, addon.read_market(item))
         local state, share = read_state(auction, lowest)
         rows[#rows + 1] = { auction = auction, item = item, name = name or tostring(item), quality = quality, icon = icon or 134400, each = (auction.buyoutAmount or 0) / math.max(auction.quantity or 1, 1), state = state, share = share }
     end
@@ -189,7 +188,7 @@ local function update_undercut_count()
     if addon.update_own_count then addon.update_own_count(undercut) end
 end
 
-function addon.render_fresh_done()
+function addon.update_mine_shown()
     update_undercut_count()
     if mine_page and mine_page:IsVisible() then addon.update_mine_page(mine_page, mine_page.full_width) end
 end

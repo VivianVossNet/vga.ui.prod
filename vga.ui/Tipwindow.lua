@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the item tooltip fixed into a window, as the accepted draft draws it (manual/view/vga-tooltip.html, K0604) after Crusader Kings III: while an item's tooltip shows and the mouse stands still, a small grey figure at its upper right counts the seconds down - 5, 4, 3, 2, 1 - (K0759); at the end of the seconds the settings choose - Aus or 1 to 5, five by default, on the tab Komfort; Aus fixes no tooltip by waiting, the middle mouse button still does (K0796) - the tooltip becomes a window of LibVGA's dialog laid so that the item's lines stay exactly where the tooltip showed them, the tooltip's own frame and gold corner gone (K0756): »Gegenstand« in the head with LibVGA's dialog pin and the close - every new window starts free, to be dragged where it is wanted, pinned it holds its place (K0764) -, the game's lines of the item beneath, and LibVGA's accordions »AUKTIONEN« and »ENTZAUBERN« with their chevrons, opened and closed by a click - the auctions with the history graph of thirty days, market value, lowest now, the seven days' trend as a chip and the basis; disenchanting with each material's amount, chance and market value, the expected value and the basis (K0752). The middle mouse button fixes at once; nothing is fixed in a fight. A window not pinned goes a second after the mouse leaves it; a pinned one stays until closed (K0753).
+-- Scope: the item tooltip fixed into a window, as the accepted draft draws it (manual/view/vga-tooltip.html, K0604) after Crusader Kings III: while an item's tooltip shows and the mouse stands still, a small grey figure at its upper right counts the seconds down - 5, 4, 3, 2, 1 - (K0759); at the end of the seconds the settings choose - Aus or 1 to 5, five by default, on the tab Komfort; Aus fixes no tooltip by waiting, the middle mouse button still does (K0796) - the tooltip becomes a window of LibVGA's dialog laid so that the item's lines stay exactly where the tooltip showed them, the tooltip's own frame and gold corner gone (K0756): »Gegenstand« in the head with LibVGA's dialog pin and the close - every new window starts free, to be dragged where it is wanted, pinned it holds its place (K0764) -, the game's lines of the item beneath, and LibVGA's accordions »AUKTIONEN« and »ENTZAUBERN« with their chevrons, opened and closed by a click - the auctions with the history graph of thirty days, market value, lowest now, the seven days' trend as a chip and the basis; disenchanting with each material's amount, chance and market value, the expected value and the basis (K0752). The middle mouse button fixes at once; nothing is fixed in a fight. A window not pinned goes a second after the mouse leaves it; a pinned one stays until closed (K0753). While shown it is laid anew whenever the auction house answers, so its auctions show the newest price (addon.update_tip_window_shown, K1262).
 
--- {K1198} {K1159} {K1151} {K1146} {K1138} {K1136} {K0802} {K0796} {K0789} {K0753} {K0764} {K0759} {K0756} {K0604} {K0752}
+-- {K1262} {K1198} {K1159} {K1151} {K1146} {K1138} {K1136} {K0802} {K0796} {K0789} {K0753} {K0764} {K0759} {K0756} {K0604} {K0752}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -188,6 +188,10 @@ function addon.update_tip_window()
     local top = update_sections(lines:GetHeight(), width)
     local head = VGA.Scale.read_size(4) + VGA.Scale.read_size(-4)
     window:SetSize(width + 2 * VGA.Scale.read_size(-4), head + top + pad + VGA.Scale.read_size(-4))
+end
+
+function addon.update_tip_window_shown()
+    if window and window:IsShown() then addon.update_tip_window() end
 end
 
 local function update_left(_, elapsed)

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' data, the first step of the auction window (manual/view/vga-auctions.html, K0603, K0609): whenever the auction house opens, the game's whole list of auctions is asked for - a second after opening and only once the throttle is ready, so the game's own window's first search goes first instead of being cut off and leaving the house broken for the visit, as NaowhForever warns (K0663) - - at most once in fifteen minutes, as the game allows -, read in slices so the frame never stalls, and every item's day kept per realm - its name from GetRealmName, else the normalised name, else the player's full name, a list kept under an empty name moved to it (K0610) -: its lowest unit buyout, the median unit buyout over all pieces offered, and how many are offered; ninety days are kept; an item's market value is the median of its last seven daily medians. Bid-only auctions are left out. Every query of the window goes through addon.write_auction_query, which waits in line while the throttle is busy and sends in turn whenever any message of the throttle finds it ready, as Auctionator's queue does (K0656, K0693), one message at a time, and sends again at the next ready signal what the game dropped. An item's required level is read for every list of the window, loaded where the game does not know it yet, shown red above the player's level (addon.read_item_level, K0647). Every item in the window's lists shows the game's item tooltip on hover, compared with what the player wears (addon.render_item_tip, K0648), a little right of the cursor and following it (K0650). Watched items are kept per realm beside the days (addon.check_watched, addon.write_watched, addon.read_watched, K0655), each with its buy threshold - the player's own, else the market value less 10 % (addon.read_threshold, addon.write_threshold, K1221); a whole reading read tells the watched items found below it (Watchtoast.lua). The game's auction addon is loaded by the game at the opening, never earlier: loaded at login, its first-load bids query went out with no house open and left the first opening's throttle never ready (K0674, superseding K0668's preload). Every query - a search, the offers of an item chosen on Verkaufen, the player's auctions, the whole-house reading - waits in line while the throttle is busy and goes out in turn as it turns ready, one at a time, since the game drops an addon's query sent while busy without a word: an item chosen on Verkaufen right after another query showed »Gerade kein Angebot« until the page was laid anew (K0693). Every measuring line is gone for the release - the timeline, the messages heard, the throttle's counts, the realm's names; the count of offers read is kept in the store for the window's head, and what earlier versions measured is cleared from the saved variables at login (K0690). The workarounds laid while the cause of the empty first searches was sought - the poll, the calls written with their callers, the kick's favourite, the bids query skipped, the interaction timed - are gone again: the cause was vga.ui's own window closing the house at its first opening (K0681, K0682). A reading counts as read only when its answer has been read whole, its time kept then; the fifteen minutes run from the asking. When no answer comes within a minute, the head says so and the reading is asked again, three times a visit at most; a whole list another addon asked for is read along when the last reading is fifteen minutes old (K1108).
+-- Scope: vga.auctions' data, the first step of the auction window (manual/view/vga-auctions.html, K0603, K0609): whenever the auction house opens, the game's whole list of auctions is asked for - a second after opening and only once the throttle is ready, so the game's own window's first search goes first instead of being cut off and leaving the house broken for the visit, as NaowhForever warns (K0663) - - at most once in fifteen minutes, as the game allows -, read in slices so the frame never stalls, and every item's day kept per realm - its name from GetRealmName, else the normalised name, else the player's full name, a list kept under an empty name moved to it (K0610) -: its lowest unit buyout, the median unit buyout over all pieces offered, and how many are offered; ninety days are kept; an item's market value is the median of the last seven daily medians a whole reading wrote. A day keeps the time it was last written: an answer of the house between two readings (vga.ui/Auctionanswers.lua) writes today's lowest and quantity into it by addon.write_fresh_price, the reading's median staying, and a day only such answers wrote counts in no market value nor in the history's graph (K1262). Bid-only auctions are left out. Every query of the window goes through addon.write_auction_query, which waits in line while the throttle is busy and sends in turn whenever any message of the throttle finds it ready, as Auctionator's queue does (K0656, K0693), one message at a time, and sends again at the next ready signal what the game dropped. An item's required level is read for every list of the window, loaded where the game does not know it yet, shown red above the player's level (addon.read_item_level, K0647). Every item in the window's lists shows the game's item tooltip on hover, compared with what the player wears (addon.render_item_tip, K0648), a little right of the cursor and following it (K0650). Watched items are kept per realm beside the days (addon.check_watched, addon.write_watched, addon.read_watched, K0655), each with its buy threshold - the player's own, else the market value less 10 % (addon.read_threshold, addon.write_threshold, K1221); a whole reading read tells the watched items found below it (Watchtoast.lua). The game's auction addon is loaded by the game at the opening, never earlier: loaded at login, its first-load bids query went out with no house open and left the first opening's throttle never ready (K0674, superseding K0668's preload). Every query - a search, the offers of an item chosen on Verkaufen, the player's auctions, the whole-house reading - waits in line while the throttle is busy and goes out in turn as it turns ready, one at a time, since the game drops an addon's query sent while busy without a word: an item chosen on Verkaufen right after another query showed »Gerade kein Angebot« until the page was laid anew (K0693). Every measuring line is gone for the release - the timeline, the messages heard, the throttle's counts, the realm's names; the count of offers read is kept in the store for the window's head, and what earlier versions measured is cleared from the saved variables at login (K0690). The workarounds laid while the cause of the empty first searches was sought - the poll, the calls written with their callers, the kick's favourite, the bids query skipped, the interaction timed - are gone again: the cause was vga.ui's own window closing the house at its first opening (K0681, K0682). A reading counts as read only when its answer has been read whole, its time kept then; the fifteen minutes run from the asking. When no answer comes within a minute, the head says so and the reading is asked again, three times a visit at most; a whole list another addon asked for is read along when the last reading is fifteen minutes old (K1108).
 
--- {K1221} {K1166} {K1159} {K1108} {K0787} {K0609} {K0610} {K0629} {K0638} {K0639} {K0641} {K0646} {K0647} {K0648} {K0649} {K0650} {K0652} {K0655} {K0656} {K0663} {K0668} {K0674} {K0682} {K0690} {K0693}
+-- {K1262} {K1221} {K1166} {K1159} {K1108} {K0787} {K0609} {K0610} {K0629} {K0638} {K0639} {K0641} {K0646} {K0647} {K0648} {K0649} {K0650} {K0652} {K0655} {K0656} {K0663} {K0668} {K0674} {K0682} {K0690} {K0693}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -67,10 +67,20 @@ local function write_days(found)
     for item_id, offers in pairs(found) do
         local item = store.items[item_id] or {}
         local least, median, quantity = read_day_figures(offers)
-        item[today] = { least, median, quantity }
+        item[today] = { least, median, quantity, time() }
         update_old_days(item, today)
         store.items[item_id] = item
     end
+end
+
+function addon.write_fresh_price(item_id, lowest, quantity)
+    local store, today = read_store(), read_day()
+    local item = store.items[item_id] or {}
+    local day = item[today] or {}
+    day[1], day[3], day[4] = lowest, quantity, time()
+    item[today] = day
+    update_old_days(item, today)
+    store.items[item_id] = item
 end
 
 local function write_offers_read()
@@ -78,6 +88,7 @@ local function write_offers_read()
     store.offers, store.scanned = scan.total, time()
     scan.unanswered = false
     if addon.render_watch_toasts then VGA.Safely.update("auctions watch toasts", addon.render_watch_toasts, false) end
+    if addon.update_prices_heard then VGA.Safely.update("auctions prices heard", addon.update_prices_heard, false) end
 end
 
 local function update_slice()
@@ -214,11 +225,13 @@ end
 function addon.read_market(item_id)
     local item = read_store().items[item_id]
     if not item then return nil end
-    local days = {}
+    local days, medians = {}, {}
     for day in pairs(item) do days[#days + 1] = day end
     table.sort(days, check_lower)
-    local medians = {}
-    for index = math.max(1, #days - MARKET_DAYS + 1), #days do medians[#medians + 1] = item[days[index]][2] end
+    for index = #days, 1, -1 do
+        local median = item[days[index]][2]
+        if median and #medians < MARKET_DAYS then medians[#medians + 1] = median end
+    end
     table.sort(medians, check_lower)
     local latest = item[days[#days]]
     return medians[math.ceil(#medians / 2)], latest[1], latest[3], read_day() - days[#days]
@@ -229,7 +242,7 @@ function addon.read_days(item_id, count)
     local least, median, quantity = {}, {}, {}
     for index = 1, count do
         local day = item[today - count + index]
-        if day then least[index], median[index], quantity[index] = day[1], day[2], day[3] end
+        if day and day[2] then least[index], median[index], quantity[index] = day[1], day[2], day[3] end
     end
     return least, median, quantity
 end
