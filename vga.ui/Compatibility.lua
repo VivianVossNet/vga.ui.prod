@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's compatibility with other addons (manual/view/vga-question-dialog.html, K1111): the settings tab »Kompatibilität« beneath »Hinweise«, its first row the switch »Andere Auktionsaddons abschalten«, on by default, its note the seven addons that harm vga.auctions' reading of the house by their defaults - AuctionDB, AuctionMin, Gathercraft and GoldWise read the whole house on opening by themselves, ForeverFlip asks for the player's auctions on opening and every minute, GoblinBooks and VendorFloor take over the game's auction window -, read in their code on 1 December 2026. At login, with the switch on, every one of them that is loaded is switched off for the character (C_AddOns.DisableAddOn), effective after the next reload, and LibVGA's confirm dialog names them, »Später« or »Jetzt neu laden«. With the switch off and one of them loaded, every opening of the auction house shows LibVGA's toast, grey as other states: »AuctionDB aktiv«, »vga.auctions kann seine Funktionen nicht sicherstellen«.
+-- Scope: vga.ui's compatibility with other addons (manual/view/vga-question-dialog.html, K1111): the switch, since K1272 the group »Verträglichkeit« of the tab »Auktionen« (addon.create_conflicts_row), before the tab »Kompatibilität« beneath »Hinweise«: »Andere Auktionsaddons abschalten«, on by default, its note the seven addons that harm vga.auctions' reading of the house by their defaults - AuctionDB, AuctionMin, Gathercraft and GoldWise read the whole house on opening by themselves, ForeverFlip asks for the player's auctions on opening and every minute, GoblinBooks and VendorFloor take over the game's auction window -, read in their code on 1 December 2026. At login, with the switch on, every one of them that is loaded is switched off for the character (C_AddOns.DisableAddOn), effective after the next reload, and LibVGA's confirm dialog names them, »Später« or »Jetzt neu laden«. With the switch off and one of them loaded, every opening of the auction house shows LibVGA's toast, grey as other states: »AuctionDB aktiv«, »vga.auctions kann seine Funktionen nicht sicherstellen«.
 
--- {K1159} {K1140} {K1129} {K1111}
+-- {K1272} {K1159} {K1140} {K1129} {K1111}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -59,13 +59,11 @@ local function write_conflicts_off(_, on)
     VGA.Settings.write("conflicts_off", on)
 end
 
-local function create_compatibility_page(page)
+function addon.create_conflicts_row(page)
     local texts = VGA.TEXTS
     local names = {}
     for _, conflict in ipairs(CONFLICTS) do names[#names + 1] = conflict[2] end
-    page.rows = {
-        VGA.Row.create(page, { label = texts.conflicts_switch, note = table.concat(names, ", "), tip = texts.conflicts_tip, control = VGA.Switch, plan = { on = addon.check_conflicts_off(), on_change = write_conflicts_off } }),
-    }
+    return VGA.Row.create(page, { label = texts.conflicts_switch, note = table.concat(names, ", "), tip = texts.conflicts_tip, control = VGA.Switch, plan = { on = addon.check_conflicts_off(), on_change = write_conflicts_off } })
 end
 
 local events = CreateFrame("Frame")
@@ -73,7 +71,6 @@ events:RegisterEvent("PLAYER_LOGIN")
 pcall(events.RegisterEvent, events, "AUCTION_HOUSE_SHOW")
 events:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
-        VGA.Module.create({ key = "compatibility", title = VGA.TEXTS.compatibility, icon = "TabCompatibility", tab = create_compatibility_page })
         VGA.Safely.update("conflicts login", addon.update_conflicts_login)
     else
         VGA.Safely.update("conflicts auction", update_auction_opened)

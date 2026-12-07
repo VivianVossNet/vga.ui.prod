@@ -1,14 +1,15 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's action key, the meta-object of every action bar (K0883, K0860): the owner on 24 November 2026 judged the key, which vga.ui/Actionbars.lua had put together by hand from the cell dress, the shimmer and the swing run, »Metaobjekt« in the register of K0863. VGA.ActionKey.create makes one protected key on the game's ActionBarButtonTemplate, on its bar's page, and owns all of it: the template's frame, slot art, slot ground and mask laid away, the icon cropped and set in by the rim, the cooldown likewise, the cell dress - a black line and the bags' bold edge -, the shimmer of a newly learned spell (K0482), the hover, press and checked fills in white at 0.15 over the icon, the hotkey in the caption face or, for the game's range dot, in Arial Narrow, since our faces lack the glyph (K0419); VGA.ActionKey.update lays it at its size and place, the line, the three-pixel edge in the slot's grey and the hotkey in its corner, as manual/view/vga-mainbar.html draws the key. The key holding the auto attack - melee's attack or a repeating shot, known by the game's IsAttackAction and IsAutoRepeatAction for its action - shows its picture as every key does (K0881): the template's red Flash is laid at alpha 0, so its blinking shows nothing, and the checked fill, which the template's additive blend lit the whole time the attack ran, is laid clear on such a key each time the template lays its flash; every other key keeps its checked look. While the attack runs, the key's swing run lays a white frame round its rim at the weapon's speed. Melee's swings cannot be heard - Forever gives addons no combat log, and registering for it blocks the addon (K0119) -, so, the owner on 24 November 2026: »er läuft einfch bis zum ende des kampfes immer gleich schnell herum. das blinken der original ui ist auch nicht tiefgründiger« (read: einfach) (K0883): from PLAYER_ENTER_COMBAT the frame runs round again and again, each round as long as the main hand's UnitAttackSpeed, read anew at each round, until PLAYER_LEAVE_COMBAT. A repeating shot's frame begins with START_AUTOREPEAT_SPELL at UnitRangedDamage's speed, begins anew at each shot the player's UNIT_SPELLCAST_SUCCEEDED names for the key's spell, and goes with STOP_AUTOREPEAT_SPELL. Nothing protected is touched in a fight. The game may keep the weapon's speed secret in a fight; the key then runs on the speed it read last while it was plain - at entering the world, a change of equipment or target -, two seconds before any, and each swing event leaves a measure of what it met in the store measures, entry swing (K0886).
+-- Scope: LibVGA's action key, the meta-object of every action bar (K0883, K0860): the owner on 24 November 2026 judged the key, which vga.ui/Actionbars.lua had put together by hand from the cell dress, the shimmer and the swing run, »Metaobjekt« in the register of K0863. VGA.ActionKey.create makes one protected key on the game's ActionBarButtonTemplate, on its bar's page, and owns all of it: the template's frame, slot art, slot ground and mask laid away, the icon cropped and set in by the rim, the cooldown likewise, the cell dress - a black line and the bags' bold edge -, the shimmer of a newly learned spell (K0482), the hover, press and checked fills in white at 0.15 over the icon, the hotkey in the caption face or, for the game's range dot, in Arial Narrow, since our faces lack the glyph (K0419); VGA.ActionKey.update lays it at its size and place, the line, the three-pixel edge in the slot's grey and the hotkey in its corner, as manual/view/vga-mainbar.html draws the key. The key holding the auto attack - melee's attack or a repeating shot, known by the game's IsAttackAction and IsAutoRepeatAction for its action - shows its picture as every key does (K0881): the template's red Flash is laid at alpha 0, so its blinking shows nothing, and the checked fill, which the template's additive blend lit the whole time the attack ran, is laid clear on such a key each time the template lays its flash; every other key keeps its checked look. While the attack runs, the key's swing run lays a white frame round its rim at the weapon's speed. Melee's swings cannot be heard - Forever gives addons no combat log, and registering for it blocks the addon (K0119) -, so, the owner on 24 November 2026: »er läuft einfch bis zum ende des kampfes immer gleich schnell herum. das blinken der original ui ist auch nicht tiefgründiger« (read: einfach) (K0883): from PLAYER_ENTER_COMBAT the frame runs round again and again, each round as long as the main hand's UnitAttackSpeed, read anew at each round, until PLAYER_LEAVE_COMBAT. A repeating shot's frame begins with START_AUTOREPEAT_SPELL at UnitRangedDamage's speed, begins anew at each shot the player's UNIT_SPELLCAST_SUCCEEDED names for the key's spell, and goes with STOP_AUTOREPEAT_SPELL. Nothing protected is touched in a fight. The game may keep the weapon's speed secret in a fight; the key then runs on the speed it read last while it was plain - at entering the world, a change of equipment or target -, two seconds before any, and each swing event leaves a measure of what it met in the store measures, entry swing (K0886). VGA.ActionKey.update_flare lays the key's rim in gold for 0.6 seconds and back in the slot's grey - the flare of a key that has just been given a spell's newest rank, as manual/view/vga-mainbar.html's section D draws it, A (K1268).
 
--- {K1198} {K1166} {K1164} {K1163} {K1158} {K1154} {K1142} {K0886} {K0883} {K0881} {K0860} {K0482} {K0419}
+-- {K1268} {K1198} {K1166} {K1164} {K1163} {K1158} {K1154} {K1142} {K0886} {K0883} {K0881} {K0860} {K0482} {K0419}
 
 local VGA = LibVGA
 VGA.ActionKey = {}
 local EDGE_WIDTH = 3
 local SLOT_EDGE = { 0.18, 0.192, 0.22 }
 local STATE_ALPHA = 0.15
+local FLARE_SECONDS = 0.6
 local DOT_FONT = "Fonts\\ARIALN.TTF"
 local keys = {}
 
@@ -134,6 +135,15 @@ function VGA.ActionKey.update(key, plan)
         key.HotKey:ClearAllPoints()
         key.HotKey:SetPoint("TOPRIGHT", key, "TOPRIGHT", -VGA.Scale.read_draft_size(4), -VGA.Scale.read_draft_size(2))
     end
+end
+
+local function update_rim(key, colour)
+    VGA.CellDress.update(key, { thickness = EDGE_WIDTH, colour = colour })
+end
+
+function VGA.ActionKey.update_flare(key)
+    update_rim(key, VGA.COLOURS.gold)
+    C_Timer.After(FLARE_SECONDS, function() update_rim(key, SLOT_EDGE) end)
 end
 
 local function render_swing(run, seconds, read_next)

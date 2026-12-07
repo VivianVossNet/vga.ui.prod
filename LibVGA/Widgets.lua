@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: What concerns one widget, in its tab of the one settings dialog, as the accepted draft draws it (manual/view/vga-settings-one.html): a group »Widgets« at the tab's foot, its title naming what its columns set - Deckkraft des Hintergrunds, and Größe where a widget has sizes -, a row a widget - its name, its background reading »wie Allgemein« until moved, following the general background, a double click setting it back (K0734), room kept at the right for the widest of its words so they never run past the row (K0733) -, and beneath it, where a widget has sizes, a row of its own »Größe« choosing Klein, Normal or Groß, written out, named after its widget where a page has several (K0727); a widget's gold corner opens the dialog on that tab, and its row shines gold a moment and fades. A widget's background row is LibVGA's row with a slider (VGA.Row.create, K1129; before a maker of its own, K0872), its slider LibVGA's widget slider (Widgetslider.lua, K1134). The group is made from a plan - the tab's key, the widgets, and further corners that lead to the tab with the row that shines for them (places, before VGA.WidgetRows.create_place); a corner opens it by VGA.WidgetRows.render with the widget's key (K1130).
+-- Scope: What concerns one widget, in its tab of the one settings dialog, as the accepted draft draws it (manual/view/vga-settings-one.html): a group »Widgets« at the tab's foot, its title naming what its columns set - Deckkraft des Hintergrunds, and Größe where a widget has sizes -, a row a widget - its name, its background reading »wie Allgemein« until moved, following the general background, a double click setting it back (K0734), room kept at the right for the widest of its words so they never run past the row (K0733) -, and beneath it, where a widget has sizes, a row of its own »Größe« choosing Klein, Mittel or Groß, written out, »Mittel« as everywhere (K1272), named after its widget where a page has several (K0727); a widget's gold corner opens the dialog on that tab, and its row shines gold a moment and fades. A widget's background row is LibVGA's row with a slider (VGA.Row.create, K1129; before a maker of its own, K0872), its slider LibVGA's widget slider (Widgetslider.lua, K1134). The group is made from a plan - the tab's key, the widgets, and further corners that lead to the tab with the row that shines for them (places, before VGA.WidgetRows.create_place); a corner opens it by VGA.WidgetRows.render with the widget's key (K1130).
 
--- {K1163} {K1154} {K1134} {K1132} {K1130} {K1129} {K0872} {K0267} {K0319} {K0382} {K0383} {K0384} {K0727} {K0733} {K0734}
+-- {K1272} {K1163} {K1154} {K1134} {K1132} {K1130} {K1129} {K0872} {K0267} {K0319} {K0382} {K0383} {K0384} {K0727} {K0733} {K0734}
 
 local VGA = LibVGA
 VGA.WidgetRows = {}
@@ -39,7 +39,7 @@ local function create_size_row(page, entry, named)
     local function write_size(_, place)
         VGA.Scale.write_size_step(entry.key, SIZES[place])
     end
-    return VGA.Row.create(page, { label = word, control = VGA.Choice, plan = { labels = { texts.small, texts.size_normal, texts.large }, chosen = index, on_choose = write_size }, when = entry.when })
+    return VGA.Row.create(page, { label = word, control = VGA.Choice, plan = { labels = { texts.small, texts.medium, texts.large }, chosen = index, on_choose = write_size }, when = entry.when })
 end
 
 local function read_sized(entries)

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's own totem bar (K1233, K1252), as manual/view/vga-totembar.html A draws it (K1253), built and behaving as the stance bar: LibVGA's choice key bar (K1255) - its minibar of LibVGA's cells, thirty draft pixels, three apart, each a protected key of our own -, filled here with every part of the game's totem bar (Blizzard_ActionBar/Shared/MultiCastActionBarFrame.lua) - the summon key of the page in use, three gaps apart, casting its spell; the keys of the elements in the game's order (SHAMAN_TOTEM_PRIORITIES), each the action of its slot on that page as the game's secure button reckons it (the multi-cast bar's index, twelve keys a bar, four a page), gold while its element's totem stands, its element a foot line of its colour (K1254); the recall key, three gaps apart -, each shown as the game shows its own; while the game keeps a slot's answers secret, its key is not gold and nothing is compared (K1259), and while its cooldown is secret it shows no clock (K1260): an element while the game names its totems, the summon and recall keys while their spell is known. The choice key bar's choices (K1254) open upwards from a key, or to the right where the bar stands upright: at the summon key the pages, a choice turning the page, at an element's key its totems, a choice set by the game's secure multispell. Under »Totemleiste« on »Aktionsleisten« the player chooses its form (K1257): »Aufklappen«, as above, by default, or »Nebeneinander«, where no key offers choices and every summon known, then every known totem by element in the game's order, three gaps between the elements, and the recall lie side by side, a totem's key casting that one totem, gold while a totem of its picture stands, its element's foot line. The keys are bound to the game's own keys for them. Blizzard's totem bar is put away as the stance bar's is (K0518). In the fixed form it stands in the minibars' row, right of the stance bar, eight draft pixels from it, at the row's left edge without one (K1258, K1078); in the free form it is a bar of its own, moved under »Anordnen«, its first place above the stance bar's, shown or hidden by »Totemleiste« on »Aktionsleisten«. Nothing protected is set, laid or moved in a fight.
+-- Scope: vga.ui's own totem bar (K1233, K1252), as manual/view/vga-totembar.html A draws it (K1253), built and behaving as the stance bar: LibVGA's choice key bar (K1255) - its minibar of LibVGA's cells, thirty draft pixels, three apart, each a protected key of our own -, filled here with every part of the game's totem bar (Blizzard_ActionBar/Shared/MultiCastActionBarFrame.lua) - the summon key of the page in use, three gaps apart, casting its spell; the keys of the elements in the game's order (SHAMAN_TOTEM_PRIORITIES), each the action of its slot on that page as the game's secure button reckons it (the multi-cast bar's index, twelve keys a bar, four a page), gold while its element's totem stands, its element a foot line of its colour (K1254); the recall key, three gaps apart -, each shown as the game shows its own; while the game keeps a slot's answers secret, its key is not gold and nothing is compared (K1259) - whether its element stands asked of issecretvalue too, its last plain answer kept meanwhile (K1266) -, and while its cooldown is secret it shows no clock (K1260): an element while the game names its totems, the summon and recall keys while their spell is known. The choice key bar's choices (K1254) open upwards from a key, or to the right where the bar stands upright: at the summon key the pages, a choice turning the page, at an element's key its totems, a choice set by the game's secure multispell. Under »Totemleiste« on »Aktionsleisten« the player chooses its form (K1257): »Aufklappen«, as above, by default, or »Nebeneinander«, where no key offers choices and every summon known, then every known totem by element in the game's order, three gaps between the elements, and the recall lie side by side, a totem's key casting that one totem, gold while a totem of its picture stands, its element's foot line. The keys are bound to the game's own keys for them. Blizzard's totem bar is put away as the stance bar's is (K0518). In the fixed form it stands in the minibars' row, right of the stance bar, eight draft pixels from it, at the row's left edge without one (K1258, K1078); in the free form it is a bar of its own, moved under »Anordnen«, its first place above the stance bar's, shown or hidden by »Totemleiste« on »Aktionsleisten«. Nothing protected is set, laid or moved in a fight.
 
--- {K1260} {K1259} {K1258} {K1257} {K1255} {K1254} {K1253} {K1252} {K1234} {K1233}
+-- {K1266} {K1260} {K1259} {K1258} {K1257} {K1255} {K1254} {K1253} {K1252} {K1234} {K1233}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -91,8 +91,10 @@ end
 
 local function check_element(index)
     local slot = read_slot(index)
-    if not GetTotemInfo(slot) then return false end
-    return GetMultiCastTotemSpells(slot) ~= nil
+    local standing = GetTotemInfo(slot)
+    if issecretvalue and issecretvalue(standing) then return totembar.elements[index] == true end
+    totembar.elements[index] = standing and GetMultiCastTotemSpells(slot) ~= nil
+    return totembar.elements[index]
 end
 
 local function read_side_entries()
@@ -250,7 +252,7 @@ local function create_totembar()
     totembar = VGA.ChoiceKeyBar.create({ name = "VGATotembar", template = "SecureHandlerStateTemplate", key = "totembar", count = ELEMENTS + 2, read_choices = read_choices, on_choose = render_chosen })
     totembar.hider = CreateFrame("Frame")
     totembar.hider:Hide()
-    totembar.page, totembar.summons, totembar.entries = 1, {}, {}
+    totembar.page, totembar.summons, totembar.entries, totembar.elements = 1, {}, {}, {}
     for _, key in ipairs(totembar.keys) do addon.create_key_tip(key, "SetSpellByID", nil) end
     totembar.place_when = addon.bars.read_loose
     VGA.Module.create({ key = "totembar", update = update_totembar })

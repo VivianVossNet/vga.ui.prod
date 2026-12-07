@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's tooltip block, as the accepted catalogue names it (manual/view/vga-catalogue.html, K0775) after the grid's draft (manual/view/vga-grid.html, K0736): the room our parts take in one of the game's tooltips - a head above the game's lines, a foot below them - kept so that no line of the game's ever lies under ours and no room stays empty. Both are kept through the tooltip's bottom padding, added to whatever the game itself sets and laid again whenever the game reckons its padding anew, the tooltip shows or its size changes - the game sizes a tooltip only after its lines are written, so a foot laid by the tooltip's width is laid again with the final one (K0904); the head's room is made by moving the game's first line down by the head's height, its other lines following it, never by the top padding, which the game drops (K0780). Cleared with the tooltip, the padding and the first line go back. Its owner names a part's height and, where it lays its own pieces in the foot, what lays them, told the game's own bottom padding each time. The foot holds several owners' pieces stacked in a fixed order, each a layer of its own with a rank - the lowest rank highest, nearest the game's lines - and a height; each is told how far above the tooltip's bottom its pieces begin, the game's padding and the layers beneath added, or names a frame of its own that the block lays there across the tooltip, for its owner to fill by LibVGA's grid (VGA.TooltipBlock.update_foot, K0900): the pinned badge above vga.auctions' accordions.
+-- Scope: LibVGA's tooltip block, as the accepted catalogue names it (manual/view/vga-catalogue.html, K0775) after the grid's draft (manual/view/vga-grid.html, K0736): the room our parts take in one of the game's tooltips - a head above the game's lines, a foot below them - kept so that no line of the game's ever lies under ours and no room stays empty. Both are kept through the tooltip's bottom padding, added to whatever the game itself sets and laid again whenever the game reckons its padding anew, the tooltip shows or its size changes - the game sizes a tooltip only after its lines are written, so a foot laid by the tooltip's width is laid again with the final one (K0904); the head's room is made by moving the game's first line down by the head's height, its other lines following it, never by the top padding, which the game drops (K0780). Cleared with the tooltip, the padding and the first line go back. Its owner names a part's height and, where it lays its own pieces in the foot, what lays them, told the game's own bottom padding each time. The foot holds several owners' pieces stacked in a fixed order, each a layer of its own with a rank - the lowest rank highest, nearest the game's lines - and a height; each is told how far above the tooltip's bottom its pieces begin, the game's padding and the layers beneath added, or names a frame of its own that the block lays there across the tooltip, for its owner to fill by LibVGA's grid (VGA.TooltipBlock.update_foot, K0900): the pinned badge above vga.auctions' accordions. The tooltip is as wide as its longest text: every foot part names the width it needs (update_foot's width), the block sets the tooltip's least width to the widest of them and back to none when it is cleared, and no user sets the width itself (K1277).
 
--- {K1198} {K1163} {K1152} {K1151} {K0904} {K0900} {K0780} {K0744} {K0754} {K0775} {K0736}
+-- {K1277} {K1198} {K1163} {K1152} {K1151} {K0904} {K0900} {K0780} {K0744} {K0754} {K0775} {K0736}
 
 local VGA = LibVGA
 VGA.TooltipBlock = {}
@@ -68,6 +68,15 @@ local function update_room_safely(tip)
     if blocks[tip] then VGA.Safely.update("tooltip block", update_room, blocks[tip]) end
 end
 
+local function update_least_width(block)
+    local tip, widest = block.tip, 0
+    if not tip.SetMinimumWidth then return end
+    for _, layer in ipairs(block.feet) do widest = math.max(widest, layer.width or 0) end
+    if widest == 0 and not block.widened then return end
+    tip:SetMinimumWidth(math.ceil(widest))
+    block.widened = widest > 0
+end
+
 local function update_cleared(block)
     local tip = block.tip
     if block.padded then
@@ -81,6 +90,7 @@ local function update_cleared(block)
         block.spare[#block.spare + 1] = block.feet[index]
         block.feet[index] = nil
     end
+    update_least_width(block)
 end
 
 local function update_cleared_safely(tip)
@@ -110,6 +120,7 @@ VGA.TooltipBlock.PLAN = {
     { "height", "number", update_part_height },
     { "lay", "function", update_part_layer },
     { "frame", "frame" },
+    { "width", "number" },
 }
 
 function VGA.TooltipBlock.update(tip, plan)
@@ -128,7 +139,7 @@ local function read_foot(block, rank)
         if layer.rank == rank then return layer end
     end
     local layer = table.remove(block.spare) or {}
-    layer.rank, layer.height, layer.lay, layer.frame = rank, 0, nil, nil
+    layer.rank, layer.height, layer.lay, layer.frame, layer.width = rank, 0, nil, nil, nil
     block.feet[#block.feet + 1] = layer
     return layer
 end
@@ -139,9 +150,11 @@ function VGA.TooltipBlock.update_foot(tip, plan)
     if plan.height ~= nil then layer.height = plan.height end
     if plan.lay ~= nil then layer.lay = plan.lay end
     if plan.frame ~= nil then layer.frame = plan.frame end
+    if plan.width ~= nil then layer.width = plan.width end
     table.sort(block.feet, check_rank_before)
     block.foot = 0
     for _, each in ipairs(block.feet) do block.foot = block.foot + each.height end
+    update_least_width(block)
     update_room(block)
 end
 

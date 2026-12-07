@@ -1,15 +1,15 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's cell dress (K0793, K1142): what makes any frame look a cell - a ground, a black line, an edge ring, each where the plan names its level - worn by the cell itself, the item row, the container slot, the action key, the game menu's keys and the split dialog's slot. It lays what stands inside the edge - a picture and a count, told the inset - and owns the marks a dressed frame may carry: the two blue corners of a pinned item (K0898) and the gold question mark of a quest item, made on first need, or at the making where the plan names them. The quest mark is the one mark of every dressed frame, three draft pixels from the left as the bags' slots drew it (K1144); before, the container slot built a second one of its own.
+-- Scope: LibVGA's cell dress (K0793, K1142): what makes any frame look a cell - a ground, a black line, an edge ring, each where the plan names its level - worn by the cell itself, the item row, the container slot, the action key, the game menu's keys and the split dialog's slot. It lays what stands inside the edge - a picture and a count, told the inset - and owns the marks a dressed frame may carry: the two corners of a pinned item (K0898), in LibVGA's ice blue three draft pixels in, inside the quality rim, where a rare item's blue rim had swallowed them (K1267) and the gold question mark of a quest item, made on first need, or at the making where the plan names them. The quest mark is the one mark of every dressed frame, three draft pixels from the left as the bags' slots drew it (K1144); before, the container slot built a second one of its own.
 
--- {K1198} {K1164} {K1144} {K1142} {K0898} {K0793}
+-- {K1267} {K1198} {K1164} {K1144} {K1142} {K0898} {K0793}
 
 local VGA = LibVGA
 VGA.CellDress = {}
 local COUNT_RIGHT = 4
 local COUNT_BOTTOM = 2
 local QUEST_LEFT = 3
-local PINNED_SHARE, PINNED_INSET = 12 / 38, 1
+local PINNED_SHARE, PINNED_INSET = 12 / 38, 3
 local colours = VGA.COLOURS
 
 local function create_pins(frame)
@@ -25,10 +25,10 @@ end
 local function update_pinned(frame, shown)
     if not (shown or frame.vga_marks) then return end
     if not frame.vga_marks then create_pins(frame) end
-    local size, inset, blue = math.floor(frame:GetWidth() * PINNED_SHARE + 0.5), VGA.Scale.read_draft_size(PINNED_INSET), colours.blue
+    local size, inset, ice = math.floor(frame:GetWidth() * PINNED_SHARE + 0.5), VGA.Scale.read_draft_size(PINNED_INSET), colours.sky
     for index, mark in ipairs(frame.vga_marks) do
         mark:SetShown(shown)
-        mark:SetVertexColor(blue[1], blue[2], blue[3], 1)
+        mark:SetVertexColor(ice[1], ice[2], ice[3], 1)
         mark:SetSize(size, size)
         mark:ClearAllPoints()
         if index == 1 then mark:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -inset, -inset) else mark:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", inset, inset) end

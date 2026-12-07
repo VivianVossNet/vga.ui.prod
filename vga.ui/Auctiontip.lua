@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' line beneath the game's item tooltip as the accepted draft draws it (manual/view/vga-tooltip.html, K0604, K0626, K0633): LibVGA's accordion »AUKTIONEN«, closed, the market value at its right in our coins, in a block of its own at the tooltip's foot, the lowest of its layers (VGA.TooltipBlock.update_foot, K0900), below every line of the game's - the room kept by LibVGA's tooltip block (VGA.TooltipBlock.update, K0780) - so no line of the game's, as the sell price, ever lies under it and no room stays empty (K0744); nothing where the auction house was never read for the item; after the word, in the label's quiet grey, when the item was last seen in the house - »heute«, »gestern«, »vor 5 Tagen«, the newest day of our reading -, in gold where that is longer ago than the player chose on the settings' page »Auktionen« - 3, 5 or 7 days, 7 by default (Auctionsettings.lua) -, and with Shift held over a slot of the bags or the bank the value of the whole stack and its count, »· 20 Stück«, instead (K1221, manual/view/vga-auction-guard.html »Funktion 2«). Beneath it, for a player who knows Enchanting (K0636), LibVGA's accordion »ENTZAUBERN« with the expected value of disenchanting the item (Disenchant.lua, K0752), »–« where a material has no market value, nothing for an item that cannot be disenchanted; each accordion as high as one, the foot as high as all; the tooltip at least as wide as the widest word and its figure need beside each other, so a short item's tooltip never lets them run into each other (K0752). In the plain tooltip neither carries a chevron, since it cannot be opened there (K0752). Opening them - the graph, market value, lowest now, thirty days, basis; the materials with amount, chance and value - belongs to the fixed window of K0604 (Tipwindow.lua, K0753), whose lines this foot leaves alone.
+-- Scope: vga.auctions' line beneath the game's item tooltip as the accepted draft draws it (manual/view/vga-tooltip.html, K0604, K0626, K0633): LibVGA's accordion »AUKTIONEN«, closed, the market value at its right in our coins, in a block of its own at the tooltip's foot, the lowest of its layers (VGA.TooltipBlock.update_foot, K0900), below every line of the game's - the room kept by LibVGA's tooltip block (VGA.TooltipBlock.update, K0780) - so no line of the game's, as the sell price, ever lies under it and no room stays empty (K0744); nothing where the auction house was never read for the item; after the word, in the label's quiet grey, when the item was last seen in the house - »heute«, »gestern«, »vor 5 Tagen«, the newest day of our reading -, in gold where that is longer ago than the player chose on the settings' page »Auktionen« - 3, 5 or 7 days, 7 by default (Auctionsettings.lua) -, and with Shift held over a slot of the bags or the bank the value of the whole stack and its count, »· 20 Stück«, instead (K1221, manual/view/vga-auction-guard.html »Funktion 2«). Beneath it, for a player who knows Enchanting (K0636), LibVGA's accordion »ENTZAUBERN« with the expected value of disenchanting the item (Disenchant.lua, K0752), »–« where a material has no market value, nothing for an item that cannot be disenchanted; each accordion as high as one, the foot as high as all; the tooltip at least as wide as the widest word and its figure need beside each other, so a short item's tooltip never lets them run into each other (K0752). In the plain tooltip neither carries a chevron, since it cannot be opened there (K0752). Opening them - the graph, market value, lowest now, thirty days, basis; the materials with amount, chance and value - belongs to the fixed window of K0604 (Tipwindow.lua, K0753), whose lines this foot leaves alone. Its least width - the widest name and figure and its insets - goes to LibVGA's tooltip block, which widens the tooltip (K1277).
 
--- {K1221} {K1198} {K1151} {K1146} {K0900} {K0780} {K0752} {K0604} {K0626} {K0633} {K0744}
+-- {K1277} {K1221} {K1198} {K1151} {K1146} {K0900} {K0780} {K0752} {K0604} {K0626} {K0633} {K0744}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -16,8 +16,6 @@ local kept = {}
 local function update_cleared(tip)
     for _, piece in ipairs(kept[tip] or {}) do piece:Hide() end
     if kept[tip] then kept[tip].used = 0 end
-    if tip.vga_least then tip:SetMinimumWidth(0) end
-    tip.vga_least = nil
 end
 
 function addon.create_tip_room(tip)
@@ -54,16 +52,14 @@ local function update_labels_placed(tip, height)
     end
 end
 
-local function update_least_width(tip)
-    if not tip.SetMinimumWidth then return end
+local function read_least_width(tip)
     local pieces, pad, widest = kept[tip], VGA.Scale.read_draft_size(12), 0
     for index = 1, pieces.used do
         local label = pieces[index]
         local figure = label.money:IsShown() and (label.money.vga_width or 0) or VGA.Text.read_width(label.count)
         widest = math.max(widest, VGA.Text.read_width(label.name) + figure)
     end
-    tip:SetMinimumWidth(math.ceil(widest + 3 * pad + 2 * INSET))
-    tip.vga_least = true
+    return widest + 3 * pad + 2 * INSET
 end
 
 local function write_accordions(tip, rows)
@@ -71,8 +67,7 @@ local function write_accordions(tip, rows)
         local label = read_piece(tip, create_label)
         VGA.Accordion.update(label, { word = row.shaped and row.word or VGA.Text.read_capitals(row.word), width = 1, count = row.copper == nil and "–" or false, copper = row.copper or false })
     end
-    update_least_width(tip)
-    VGA.TooltipBlock.update_foot(tip, { rank = FOOT_RANK, height = #rows * VGA.Accordion.read_height(), lay = update_labels_placed })
+    VGA.TooltipBlock.update_foot(tip, { rank = FOOT_RANK, height = #rows * VGA.Accordion.read_height(), lay = update_labels_placed, width = read_least_width(tip) })
 end
 
 local function read_rounded(copper)

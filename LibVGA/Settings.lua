@@ -38,6 +38,7 @@ local OWN = {
     { key = "talk_immersion", default = true },
     { key = "quest_auto", default = false },
     { key = "game_map", default = false },
+    { key = "new_rank", default = true },
     { key = "bag_pins_place", default = "end", lays = "bags" },
     { key = "loot_linger", default = 1, stops = { 0, 1, 2 } },
 }

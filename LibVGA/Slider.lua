@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's slider as the accepted draft draws it (manual/view/vga-probe.html, .sl): a flat dark track with rounded ends and a fine edge, a rounded gold fill, a round gold thumb ringed in black that rests on its stops - the opacities in steps of ten per cent -, a value between them shown at the nearest, the value grey beside it. A slider may carry its own way of writing its value (render), as the quest tracker's width in pixels. Its value reaches its owner at most once a frame however fast it is dragged, and once more, through on_settle, when the mouse lets it go (K0554).
+-- Scope: LibVGA's slider as the accepted draft draws it (manual/view/vga-probe.html, .sl): a flat dark track with rounded ends and a fine edge, a rounded gold fill, a round gold thumb ringed in black that rests on its stops - the opacities in steps of ten per cent -, a value between them shown at the nearest, the value grey beside it, in a room as wide as the widest of its words - every stop as it writes it and every word it was given in place of its value, »wie Allgemein« -, at the least the room of »75 %«, so no word runs over its row's frame (K1276). A slider may carry its own way of writing its value (render), as the quest tracker's width in pixels. Its value reaches its owner at most once a frame however fast it is dragged, and once more, through on_settle, when the mouse lets it go (K0554).
 
--- {K1163} {K1142} {K1129} {K1128} {K1125} {K0794} {K0319} {K0322} {K0330} {K0337}
+-- {K1276} {K1163} {K1142} {K1129} {K1128} {K1125} {K0794} {K0319} {K0322} {K0330} {K0337}
 
 local VGA = LibVGA
 VGA.Slider = {}
@@ -18,9 +18,20 @@ function VGA.Slider.read_reach(slider)
     return slider.reach or 0
 end
 
+local function read_words(slider, stop)
+    return slider.render and slider.render(stop) or (math.floor(stop * 100 + 0.5) .. " %")
+end
+
+local function read_words_room(slider)
+    local font, room = VGA.Face.read_font("small"), VGA.Scale.read_size(4)
+    for _, stop in ipairs(slider.stops) do room = math.max(room, VGA.Text.read_sample_width(font, read_words(slider, stop))) end
+    for word in pairs(slider.words) do room = math.max(room, VGA.Text.read_sample_width(font, word)) end
+    return math.ceil(room)
+end
+
 local function update_laid(slider)
     local thumb = VGA.Scale.read_size(0) + 1
-    local width = (slider.wanted or VGA.Slider.read_width()) - VGA.Scale.read_size(-2) - VGA.Scale.read_size(4)
+    local width = (slider.wanted or VGA.Slider.read_width()) - VGA.Scale.read_size(-2) - (slider.room or VGA.Scale.read_size(4))
     local track = math.max(4, VGA.Scale.read_size(-6) + 1)
     local inset = (thumb - track) / 2
     slider.reach = thumb / 2
@@ -40,7 +51,7 @@ local function update_laid(slider)
     slider.label:ClearAllPoints()
     slider.label:SetPoint("LEFT", slider.rail, "RIGHT", VGA.Scale.read_size(-2), 0)
     local stop = slider.stops[math.floor(slider:GetValue() + 0.5)]
-    slider.label:SetText(slider.like or (slider.render and slider.render(stop)) or (math.floor(stop * 100 + 0.5) .. " %"))
+    slider.label:SetText(slider.like or read_words(slider, stop))
 end
 
 local function update_flushed(slider)
@@ -78,6 +89,7 @@ end
 
 local function update_like(slider, like)
     slider.like = like or nil
+    if like then slider.words[like] = true end
 end
 
 local function update_render(slider, render)
@@ -126,6 +138,7 @@ function VGA.Slider.create(parent, plan)
     slider.fill = VGA.Surface.create(slider.bed, { layer = "BORDER", level = 0 })
     slider:SetThumbTexture(VGA.MEDIA .. "Thumb")
     slider.label = VGA.Text.create(slider, { kind = "small", colour = colours.quiet })
+    slider.words = {}
     slider.on_change = plan.on_change
     VGA.Plan.update(slider, plan, VGA.Slider.PLAN)
     slider:SetScript("OnValueChanged", update_changed)
@@ -135,5 +148,6 @@ end
 
 function VGA.Slider.update(slider, plan)
     VGA.Plan.update(slider, plan, VGA.Slider.PLAN)
+    slider.room = read_words_room(slider)
     update_laid(slider)
 end

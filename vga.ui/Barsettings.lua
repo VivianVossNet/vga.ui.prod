@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The settings' tab »Leisten« as the accepted drafts order it (manual/view/vga-settings.html, vga-settings-one.html): the form as three picture tiles - Eine Reihe, Zwei Reihen, Frei -, under Eine Reihe the number of bars; a row 1 to 8 choosing a bar, and beneath it, in a fieldset named after it, that bar's own settings - Anzeigen, Tasten je Reihe as pictures of the shape, Größe, Hintergrund -, what the form fixes for bars 1 to 3 greyed with its fixed value; under Frei the game menu and the bag bar as widgets; a bar's gold corner choosing it. Its settings rows with a popup, pictures or a slider are LibVGA's (VGA.Row.create_popup, VGA.Row.create_pictures, VGA.Row.create_slider, K0872). The form's last rows switch the emote bar on or off, on by default (»Emote-Leiste«, K1071), and, in the free form only, the stance and work bars (»Haltungsleiste«, »Arbeitsleiste«, K1073). Beneath the totem bar's switch the totem bar's form, in every form of the bars: »Aufklappen«, by default, or »Nebeneinander« (K1257).
+-- Scope: The settings' tab »Leisten« as the accepted drafts order it (manual/view/vga-settings.html, vga-settings-one.html): the form as three picture tiles - Eine Reihe, Zwei Reihen, Frei -, under Eine Reihe the number of bars; a row 1 to 8 choosing a bar, and beneath it, in a fieldset named after it, that bar's own settings - Anzeigen, Tasten je Reihe as pictures of the shape, Größe, Hintergrund -, what the form fixes for bars 1 to 3 greyed with its fixed value; under Frei the game menu and the bag bar as widgets; a bar's gold corner choosing it. Its settings rows with a popup, pictures or a slider are LibVGA's (VGA.Row.create_popup, VGA.Row.create_pictures, VGA.Row.create_slider, K0872). The form's last rows switch the emote bar on or off, on by default (»Emote-Leiste«, K1071), and, in the free form only, the stance and work bars (»Haltungsleiste«, »Arbeitsleiste«, K1073). Beneath the totem bar's switch the totem bar's form, in every form of the bars: »Aufklappen«, by default, or »Nebeneinander« (K1257). Beneath the emote bar's switch »Neuen Rang einsetzen«, on by default: a learnt spell's newest rank put on the bars by itself (vga.ui/Newrank.lua, K1268); the same switch stands on Komfort, and turning either turns both (VGA.SettingsWindow.read_shared_row and write_shared_switch, K1269, K1272).
 
--- {K1257} {K1198} {K1175} {K1163} {K1159} {K1154} {K1134} {K1130} {K1129} {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
+-- {K1272} {K1269} {K1268} {K1257} {K1198} {K1175} {K1163} {K1159} {K1154} {K1134} {K1130} {K1129} {K1073} {K1071} {K0872} {K0382} {K0383} {K0384} {K0385}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -173,11 +173,12 @@ local function create_form_rows(texts)
     page.end_right = create_end_row(texts, texts.end_right, "bar_end_right")
     page.menu_icons = VGA.Row.create(page, { label = texts.menu_icons, control = VGA.Choice, plan = { labels = { texts.game_pictures, texts.vga_icons }, chosen = VGA.Settings.read("menu_icons") == "ours" and 2 or 1, on_choose = write_menu_icons } })
     page.emotes = VGA.Row.create(page, { label = texts.emote_bar, control = VGA.Switch, plan = { on = VGA.Settings.read("emote_bar"), on_change = write_emote_bar } })
+    page.new_rank = VGA.Row.create(page, VGA.SettingsWindow.read_shared_row("new_rank"))
     page.stances = create_bar_switch(texts.stance_bar, "stancebar_shown")
     page.totems = create_bar_switch(texts.totem_bar, "totembar_shown")
     page.totem_form = VGA.Row.create(page, { label = texts.totem_form, control = VGA.Choice, plan = { labels = { texts.totems_open, texts.totems_side }, chosen = VGA.Settings.read("totembar_form") == "side" and 2 or 1, on_choose = write_totem_form } })
     page.works = create_bar_switch(texts.work_bar, "workbar_shown")
-    local rows = { form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.stances, page.totems, page.totem_form, page.works }
+    local rows = { form, page.count, page.end_left, page.end_right, page.menu_icons, page.emotes, page.new_rank, page.stances, page.totems, page.totem_form, page.works }
     for _, row in ipairs(create_way_rows(texts)) do rows[#rows + 1] = row end
     local heading = VGA.Row.create(page, { label = texts.form, kind = "heading", members = rows })
     local all = { heading }

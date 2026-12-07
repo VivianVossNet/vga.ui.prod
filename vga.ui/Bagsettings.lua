@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The settings' tab »Taschen«: the bags' size - small, normal, large -, and the order the bags show their items in: as they lie - the game's own places, the default -; by value, rising or falling, a stack counted at what it sells for; or by type, the type worth most in all first, within it the dearest first; the empty slots always last when sorted. The loot's moment after a quick loot, 0, 1 or 2 seconds, one by default (K0906). Only the view is sorted; no item is moved in the bags. Whatever the order, the fixed items stand at its end, after the empty slots - or, chosen on the page Komfort, at its start (the setting bag_pins_place) -: the player's own pins first, in the order pinned (VGA.Account's store bag_pins, by item number), then the tools of the professions as Forever knows them (measured, K0898), the hearthstone the very last - mirrored at the start, the hearthstone the very first. The hearthstone and the tools are always fixed; the player adds or removes only items of their own (addon.write_bag_pin).
+-- Scope: The settings' tab »Taschen«: where the fixed items stand, »Rechts unten« or »Links oben«, moved here from Komfort (K1272); the bags' size - small, normal, large -, and the order the bags show their items in: as they lie - the game's own places, the default -; by value, rising or falling, a stack counted at what it sells for; or by type, the type worth most in all first, within it the dearest first; the empty slots always last when sorted. The loot's moment after a quick loot, 0, 1 or 2 seconds, one by default (K0906). Only the view is sorted; no item is moved in the bags. Whatever the order, the fixed items stand at its end, after the empty slots - or, chosen on the page Komfort, at its start (the setting bag_pins_place) -: the player's own pins first, in the order pinned (VGA.Account's store bag_pins, by item number), then the tools of the professions as Forever knows them (measured, K0898), the hearthstone the very last - mirrored at the start, the hearthstone the very first. The hearthstone and the tools are always fixed; the player adds or removes only items of their own (addon.write_bag_pin).
 
--- {K1195} {K1159} {K1132} {K1129} {K0906} {K0898} {K0414} {K0415}
+-- {K1272} {K1195} {K1159} {K1132} {K1129} {K0906} {K0898} {K0414} {K0415}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -144,6 +144,10 @@ local function write_loot_linger(_, index)
     VGA.Settings.write("loot_linger", VGA.Settings.KEYS.loot_linger.stops[index])
 end
 
+local function write_pins_place(_, index)
+    VGA.Settings.write("bag_pins_place", index == 2 and "start" or nil)
+end
+
 function addon.create_bags_page(page)
     local texts = VGA.TEXTS
     local _, size = VGA.Scale.read_size_step("bags")
@@ -153,5 +157,6 @@ function addon.create_bags_page(page)
         VGA.Row.create(page, { label = texts.loot, control = VGA.Choice, plan = { labels = { texts.small, texts.medium, texts.large }, chosen = read_place(SIZES, loot_size), on_choose = write_loot_size } }),
         VGA.Row.create(page, { label = texts.loot_linger, control = VGA.Choice, plan = { labels = read_linger_labels(), chosen = read_place(VGA.Settings.KEYS.loot_linger.stops, VGA.Settings.read("loot_linger")), on_choose = write_loot_linger } }),
         VGA.Row.create(page, { label = texts.sorting, control = VGA.Choice, plan = { labels = { texts.as_laid, texts.value_up, texts.value_down, texts.by_kind }, chosen = read_place(ORDERS, addon.read_bag_order()), on_choose = write_order } }),
+        VGA.Row.create(page, { label = texts.bag_pins_place, control = VGA.Choice, plan = { labels = { texts.bag_pins_end, texts.bag_pins_start }, chosen = VGA.Settings.read("bag_pins_place") == "start" and 2 or 1, on_choose = write_pins_place } }),
     }
 end

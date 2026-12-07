@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's one settings dialog as the accepted draft orders it (manual/view/vga-settings.html), LibVGA's window with pages (VGA.Window.create_paged, K0790), standing high on the screen, its top fixed, as tall as its tallest tab, whichever is shown, so no content ever changes the dialog's size (K0637), as wide as its sidebar and its widest page: at the left a sidebar in the way of the macOS System Settings (Sidebar.lua, K0565) - Darstellung: Allgemein; Im Kampf: Einheiten, Plaketten, Bögen, Schadensmesser (K0721); Leisten: Aktionsleisten, Erfahrung; Welt: Quests, Minimap, Taschen; set apart Anordnen and Profile -, at the right the chosen page under its title, as many rows a page as its room holds - the seven of the UX adviser's draft (K0383) a guide, never a limit -, and where a page grows unclear, a new tab or a row moved to the tab it belongs to (K0990); Allgemein ending in the red »Alles zurücksetzen …«, which asks once; the last tab, Anordnen, reached from everywhere, with the alignment - free or on a grid of eight or of sixteen pixels - and the gold »Anordnen …«, which closes the dialog and shows the handles; every choice working at once - a new face measured again a moment later, when the game has loaded its file, so that every width follows it; the one menu there is - a widget's gold corner opens it on the widget's tab, the widget's own settings in the group »Widgets« at the tab's foot; and the command /vga. The units' page switches the game's own »Ziel des Ziels« (showTargetOfTarget, K0696), out of combat. The page Komfort, with the star, gathers the game's own conveniences, out of combat: »Schnell plündern« (autoLootDefault, K0705) and »Zauber auf Fenster unter der Maus« (enableMouseoverCast, K0697), moved there from the bags' and the units' pages (K0712). The page Komfort carries the reading time after an answer in the talk with a figure - a slider from »sofort« to three seconds in half seconds, one by default (VGA.Settings.KEYS.talk_delay, K0841, K0889). It carries too the immersion in the talk, on by default: the figure sends its bubbles one by one at twenty-five letters a second with typing dots (K0844, K0889). It carries »Quests ohne Dialog«, off by default (the setting quest_auto, vga.ui/Questauto.lua, K0981), and »Karte des Spiels« (K0990). Beneath Komfort the tab »Hinweise«, with a bell, a switch for each kind of LibVGA's toast - quests, places (K1044), discoveries, the character's rise, the rest area, the map's features, the mail, PvP, duels, trade, gear, bags, other notices (K1040) -, each with its note beneath and a stripe in its kind's rim colour before it, all on by default, and at the end »Anzeigedauer«, two, four or six seconds, four by default (K1041), and »Hintergrund«, the toasts' ground at 25, 50, 75 or 100 per cent, 75 by default (K1062) (VGA.Toast.read_notice_on, VGA.Toast.write_notice, manual/view/vga-toast-colours.html, K1035); the comfort page's one switch of K1031 is gone. And where the bags' fixed items stand, »Rechts unten« at the end by default or »Links oben« at the start (the setting bag_pins_place, K0898). Every row of its pages and of every tab of vga.ui is LibVGA's row, made by its one maker with the control's object and plan (VGA.Row.create, K1129; before, a maker a control, K0872), a choice between »An« and »Aus« LibVGA's switch; the pages' rows are laid by VGA.RowList. The tab »Hinweise« switches the toast of rare creatures from SilverDragon too (»Seltene Wesen«, K1080). The switch of quests without dialogue carries a tip: Shift held while speaking opens the talk as before (K1092). Beneath »Welt« after »Taschen« stands vga.auctions' page »Auktionen« (module auctionhouse, K1221). In the tester's mode, while an addon has written a guide, »Allgemein« ends with the row »Testanleitung« and its button »Öffnen …«, which opens LibVGA's guide (VGA.Guide, K1242).
+-- Scope: vga.ui's one settings dialog as the accepted draft orders it (manual/view/vga-settings.html), LibVGA's window with pages (VGA.Window.create_paged, K0790), standing high on the screen, its top fixed, as tall as its tallest tab, whichever is shown, so no content ever changes the dialog's size (K0637), as wide as its sidebar and its widest page: at the left a sidebar in the way of the macOS System Settings (Sidebar.lua, K0565) - Darstellung: Allgemein; Im Kampf: Einheiten, Plaketten, Bögen, Schadensmesser (K0721); Leisten: Aktionsleisten, Erfahrung; Welt: Quests, Minimap, Taschen, Auktionen; Hilfen: Komfort, Hinweise (K1272); set apart Anordnen and Profile -, at the right the chosen page under its title, as many rows a page as its room holds - the seven of the UX adviser's draft (K0383) a guide, never a limit -, and where a page grows unclear, a new tab or a row moved to the tab it belongs to (K0990); Allgemein ending in the red »Alles zurücksetzen …«, which asks once; the last tab, Anordnen, reached from everywhere, with the alignment - free or on a grid of eight or of sixteen pixels - and the gold »Anordnen …«, which closes the dialog and shows the handles; every choice working at once - a new face measured again a moment later, when the game has loaded its file, so that every width follows it; the one menu there is - a widget's gold corner opens it on the widget's tab, the widget's own settings in the group »Widgets« at the tab's foot; and the command /vga. The units' page switches the game's own »Ziel des Ziels« (showTargetOfTarget, K0696), out of combat. The page Komfort, with the star, gathers the game's own conveniences, out of combat: »Schnell plündern« (autoLootDefault, K0705) and »Zauber auf Fenster unter der Maus« (enableMouseoverCast, K0697), moved there from the bags' and the units' pages (K0712). The page Komfort carries the reading time after an answer in the talk with a figure - a slider from »sofort« to three seconds in half seconds, one by default (VGA.Settings.KEYS.talk_delay, K0841, K0889). It carries too the immersion in the talk, on by default: the figure sends its bubbles one by one at twenty-five letters a second with typing dots (K0844, K0889). It carries »Quests ohne Dialog«, off by default (the setting quest_auto, vga.ui/Questauto.lua, K0981), and »Karte des Spiels« (K0990). Beneath Komfort the tab »Hinweise«, with a bell, a switch for each kind of LibVGA's toast - quests, places (K1044), discoveries, the character's rise, the rest area, the map's features, the mail, PvP, duels, trade, gear, bags, other notices (K1040) -, each with its explanation in its tooltip - beneath its label until K1275, which kept the grouped page and so the dialog on the screen - and a stripe in its kind's rim colour before it, all on by default, and at the end »Anzeigedauer«, two, four or six seconds, four by default (K1041), and »Hintergrund«, the toasts' ground at 25, 50, 75 or 100 per cent, 75 by default (K1062) (VGA.Toast.read_notice_on, VGA.Toast.write_notice, manual/view/vga-toast-colours.html, K1035); the comfort page's one switch of K1031 is gone. And where the bags' fixed items stand, »Rechts unten« at the end by default or »Links oben« at the start (the setting bag_pins_place, K0898). Every row of its pages and of every tab of vga.ui is LibVGA's row, made by its one maker with the control's object and plan (VGA.Row.create, K1129; before, a maker a control, K0872), a choice between »An« and »Aus« LibVGA's switch; the pages' rows are laid by VGA.RowList. The tab »Hinweise« switches the toast of rare creatures from SilverDragon too (»Seltene Wesen«, K1080). The switch of quests without dialogue carries a tip: Shift held while speaking opens the talk as before (K1092). Beneath »Welt« after »Taschen« stands vga.auctions' page »Auktionen« (module auctionhouse, K1221). In the tester's mode, while an addon has written a guide, »Allgemein« ends with the row »Testanleitung« and its button »Öffnen …«, which opens LibVGA's guide (VGA.Guide, K1242). A switch that stands on two pages for one setting - »Neuen Rang einsetzen« on Komfort and on Leisten (K1269), »Quests ohne Dialog« on Komfort and on Quests (K1272) - is LibVGA's row made from VGA.SettingsWindow.read_shared_row(key), kept on its page under that key, and writes through VGA.SettingsWindow.write_shared_switch(key, on), which writes the setting and lays every page's row kept under that key alike, so both always show the same state. Since K1272 Komfort is the overview of every automatic helper, in three headed groups - »Von selbst«: Schnell plündern, Quests ohne Dialog, Neuen Rang einsetzen; »Bedienung«: Zauber auf Fenster unter der Maus, Tooltip festhalten nach, Karte des Spiels; »Gespräch«: Lesezeit nach Antwort, Immersion im Gespräch -, »Feste Gegenstände in den Taschen« moved to Taschen; »Hinweise« holds its fourteen switches in five headed groups by the colour of their toast - Quests und Entdeckungen, Orte und Post, Kampf, Habe und Begegnungen, Sonstiges - and a sixth, »Darstellung«, with »Anzeigedauer« and »Hintergrund«, the toasts' ground a slider as every »Hintergrund« is; the tab »Kompatibilität« is gone into »Auktionen«. A row greyed exists and is fixed now, showing its value; a row hidden does not exist in this state.
 
--- {K1242} {K1221} {K1217} {K1215} {K1214} {K1160} {K1154} {K1151} {K1146} {K1138} {K1136} {K1134} {K1132} {K1129} {K1092} {K1080} {K1062} {K1044} {K1041} {K1040} {K1035} {K1031} {K0990} {K0981} {K0898} {K0889} {K0872} {K0844} {K0841} {K0811} {K0796} {K0790} {K0268} {K0311} {K0316} {K0324} {K0330} {K0337} {K0383} {K0384} {K0430} {K0565} {K0637} {K0696} {K0697} {K0705} {K0712} {K0721}
+-- {K1275} {K1272} {K1269} {K1242} {K1221} {K1217} {K1215} {K1214} {K1160} {K1154} {K1151} {K1146} {K1138} {K1136} {K1134} {K1132} {K1129} {K1092} {K1080} {K1062} {K1044} {K1041} {K1040} {K1035} {K1031} {K0990} {K0981} {K0898} {K0889} {K0872} {K0844} {K0841} {K0811} {K0796} {K0790} {K0268} {K0311} {K0316} {K0324} {K0330} {K0337} {K0383} {K0384} {K0430} {K0565} {K0637} {K0696} {K0697} {K0705} {K0712} {K0721}
 
 local VGA = LibVGA
 VGA.SettingsWindow = {}
@@ -12,16 +12,22 @@ VGA.SettingsWindow.PLAN = {
 
 local TIP_MOST = 5
 local settings
-local ORDER = { "mainbar", "experience", "arcs", "meter", "quests", "bags", "auctionhouse", "map", "compatibility" }
+local ORDER = { "mainbar", "experience", "arcs", "meter", "quests", "bags", "auctionhouse", "map" }
 local GROUPS = {
     { title = "appearance", keys = { "general" } },
     { title = "in_fight", keys = { "units", "plates", "arcs", "meter" } },
     { title = "bars", keys = { "mainbar", "experience" }, names = { mainbar = "action_bars" } },
     { title = "world", keys = { "quests", "map", "bags", "auctionhouse" } },
-    { keys = { "comfort", "notices", "compatibility" } },
+    { title = "helps", keys = { "comfort", "notices" } },
     { keys = { "arrange", "profiles" } },
 }
-local NOTICES = { "quest", "place", "discovery", "rise", "rest", "map", "mail", "pvp", "duel", "trade", "gear", "bags", "rare", "other" }
+local NOTICES = {
+    { title = "notices_quests", kinds = { "quest", "discovery", "rise" } },
+    { title = "notices_places", kinds = { "place", "rest", "map", "mail" } },
+    { title = "notices_fight", kinds = { "pvp", "duel" } },
+    { title = "notices_goods", kinds = { "gear", "bags", "trade", "rare" } },
+    { title = "notices_other", kinds = { "other" } },
+}
 local FROM_TOP = 0.12
 local FONT_LOADED = 0.3
 
@@ -189,32 +195,49 @@ local function write_game_map(_, on)
     VGA.Settings.write("game_map", on or nil)
 end
 
-local function write_quest_auto(_, on)
-    VGA.Settings.write("quest_auto", on)
+function VGA.SettingsWindow.write_shared_switch(key, on)
+    VGA.Settings.write(key, on)
+    for _, page in pairs(settings and settings.pages or {}) do
+        if page[key] then VGA.Switch.update(page[key].control, { on = on }) end
+    end
 end
 
-local function write_bag_pins_place(_, index)
-    VGA.Settings.write("bag_pins_place", index == 2 and "start" or nil)
+function VGA.SettingsWindow.read_shared_row(key)
+    local texts = VGA.TEXTS
+    local function write_shared(_, on) VGA.SettingsWindow.write_shared_switch(key, on) end
+    return { label = texts[key], tip = texts[key .. "_tip"], control = VGA.Switch, plan = { on = VGA.Settings.read(key), on_change = write_shared } }
+end
+
+local function create_group(page, word, members)
+    page.rows[#page.rows + 1] = VGA.Row.create(page, { label = word, kind = "heading", members = members })
+    for _, member in ipairs(members) do page.rows[#page.rows + 1] = member end
 end
 
 local function create_comfort_page(page)
     local texts = VGA.TEXTS
-    page.rows = {
+    page.quest_auto = VGA.Row.create(page, VGA.SettingsWindow.read_shared_row("quest_auto"))
+    page.new_rank = VGA.Row.create(page, VGA.SettingsWindow.read_shared_row("new_rank"))
+    page.rows = {}
+    create_group(page, texts.comfort_by_itself, {
         VGA.Row.create(page, { label = texts.auto_loot, control = VGA.Switch, plan = { on = GetCVarBool("autoLootDefault") or false, on_change = write_auto_loot } }),
+        page.quest_auto,
+        page.new_rank,
+    })
+    create_group(page, texts.comfort_handling, {
         VGA.Row.create(page, { label = texts.mouseover_cast, control = VGA.Switch, plan = { on = GetCVarBool("enableMouseoverCast") or false, on_change = write_mouseover_cast } }),
         VGA.Row.create(page, { label = texts.tip_fix_after, control = VGA.Choice, plan = { labels = read_seconds_labels(), chosen = VGA.Settings.read("tip_fix_after") + 1, on_choose = write_tip_fix_after } }),
+        VGA.Row.create(page, { label = texts.game_map, control = VGA.Switch, plan = { on = VGA.Settings.read("game_map"), on_change = write_game_map } }),
+    })
+    create_group(page, texts.comfort_talk, {
         create_talk_delay_row(page),
         VGA.Row.create(page, { label = texts.talk_immersion, control = VGA.Switch, plan = { on = VGA.Settings.read("talk_immersion"), on_change = write_talk_immersion } }),
-        VGA.Row.create(page, { label = texts.quest_auto, tip = texts.quest_auto_tip, control = VGA.Switch, plan = { on = VGA.Settings.read("quest_auto"), on_change = write_quest_auto } }),
-        VGA.Row.create(page, { label = texts.game_map, control = VGA.Switch, plan = { on = VGA.Settings.read("game_map"), on_change = write_game_map } }),
-        VGA.Row.create(page, { label = texts.bag_pins_place, control = VGA.Choice, plan = { labels = { texts.bag_pins_end, texts.bag_pins_start }, chosen = VGA.Settings.read("bag_pins_place") == "start" and 2 or 1, on_choose = write_bag_pins_place } }),
-    }
+    })
 end
 
 local function create_notice_row(page, kind)
     local texts = VGA.TEXTS
     local function write_notice(_, on) VGA.Toast.write_notice(kind, on) end
-    return VGA.Row.create(page, { label = texts["notice_" .. kind], note = texts["notice_" .. kind .. "_note"], stripe = VGA.Toast.read_rim(kind), control = VGA.Switch, plan = { on = VGA.Toast.read_notice_on(kind), on_change = write_notice } })
+    return VGA.Row.create(page, { label = texts["notice_" .. kind], tip = texts["notice_" .. kind .. "_note"], stripe = VGA.Toast.read_rim(kind), control = VGA.Switch, plan = { on = VGA.Toast.read_notice_on(kind), on_change = write_notice } })
 end
 
 local function read_stay_labels()
@@ -234,28 +257,22 @@ local function write_toast_stay(_, index)
     VGA.Toast.write_stay(VGA.Toast.read_stays()[index])
 end
 
-local function read_toast_ground_labels()
-    local labels = {}
-    for index, share in ipairs(VGA.Toast.read_grounds()) do labels[index] = string.format("%d %%", share * 100) end
-    return labels
-end
-
-local function read_toast_ground_index()
-    for index, share in ipairs(VGA.Toast.read_grounds()) do
-        if share == VGA.Toast.read_ground() then return index end
-    end
-    return 3
-end
-
-local function write_toast_ground(_, index)
-    VGA.Toast.write_ground(VGA.Toast.read_grounds()[index])
+local function write_toast_ground(_, share)
+    VGA.Toast.write_ground(share)
 end
 
 local function create_notices_page(page)
+    local texts = VGA.TEXTS
     page.rows = {}
-    for _, kind in ipairs(NOTICES) do page.rows[#page.rows + 1] = create_notice_row(page, kind) end
-    page.rows[#page.rows + 1] = VGA.Row.create(page, { label = VGA.TEXTS.toast_stay, control = VGA.Choice, plan = { labels = read_stay_labels(), chosen = read_stay_index(), on_choose = write_toast_stay } })
-    page.rows[#page.rows + 1] = VGA.Row.create(page, { label = VGA.TEXTS.background, control = VGA.Choice, plan = { labels = read_toast_ground_labels(), chosen = read_toast_ground_index(), on_choose = write_toast_ground } })
+    for _, group in ipairs(NOTICES) do
+        local members = {}
+        for _, kind in ipairs(group.kinds) do members[#members + 1] = create_notice_row(page, kind) end
+        create_group(page, texts[group.title], members)
+    end
+    create_group(page, texts.appearance, {
+        VGA.Row.create(page, { label = texts.toast_stay, control = VGA.Choice, plan = { labels = read_stay_labels(), chosen = read_stay_index(), on_choose = write_toast_stay } }),
+        VGA.Row.create(page, { label = texts.background, control = VGA.Slider, plan = { stops = VGA.Toast.read_grounds(), value = VGA.Toast.read_ground(), on_change = write_toast_ground } }),
+    })
 end
 
 local function create_arrange_page(page)

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the blue badge »Angepinnt« in an item's tooltip, as the accepted draft draws place C (manual/view/vga-tooltip-pinned.html, K0900): for every item that stands fixed at the end of the bags - the hearthstone, the tools, the player's own pins (addon.check_bag_pinned, K0898) - LibVGA's chip as a label without a sign, blue, at the right beneath the game's lines and a hairline, above vga.auctions' accordions, a layer of LibVGA's tooltip foot (VGA.TooltipBlock.update_foot); in every tooltip that shows an item, the fixed window excepted, which carries its own accordions. Beneath everything, the foot's lowest layer, a small quiet line tells how to pin, for an item in the bags alone, where the click works: »Alt + Rechtsklick: anpinnen«, »… lösen« for the player's own pins, »Immer angepinnt« for the hearthstone and the tools, which cannot be loosened (K0902). While the auction house is open, an item of the bags it takes reads »Rechtsklick: in Verkaufen wählen« on a line of its own above the pinning hint, so the foot stays within the tooltip's width, every hint left-aligned, the right-click choosing it on Verkaufen (addon.check_bag_sellable, K1221 function 7); never while the house is closed.
+-- Scope: the blue badge »Angepinnt« in an item's tooltip, as the accepted draft draws place C (manual/view/vga-tooltip-pinned.html, K0900): for every item that stands fixed at the end of the bags - the hearthstone, the tools, the player's own pins (addon.check_bag_pinned, K0898) - LibVGA's chip as a label without a sign, blue, at the right beneath the game's lines and a hairline, above vga.auctions' accordions, a layer of LibVGA's tooltip foot (VGA.TooltipBlock.update_foot); in every tooltip that shows an item, the fixed window excepted, which carries its own accordions. Beneath everything, the foot's lowest layer, a small quiet line tells how to pin, for an item in the bags alone, where the click works: »Alt + Rechtsklick: anpinnen«, »… lösen« for the player's own pins, »Immer angepinnt« for the hearthstone and the tools, which cannot be loosened (K0902). While the auction house is open, an item of the bags it takes reads »Rechtsklick: in Verkaufen wählen« on a line of its own above the pinning hint, so the foot stays within the tooltip's width, every hint left-aligned, the right-click choosing it on Verkaufen (addon.check_bag_sellable, K1221 function 7); never while the house is closed. The badge and the hint name the width they need to LibVGA's tooltip block, which makes the tooltip as wide as its longest text (K1277).
 
--- {K1151} {K0904} {K0902} {K0900} {K0898} {K0888} {K0780}
+-- {K1277} {K1151} {K0904} {K0902} {K0900} {K0898} {K0888} {K0780}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -12,8 +12,8 @@ local FOOT_RANK, HINT_RANK = 1, 3
 local badges = setmetatable({}, { __mode = "k" })
 local hints = setmetatable({}, { __mode = "k" })
 
-local function read_width(tip, content)
-    return math.max(tip:GetWidth(), content + 2 * VGA.Scale.read_draft_size(INSET))
+local function read_width(content)
+    return content + 2 * VGA.Scale.read_draft_size(INSET)
 end
 
 local function create_badge(tip)
@@ -51,7 +51,7 @@ end
 
 local function update_hint_laid(tip)
     local hint = hints[tip]
-    VGA.Grid.update(hint.grid, { rows = { { hint.text } }, width = (read_width(tip, VGA.Text.read_width(hint.text))) or false, start = 0 })
+    VGA.Grid.update(hint.grid, { rows = { { hint.text } }, width = math.max(tip:GetWidth(), read_width(VGA.Text.read_width(hint.text))), start = 0 })
     local _, height = VGA.Grid.read_size(hint.grid)
     return height or 0
 end
@@ -63,7 +63,7 @@ local function update_hint(tip, item)
     local hint = hints[tip]
     hint.text:SetText(read_hint(item, owner, bag))
     hint.frame:Show()
-    VGA.TooltipBlock.update_foot(tip, { rank = HINT_RANK, height = update_hint_laid(tip), lay = update_hint_laid, frame = hint.frame })
+    VGA.TooltipBlock.update_foot(tip, { rank = HINT_RANK, height = update_hint_laid(tip), lay = update_hint_laid, frame = hint.frame, width = read_width(VGA.Text.read_width(hint.text)) })
 end
 
 function addon.read_tip_hint(tip)
@@ -72,7 +72,7 @@ end
 
 local function update_badge_laid(tip)
     local badge = badges[tip]
-    VGA.Grid.update(badge.grid, { rows = { { badge.chip } }, width = (read_width(tip, badge.chip:GetWidth())) or false, start = 0 })
+    VGA.Grid.update(badge.grid, { rows = { { badge.chip } }, width = math.max(tip:GetWidth(), read_width(badge.chip:GetWidth())), start = 0 })
     local _, height = VGA.Grid.read_size(badge.grid)
     return height or 0
 end
@@ -83,7 +83,7 @@ local function update_badge(tip, item)
     local badge = badges[tip]
     VGA.Chip.update(badge.chip, { kind = "blue", arrow = false, figure = VGA.TEXTS.tip_pinned or "" })
     badge.frame:Show()
-    VGA.TooltipBlock.update_foot(tip, { rank = FOOT_RANK, height = update_badge_laid(tip), lay = update_badge_laid, frame = badge.frame })
+    VGA.TooltipBlock.update_foot(tip, { rank = FOOT_RANK, height = update_badge_laid(tip), lay = update_badge_laid, frame = badge.frame, width = read_width(badge.chip:GetWidth()) })
 end
 
 function addon.read_tip_badge(tip)
