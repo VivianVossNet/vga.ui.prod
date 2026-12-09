@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: Two transparent arcs either side of the character, wide enough to clear it and centred on its middle, as manual/view/vga-hud.html draws them (D): twelve segments each, lit one by one - or, as the settings say (arc_shape), half arcs, half as high, of six segments for the same values, the beads closer together -; behind each arc, as the settings say (»Rahmen«, off by default), a broad stroke of the frames' own ground and opacity, rounded at its ends, eight draft pixels clear of the segments and beads all round, so the arc reads on a light ground (K0563) - since K0699 the frame of every vga.ui window bent round the figure, after the UX adviser's draft manual/view/vga-arcs-band.html (variant 3): one band of equal width, 119 to 181 draft units about the centre, the segments centred in it, running ten degrees past the arc's ends, its ends cut towards the centre with the frames' corners of eight units, the frames' black edge and line and ground drawn in Media/ArcBandFull and ArcBandHalf at the frames' opacity, the gold corner three and a half units inside its foot; its opacity the arcs' own, set by the slider »Hintergrund« beneath »Rahmen«, else the frames' (K0701); an arc with nothing to show fades slowly out, each on its own, and back in when it has. Each side shows what the settings choose - the range, the threat, the target's cast or its health, the player's own health - filled in green as the target's, with or without a target -, the player's own resource, named as the game names the class's power - Mana, Wut, Energie, for a druid all three -, filling the arc in the power bar's colour, with or without a target, a rogue's or cat's combo points as five beads beside it, lit in VGA's orange when earned -, or nothing -, by default the range at the left and the threat at the right. The range to an attackable target filling from its foot as the target comes nearer - the distance known in steps by the game's own range checks - the player's harmful spells and a few items, each at the range the game gives its spell, and the interact distances of 10 and 28 yards -, shown as the smallest step the target stands within, »>« before the largest when beyond it -, its lit segments in one colour that tells the reach - red when the target stands near, through orange and yellow to a deep green at the edge of the best range of the player's class, by the steps' yards -; every segment grey where it stands beyond that range or beyond every step; the threat drawn from the target fills in red alone, only the number of lit segments telling how much (K0751), the health in green, each segment set by the game from the value even where it is secret; the target's cast fills as it runs, gold while it can be interrupted, grey while not, its spell's name at the head - for the moment to interrupt; while the game keeps the cast's times secret, in a fight, its share is the game's own (the cast's duration object, EvaluateElapsedPercent, or EvaluateRemainingPercent for a channel, scaled to a hundred), each segment lit by the game past its threshold, as the cast bar runs by the game's timer, the name written first so a refusal later never leaves it blank (K0709). Each arc's value stands at its head or its foot, or not at all, as the settings say. At each arc's foot a small gold corner, the only part of the arcs that takes the mouse, opens the settings on the arcs' tab, where every change shows live; there each arc is one row with a pop-up menu whose sections are »Ich« - the resource, the own health - and »Ziel« - range, threat, cast, health -, then none (K0564, K0565). Free to be placed while arranging. As the settings say (»Sichtbar«, »Im Kampf« by default), out of combat both arcs fade slowly out, over three seconds, and ask the game for nothing while they are faded - they read their values only in a fight, with »Immer« or while previewed (K0989) -, and show at once, without a fade, the moment a fight begins; with »Immer« they stand as before; an arc's preview eye shows it out of combat too (K0675). Each arc's gold corner fades with its arc and takes no mouse while the arc is gone (K0677). Its settings rows with a popup or a slider are LibVGA's (VGA.Row.create_popup, VGA.Row.create_slider, K0872).
+-- Scope: Two transparent arcs either side of the character, wide enough to clear it and centred on its middle, as manual/view/vga-hud.html draws them (D): twelve segments each, lit one by one - or, as the settings say (arc_shape), half arcs, half as high, of six segments for the same values, the beads closer together -; behind each arc, as the settings say (»Rahmen«, off by default), a broad stroke of the frames' own ground and opacity, rounded at its ends, eight draft pixels clear of the segments and beads all round, so the arc reads on a light ground (K0563) - since K0699 the frame of every vga.ui window bent round the figure, after the UX adviser's draft manual/view/vga-arcs-band.html (variant 3): one band of equal width, 119 to 181 draft units about the centre, the segments centred in it, running ten degrees past the arc's ends, its ends cut towards the centre with the frames' corners of eight units, the frames' black edge and line and ground drawn in Media/ArcBandFull and ArcBandHalf at the frames' opacity, the gold corner three and a half units inside its foot; its opacity the arcs' own, set by the slider »Hintergrund« beneath »Rahmen«, else the frames' (K0701); an arc with nothing to show fades slowly out, each on its own, and back in when it has. Each side shows what the settings choose - the range, the threat, the target's cast or its health, the player's own health - filled in green as the target's, with or without a target -, the player's own resource, named as the game names the class's power - Mana, Wut, Energie, for a druid all three -, filling the arc in the power bar's colour, with or without a target, a rogue's or cat's combo points as five of LibVGA's arc marks beside it - orange in a gold rim with an orange glow when earned, all five glowing gold, matt orange without glow when held on another target, dark in a grey rim when open (K1318) -, or nothing -, by default the range at the left and the threat at the right. The range to an attackable target filling from its foot as the target comes nearer - the distance known in steps by the game's own range checks - the player's harmful spells and a few items, each at the range the game gives its spell, and the interact distances of 10 and 28 yards -, shown as the smallest step the target stands within, »>« before the largest when beyond it -, its lit segments in one colour that tells the reach - red when the target stands near, through orange and yellow to a deep green at the edge of the best range of the player's class, by the steps' yards -; every segment grey where it stands beyond that range or beyond every step; the threat drawn from the target fills in red alone, only the number of lit segments telling how much (K0751), the health in green, each segment set by the game from the value even where it is secret; the target's cast fills as it runs, gold while it can be interrupted, grey while not, its spell's name at the head - for the moment to interrupt; while the game keeps the cast's times secret, in a fight, its share is the game's own (the cast's duration object, EvaluateElapsedPercent, or EvaluateRemainingPercent for a channel, scaled to a hundred), each segment lit by the game past its threshold, as the cast bar runs by the game's timer, the name written first so a refusal later never leaves it blank (K0709). Each arc's value stands at its head or its foot, or not at all, as the settings say. At each arc's foot a small gold corner, the only part of the arcs that takes the mouse, opens the settings on the arcs' tab, where every change shows live; there each arc is one row with a pop-up menu whose sections are »Ich« - the resource, the own health - and »Ziel« - range, threat, cast, health -, then none (K0564, K0565). Free to be placed while arranging. As the settings say (»Sichtbar«, »Im Kampf« by default), out of combat both arcs fade slowly out, over three seconds, and ask the game for nothing while they are faded - they read their values only in a fight, with »Immer« or while previewed (K0989) -, and show at once, without a fade, the moment a fight begins; with »Immer« they stand as before; an arc's preview eye shows it out of combat too (K0675). Each arc's gold corner fades with its arc and takes no mouse while the arc is gone (K0677). Its settings rows with a popup or a slider are LibVGA's (VGA.Row.create_popup, VGA.Row.create_slider, K0872).
 
--- {K1159} {K1154} {K1146} {K1142} {K1129} {K0989} {K0872} {K0789} {K0782} {K0751} {K0392} {K0393} {K0395} {K0400} {K0416} {K0417} {K0418} {K0501} {K0502} {K0563} {K0564} {K0574} {K0581} {K0582} {K0583} {K0699} {K0701} {K0709} {K0675} {K0677}
+-- {K1318} {K1159} {K1154} {K1146} {K1142} {K1129} {K0989} {K0872} {K0789} {K0782} {K0751} {K0392} {K0393} {K0395} {K0400} {K0416} {K0417} {K0418} {K0501} {K0502} {K0563} {K0564} {K0574} {K0581} {K0582} {K0583} {K0699} {K0701} {K0709} {K0675} {K0677}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -25,7 +25,11 @@ local MELEE = 10
 local REACH = { { 0.9, 0.28, 0.24 }, { 0.96, 0.55, 0.2 }, { 0.95, 0.79, 0.25 }, { 0.16, 0.6, 0.27 } }
 local OUT_OF_REACH = { 0.45, 0.46, 0.48 }
 local HEALTH = { 0.37, 0.82, 0.42 }
-local MARK_OPEN = { 0.2, 0.21, 0.24 }
+local MARK_OPEN = { 0.2, 0.21, 0.24, 0.84 }
+local MARK_RIM_OPEN = { 0.54, 0.55, 0.57, 0.67 }
+local MARK_GLOW = { 0.976, 0.565, 0.188, 0.8 }
+local MARK_GLOW_FULL = { 0.894, 0.718, 0.314, 1 }
+local MARK_BEYOND = 17
 local COMBO_MARKS = 5
 local BAND_OUTER = 181
 local BAND_BEYOND = 10
@@ -336,20 +340,28 @@ local function update_cast(side)
     end
 end
 
+local function read_mark_look(index, points, held)
+    if points and index <= points then
+        return { fill = VGA.COLOURS.orange, rim = VGA.COLOURS.gold, glow = points >= COMBO_MARKS and MARK_GLOW_FULL or MARK_GLOW }
+    end
+    if held and index <= held then return { fill = VGA.COLOURS.orange_low, rim = VGA.COLOURS.gold, glow = false } end
+    return { fill = MARK_OPEN, rim = MARK_RIM_OPEN, glow = false }
+end
+
 local function update_marks(side, shown)
     local points, held
     if shown then points, held = addon.read_combo_points() end
-    local radius, size = read_draft(RADIUS + 14), read_draft(7)
+    local radius, size = read_draft(RADIUS + MARK_BEYOND), read_draft(VGA.ArcMark.SIDE)
+    local span = VGA.Settings.read("arc_shape") == "half" and "Half" or "Full"
     side.marks = side.marks or {}
     for index = 1, COMBO_MARKS do
-        side.marks[index] = side.marks[index] or VGA.Bead.create(side, { layer = "OVERLAY", level = 3 })
-        local bead, angle = side.marks[index], math.rad(-read_span() / 2 + (index - 0.5) / COMBO_MARKS * read_span())
-        local colour = points and index <= points and VGA.COLOURS.orange or held and index <= held and VGA.COLOURS.orange_low or MARK_OPEN
-        bead:SetSize(size, size)
-        bead:SetVertexColor(colour[1], colour[2], colour[3], 1)
-        bead:ClearAllPoints()
-        bead:SetPoint("CENTER", arcs, "CENTER", side.mirror * radius * math.cos(angle), radius * math.sin(angle))
-        VGA.Bead.update(bead, { shown = points ~= nil })
+        side.marks[index] = side.marks[index] or VGA.ArcMark.create(side, { layer = "OVERLAY", level = 3 })
+        local mark, angle = side.marks[index], math.rad(-read_span() / 2 + (index - 0.5) / COMBO_MARKS * read_span())
+        local look = read_mark_look(index, points, held)
+        mark:SetSize(size, size)
+        mark:ClearAllPoints()
+        mark:SetPoint("CENTER", arcs, "CENTER", side.mirror * radius * math.cos(angle), radius * math.sin(angle))
+        VGA.ArcMark.update(mark, { span = span, turn = side.mirror * (angle - math.pi / 2), fill = look.fill, rim = look.rim, glow = look.glow, shown = points ~= nil })
     end
 end
 

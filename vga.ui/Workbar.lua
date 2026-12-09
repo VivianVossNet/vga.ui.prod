@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the work bar, as manual/view/vga-bank-view.html draws it (K1019, K1020): a row of keys in the stance keys' look - LibVGA's cells, thirty draft pixels, three apart - standing four pixels above the bars' widget, its right edge sixteen draft pixels in from the widget's, the stance bar's place mirrored, at the bars' scale: at the right the key of the bank as last seen (addon.create_bank_key), then, four gaps away (K1024), a key for every learnt profession - every one of the five places GetProfessions answers, a place left empty, first aid say, never ending the reading, gathering professions too (K1024) -, a protected key of our own for each active ability of the profession - its spells stand together in the spell book from the profession's offset, as many as GetProfessionInfo counts, a second one such as disenchanting or smelting (K1026), every key with the picture of the spell it casts, the profession's only where the game gives none - in Forever mining keeps smelting first (K1274), save the fishing's »Köder und Angelzubehör« (spell 1278067), which needs no key of its own (K1030) - (GetProfessionInfo, C_SpellBook.GetSpellBookItemInfo), casting it, as the game's professions book does through C_SpellBook.CastSpellBookItem (read in Forever's Blizzard_ProfessionsBook), - the key of a search, Find Minerals say, switches it off while it runs: it then casts nothing and, on the click's release, switches the search off by the map filters' verb (addon.write_search_off, C_Minimap.SetTracking), its type set back to the spell when the game tells the tracking changed (MINIMAP_UPDATE_TRACKING), out of a fight (K1246) - the game's tooltip of the spell and the profession's rank under the mouse. The protected keys hang from the bar itself, never from the bank's plain key, as the game allows (manual/16 R2.3). Keys are set and the bar placed only out of a fight; a change in a fight waits for its end. In the free form of the bars it is a bar of its own: moved under »Anordnen« and kept at its place, shown or hidden by »Arbeitsleiste« on »Aktionsleisten«, on by default (the setting workbar_shown); in a fixed form it stands on the widget (K1073). Its first free place is thirty-two pixels right of bar one, at its foot, reckoned from bar one's place at each layout, since a protected bar may hang from no other frame (manual/16 R2.3, K1075). A change of its keys lays the minibars' row anew (K1078).
+-- Scope: the work bar, as manual/view/vga-bank-view.html draws it (K1019, K1020): a row of keys in the stance keys' look - LibVGA's cells, thirty draft pixels, three apart - standing four pixels above the bars' widget, its right edge sixteen draft pixels in from the widget's, the stance bar's place mirrored, at the bars' scale: at the right the key of the bank as last seen (addon.create_bank_key), then, four gaps away (K1024), a key for every learnt profession - every one of the five places GetProfessions answers, a place left empty, first aid say, never ending the reading, gathering professions too (K1024) -, a protected key of our own for each profession, its first active ability in the spell book from the profession's offset - mining's smelting, never a second ability such as Find Minerals or disenchanting - save the fishing's »Köder und Angelzubehör« (spell 1278067), which needs no key of its own (K1030), each with the profession's Classic picture by skill line, smelting its flame blades (spell_fire_flameblades), the book's picture only for a profession not in the list (K1315); the own professions stand next to the bank key, then, four gaps away as the bank key is, those everyone has, fishing, cooking, first aid, so the row reads [fishing] [cooking] [first aid] - [profession 1] [profession 2] - [bank] (K1315) (GetProfessionInfo, C_SpellBook.GetSpellBookItemInfo), casting it, as the game's professions book does through C_SpellBook.CastSpellBookItem (read in Forever's Blizzard_ProfessionsBook), - the key of a search, Find Minerals say, switches it off while it runs: it then casts nothing and, on the click's release, switches the search off by the map filters' verb (addon.write_search_off, C_Minimap.SetTracking), its type set back to the spell when the game tells the tracking changed (MINIMAP_UPDATE_TRACKING), out of a fight (K1246) - the game's tooltip of the spell and the profession's rank under the mouse. The protected keys hang from the bar itself, never from the bank's plain key, as the game allows (manual/16 R2.3). Keys are set and the bar placed only out of a fight; a change in a fight waits for its end. In the free form of the bars it is a bar of its own: moved under »Anordnen« and kept at its place, shown or hidden by »Arbeitsleiste« on »Aktionsleisten«, on by default (the setting workbar_shown); in a fixed form it stands on the widget (K1073). Its first free place is thirty-two pixels right of bar one, at its foot, reckoned from bar one's place at each layout, since a protected bar may hang from no other frame (manual/16 R2.3, K1075). A change of its keys lays the minibars' row anew (K1078).
 
--- {K1274} {K1246} {K1198} {K1175} {K1166} {K1159} {K1146} {K1142} {K1078} {K1075} {K1073} {K1030} {K1026} {K1024} {K1020} {K1019}
+-- {K1315} {K1314} {K1274} {K1246} {K1198} {K1175} {K1166} {K1159} {K1146} {K1142} {K1078} {K1075} {K1073} {K1030} {K1026} {K1024} {K1020} {K1019}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -24,28 +24,44 @@ local function check_passive(slot)
     return C_SpellBook and C_SpellBook.IsSpellBookItemPassive and C_SpellBook.IsSpellBookItemPassive(slot, BOOK) or false
 end
 
-local function write_profession_spells(found, index)
-    local name, picture, rank, most, count, offset = GetProfessionInfo(index)
-    if not name then return end
+local PICTURES = { [129] = 135966, [164] = 136241, [165] = 136247, [171] = 136240, [182] = 136246, [185] = 133971, [186] = 135811, [197] = 136249, [202] = 136243, [333] = 136244, [356] = 136245, [393] = 134366 }
+local EVERYONE = { [356] = 1, [185] = 2, [129] = 3 }
+
+local function read_first_spell(offset, count)
     for number = 1, math.max(count or 1, 1) do
         local slot = (offset or 0) + number
         local entry = C_SpellBook and C_SpellBook.GetSpellBookItemInfo and C_SpellBook.GetSpellBookItemInfo(slot, BOOK)
         local spell = entry and entry.spellID
-        if spell and not SKIPPED[spell] and not check_passive(slot) then
-            local own = C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(spell)
-            found[#found + 1] = { name = name, picture = own or picture, spell = spell, rank = rank, most = most }
-        end
+        if spell and not SKIPPED[spell] and not check_passive(slot) then return spell, entry.iconID end
     end
+end
+
+local function write_profession(found, index)
+    local name, picture, rank, most, count, offset, line = GetProfessionInfo(index)
+    if not name then return end
+    local spell, own = read_first_spell(offset, count)
+    if not spell then return end
+    found[#found + 1] = { name = name, picture = PICTURES[line] or own or picture, spell = spell, rank = rank, most = most, everyone = EVERYONE[line] }
+end
+
+local function read_order(left, right)
+    return (left.everyone or 0) < (right.everyone or 0)
 end
 
 local function read_professions()
     local found = {}
-    if not (GetProfessions and GetProfessionInfo) then return found end
+    if not (GetProfessions and GetProfessionInfo) then return found, 0 end
     local indices = { GetProfessions() }
     for place = 1, PROFESSION_PLACES do
-        if indices[place] then write_profession_spells(found, indices[place]) end
+        if indices[place] then write_profession(found, indices[place]) end
     end
-    return found
+    local everyone, own = {}, {}
+    for _, profession in ipairs(found) do table.insert(profession.everyone and everyone or own, profession) end
+    table.sort(everyone, read_order)
+    local ordered = {}
+    for index = #own, 1, -1 do ordered[#ordered + 1] = own[index] end
+    for index = #everyone, 1, -1 do ordered[#ordered + 1] = everyone[index] end
+    return ordered, #own
 end
 
 local function render_key_tip(key)
@@ -76,7 +92,8 @@ local function create_key(index)
 end
 
 local function update_keys(size, gap)
-    local professions, shown = read_professions(), { bar.bank }
+    local professions, own = read_professions()
+    local shown = { bar.bank }
     for index, key in ipairs(bar.professions) do
         local profession = professions[index]
         key:SetShown(profession ~= nil)
@@ -88,7 +105,8 @@ local function update_keys(size, gap)
             shown[#shown + 1] = key
         end
     end
-    VGA.Minibar.update(bar, { keys = shown, size = size, gap = gap, apart = APART, direction = addon.bars.read_loose() and VGA.Settings.read("workbar_way") or "left" })
+    local split = own > 0 and #professions > own and { [own + 2] = APART } or {}
+    VGA.Minibar.update(bar, { keys = shown, size = size, gap = gap, apart = APART, apart_at = split, direction = addon.bars.read_loose() and VGA.Settings.read("workbar_way") or "left" })
 end
 
 function addon.read_work_width()
