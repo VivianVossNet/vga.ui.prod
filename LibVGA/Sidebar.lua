@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's sidebar as manual/view/vga-settings-apple.html draws it (K0565), in the way of the macOS System Settings: a column at the dialog's left on a faintly lighter ground, its entries in groups, each group under a small quiet heading in capitals, a last group set apart by a thin line without a heading; an entry a small picture and its word, the column as wide as its widest word needs with the same room after the word as before the picture (K0566), the chosen one on a gold rounded ground with dark ink, the others quiet, lighter under the mouse; a count at an entry's right, quiet, red as an alert, dark on the chosen; entries that can be hidden, a group without one shown losing its heading (K0632); the column as wide as its fixed entries and a count's room need, never as wide as a free entry's word - a saved search's name -, a word too long ending in »…«, so no content changes a dialog's size (K0637). The chosen entry keeps its word's size, only bolder (K0627). Its look - the gold rounded ground, the dark bold word - is LibVGA's one look for whatever is chosen or active (K0778). An object of its own since K1136: VGA.Sidebar.create(parent, plan) with groups and on_choose, update with chosen, update_entry with title, shown, count and alert, read_width, read_height.
+-- Scope: LibVGA's sidebar as manual/view/vga-settings-apple.html draws it (K0565), in the way of the macOS System Settings: a column at the dialog's left on a faintly lighter ground, its entries in groups, each group under a small quiet heading in capitals, a last group set apart by a thin line without a heading; an entry a small picture and its word, the column as wide as its widest word needs with the same room after the word as before the picture (K0566), the chosen one on a gold rounded ground with dark ink, the others quiet, lighter under the mouse; a count at an entry's right, quiet, red as an alert, dark on the chosen; entries that can be hidden, a group without one shown losing its heading (K0632); the column as wide as its fixed entries and a count's room need, never as wide as a free entry's word - a saved search's name -, a word too long ending in »…«, so no content changes a dialog's size (K0637). The chosen entry keeps its word's size, only bolder (K0627). Its look - the gold rounded ground, the dark bold word - is LibVGA's one look for whatever is chosen or active (K0778). A right click on an entry is passed to plan.on_menu with its key and chooses nothing (K1328). An object of its own since K1136: VGA.Sidebar.create(parent, plan) with groups and on_choose, update with chosen, update_entry with title, shown, count and alert, read_width, read_height.
 
--- {K1198} {K1163} {K1152} {K1136} {K0778} {K0565} {K0566} {K0627} {K0632} {K0637}
+-- {K1328} {K1198} {K1163} {K1152} {K1136} {K0778} {K0565} {K0566} {K0627} {K0632} {K0637}
 
 local VGA = LibVGA
 VGA.Sidebar = {}
@@ -42,7 +42,11 @@ local function update_left(entry)
     update_entry_look(entry)
 end
 
-local function render_chosen(entry)
+local function render_chosen(entry, button)
+    if button == "RightButton" then
+        if entry.sidebar.on_menu then entry.sidebar.on_menu(entry.sidebar, entry.key) end
+        return
+    end
     entry.sidebar.chosen = entry.key
     for _, other in ipairs(entry.sidebar.entries) do update_entry_look(other) end
     entry.sidebar.on_choose(entry.sidebar, entry.key)
@@ -62,6 +66,7 @@ local function create_entry(sidebar, item)
     entry.count:SetPoint("RIGHT", entry, "RIGHT", -VGA.Scale.read_size(-2), 0)
     entry:SetScript("OnEnter", update_entered)
     entry:SetScript("OnLeave", update_left)
+    entry:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     entry:SetScript("OnClick", render_chosen)
     return entry
 end
@@ -74,7 +79,7 @@ function VGA.Sidebar.create(parent, plan)
     sidebar.ground:SetColorTexture(GROUND[1], GROUND[2], GROUND[3], GROUND[4])
     sidebar.edge = sidebar:CreateTexture(nil, "BORDER")
     sidebar.edge:SetColorTexture(LINE[1], LINE[2], LINE[3], 1)
-    sidebar.on_choose, sidebar.groups, sidebar.entries = plan.on_choose, {}, {}
+    sidebar.on_choose, sidebar.on_menu, sidebar.groups, sidebar.entries = plan.on_choose, plan.on_menu, {}, {}
     for index, group in ipairs(groups) do
         local made = { items = {} }
         if group.title then
@@ -176,6 +181,7 @@ end
 VGA.Sidebar.PLAN = {
     { "groups", "table" },
     { "on_choose", "function" },
+    { "on_menu", "function" },
     { "chosen", "string", update_chosen_key },
     { "title", "string" },
     { "shown", "boolean" },
