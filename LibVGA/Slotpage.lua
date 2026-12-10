@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's slot page, a meta-object (K0860, K1017): the slots of one container laid as the game's bank lays a tab - so many to a row, rows beneath, all the same size and gap - in a frame of its own on a page; its owner makes the slots, whatever they are - the game's own item buttons for the bank at the bank (VGA.ContainerSlot.create), LibVGA's cells for the bank kept from the last visit (VGA.Cell.create) - and hands them over, the page lays them and gives back its size. Made by VGA.SlotPage.create(page, plan) - plan.columns, plan.cell and plan.gap in draft pixels -, laid by VGA.SlotPage.update(page, { cells = cells }), its width read by VGA.SlotPage.read_width(plan). One task: lay a container's slots.
+-- Scope: LibVGA's slot page, a meta-object (K0860, K1017): the slots of one container laid as the game's bank lays a tab - so many to a row, rows beneath, all the same size and gap - in a frame of its own on a page; its owner makes the slots, whatever they are - the game's own item buttons for the bank at the bank (VGA.ContainerSlot.create), LibVGA's cells for the bank kept from the last visit (VGA.Cell.create) - and hands them over, the page lays them and gives back its size. Made by VGA.SlotPage.create(page, plan) - plan.columns, plan.cell and plan.gap in draft pixels -, laid by VGA.SlotPage.update(page, { cells = cells }), its width read by VGA.SlotPage.read_width(plan), the height of so many slots by VGA.SlotPage.read_height(plan, count) - for a page whose container is not yet there, the bank before its first tab (K1342). One task: lay a container's slots.
 
--- {K1198} {K1143} {K1142} {K1017} {K0894}
+-- {K1342} {K1198} {K1143} {K1142} {K1017} {K0894}
 
 local VGA = LibVGA
 VGA.SlotPage = {}
@@ -25,6 +25,12 @@ end
 
 function VGA.SlotPage.read_width(plan)
     return plan.columns * VGA.Scale.read_draft_size(plan.cell + plan.gap) - VGA.Scale.read_draft_size(plan.gap)
+end
+
+function VGA.SlotPage.read_height(plan, count)
+    local rows = math.ceil(count / plan.columns)
+    if rows < 1 then return 0 end
+    return rows * VGA.Scale.read_draft_size(plan.cell + plan.gap) - VGA.Scale.read_draft_size(plan.gap)
 end
 
 VGA.SlotPage.PLAN = {

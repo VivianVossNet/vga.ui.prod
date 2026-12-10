@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's nameplates as the accepted draft draws them: the bar on top in a black rim, grey when another holds the loot, the level either in a tab centred on it that ends flat on the bar, its number in the enemy's difficulty colour and the kind's chevron beside it, or as a bare number at the bar's left above it in a thick black edge, the kind's chevron after it, as the settings say; the name beneath, a thin cast bar under the name, gone as soon as the unit no longer casts (K0590), the quest bag right behind the bar, Blizzard's own debuff list moved above our bar, so the player's debuffs show in a fight too; an edge behind the bar and the tab together - on the current target in the colour of its level's distance from the player's, in the system chosen on the nameplates' page (VGA.Unit.read_level_colour, K1205, K1217), black on every other plate; Blizzard's own plate hidden, and kept hidden when it sets its alpha again; another addon's icon on the plate hidden, so only our bag shows; a friendly player or NPC wears the friends' plate of Friends.lua instead, and so does an enemy while the simple plates of Platesimple.lua are switched on (K0743). The kind's chevron is LibVGA's (VGA.Chevron.create, VGA.Chevron.update, K1080).
+-- Scope: vga.ui's nameplates as the accepted draft draws them: the bar on top in a black rim, grey when another holds the loot, the level either in a tab centred on it that ends flat on the bar, its number in the enemy's difficulty colour and the kind's chevron beside it, or as a bare number at the bar's left above it in a thick black edge, the kind's chevron after it, as the settings say; the name beneath, a thin cast bar under the name, gone as soon as the unit no longer casts (K0590), the quest bag right behind the bar, Blizzard's own debuff list moved above our bar, so the player's debuffs show in a fight too; an edge behind the bar and the tab together - on the current target in the colour of its level's distance from the player's, in the system chosen on the nameplates' page (VGA.Unit.read_level_colour, K1205, K1217), black on every other plate; Blizzard's own plate hidden, and kept hidden when it sets its alpha again; another addon's icon on the plate hidden, so only our bag shows; the enemies' full plate stands only on a unit the game lets the player attack (UnitCanAttack): every other unit - a friend, a neutral trader, an NPC of the other side that does not attack, a player of the other side not open to a fight - wears the friends' plate of Friends.lua, and so does every enemy while the simple plates of Platesimple.lua are switched on (K0743); the plate is laid anew as the unit's flags or faction change, so it turns full when the unit becomes attackable - a duel, PvP, an NPC turning on the player - and back (K1333); a name, level or kind the game sends late - in an instance often after the plate is shown - lays the whole plate anew, the friends' plate included, and every plate is laid anew after a loading screen (K1334). The kind's chevron is LibVGA's (VGA.Chevron.create, VGA.Chevron.update, K1080).
 
--- {K1205} {K1198} {K1159} {K1149} {K1146} {K1142} {K1080} {K0789} {K0269} {K0270} {K0271} {K0272} {K0273} {K0274} {K0301} {K0321} {K0323} {K0326} {K0328} {K0329} {K0330} {K0334} {K0341} {K0347} {K0348} {K0360} {K0351} {K0364} {K0365} {K0367} {K0368} {K0369} {K0590} {K0743}
+-- {K1334} {K1333} {K1205} {K1198} {K1159} {K1149} {K1146} {K1142} {K1080} {K0789} {K0269} {K0270} {K0271} {K0272} {K0273} {K0274} {K0301} {K0321} {K0323} {K0326} {K0328} {K0329} {K0330} {K0334} {K0341} {K0347} {K0348} {K0360} {K0351} {K0364} {K0365} {K0367} {K0368} {K0369} {K0590} {K0743}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -222,7 +222,7 @@ local function update_plate(unit)
     plates[unit] = owner.vga
     owner.vga:Show()
     update_plate_layout(owner.vga)
-    local friendly = addon.check_friend(unit) or addon.check_simple_plate(unit)
+    local friendly = not UnitCanAttack("player", unit) or addon.check_simple_plate(unit)
     owner.vga.friend:SetShown(friendly and true or false)
     for _, part in ipairs(owner.vga.parts) do part:SetShown(not friendly) end
     if friendly then
@@ -267,18 +267,15 @@ local function update_event(event, unit)
         plates[unit] = nil
     elseif event == "PLAYER_TARGET_CHANGED" then
         update_plates_focus()
-    elseif event == "QUEST_LOG_UPDATE" or event == "GROUP_ROSTER_UPDATE" or event == "UNIT_FACTION" then
+    elseif event == "QUEST_LOG_UPDATE" or event == "GROUP_ROSTER_UPDATE" or event == "UNIT_FACTION" or event == "PLAYER_ENTERING_WORLD" then
         update_plates()
     elseif plates[unit] then
         if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
             update_plate_values(plates[unit], unit)
         elseif CASTS[event] then
             update_plate_cast(plates[unit], unit, ENDS[event])
-        elseif event == "UNIT_FLAGS" then
-            update_plate(unit)
         else
-            update_plate_identity(plates[unit], unit)
-            update_plate_layout(plates[unit])
+            update_plate(unit)
         end
     end
 end
@@ -288,7 +285,7 @@ for _, name in ipairs({
     "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_LEVEL", "UNIT_FLAGS", "GROUP_ROSTER_UPDATE", "UNIT_FACTION",
     "UNIT_NAME_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "QUEST_LOG_UPDATE", "UNIT_SPELLCAST_START",
     "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED",
-    "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP", "PLAYER_TARGET_CHANGED",
+    "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP", "PLAYER_TARGET_CHANGED", "PLAYER_ENTERING_WORLD",
 }) do
     pcall(events.RegisterEvent, events, name)
 end

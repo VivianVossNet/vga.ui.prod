@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the toast's form »notice« (K1102, K1104), one of its two forms, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Toast«, K0772, K0775) and manual/view/vga-toast-colours.html colours it: the boxed notice of quests, rest, mail, bags, trade, gear, PvP, duels, the character's rise and every other - a picture at its left, its head word in small gold capitals, its line beneath and a second where one is given, each broken over as many lines as its words need, never cut off, only the head kept to one line (K1022); on the dark ground as opaque as »Hintergrund« says (K1062), tinted a tenth in its kind's colour (K1065), in a fine line - its rim and the black outline round it rings with nothing inside (VGA.Surface.create_ring with a rounding, K1064) -, its corners parallel to its gold corner's arc (K1051), 360 wide; LibVGA's green tick at its right for a thing done, its room kept in every notice (K1039, K1042); the ornament above and beneath where its user asks (plan.ornate, K1037). Its parts lie on a frame of their own, its picture, words and tick on one above it, so the ground never lies over the words (K1102). Changing it changes nothing of the banner (LibVGA/Toastbanner.lua). One task: the boxed notice.
+-- Scope: the toast's form »notice« (K1102, K1104), one of its two forms, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Toast«, K0772, K0775) and manual/view/vga-toast-colours.html colours it: the boxed notice of quests, rest, mail, bags, trade, gear, PvP, duels, the character's rise and every other - a picture at its left - a path, or one of the game's atlases (K1336) -, its head word in small gold capitals, its line beneath and a second where one is given, each broken over as many lines as its words need, never cut off, only the head kept to one line (K1022); on the dark ground as opaque as »Hintergrund« says (K1062), tinted a tenth in its kind's colour (K1065), in a fine line - its rim and the black outline round it rings with nothing inside (VGA.Surface.create_ring with a rounding, K1064) -, its corners parallel to its gold corner's arc (K1051), 360 wide; LibVGA's green tick at its right for a thing done, its room kept in every notice (K1039, K1042); the ornament above and beneath where its user asks (plan.ornate, K1037). Its parts lie on a frame of their own, its picture, words and tick on one above it, so the ground never lies over the words (K1102). Changing it changes nothing of the banner (LibVGA/Toastbanner.lua). One task: the boxed notice.
 
--- {K1198} {K1163} {K1152} {K1151} {K1143} {K1142} {K1104} {K1102} {K1065} {K1064} {K1062} {K1051} {K1042} {K1039} {K1037} {K1034} {K1033} {K1022} {K0794} {K0775} {K0772}
+-- {K1336} {K1198} {K1163} {K1152} {K1151} {K1143} {K1142} {K1104} {K1102} {K1065} {K1064} {K1062} {K1051} {K1042} {K1039} {K1037} {K1034} {K1033} {K1022} {K0794} {K0775} {K0772}
 
 local VGA = LibVGA
 VGA.ToastNotice = {}
@@ -94,7 +94,7 @@ function VGA.ToastNotice.update(notice, plan)
     local draft = VGA.Scale.read_draft_size
     local width, pad, picture = draft(WIDTH), draft(PAD), draft(PICTURE)
     update_frame(notice, toast, VGA.Toast.read_rim(kept.kind))
-    notice.picture:SetTexture(kept.picture or VGA.MEDIA .. "Mark")
+    if kept.atlas then notice.picture:SetAtlas(kept.atlas) else notice.picture:SetTexture(kept.picture or VGA.MEDIA .. "Mark") end
     notice.picture:SetSize(picture, picture)
     notice.picture:ClearAllPoints()
     notice.picture:SetPoint("LEFT", toast, "LEFT", pad, 0)

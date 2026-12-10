@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's own dialog for splitting a stack and for buying an amount, after the accepted draft manual/view/vga-stacksplit.html (K0757): wherever the game opens its split frame - a shift-click on a stack in the bags, on a ware at a merchant - the game's frame is put away at once and this one opens at the same place, always in front: LibVGA's dialog headed »Stapel teilen« or »Menge kaufen«, the item with its picture, its quality's rim and its count, its name in its quality's colour, cut short with »…« where it is too long, beneath it how many are in the stack or how many one purchase gives at what price; LibVGA's stepper for the amount, in steps of one or of the merchant's bundle, from one bundle up to what the game allows; digits typed set it, Backspace takes one back, Enter confirms, Escape cancels; when buying, the price of the chosen amount in our coins; »Abbrechen« and the gold »Teilen« or »Kaufen« in the foot LibVGA's dialog owns, which hand the amount to the game's own SplitStack of the clicked button; the rows laid by LibVGA's grid, each parted by its hairline with eight draft pixels above and below (K0783). The dialog never grows with its content.
+-- Scope: vga.ui's own dialog for splitting a stack and for buying an amount, after the accepted draft manual/view/vga-stacksplit.html (K0757): wherever the game opens its split frame - a shift-click on a stack in the bags, on a ware at a merchant - the game's frame is put away at once and this one opens at the same place, always in front: LibVGA's dialog headed »Stapel teilen« or »Menge kaufen«, the item with its picture, its quality's rim and its count, its name in its quality's colour, cut short with »…« where it is too long, beneath it how many are in the stack or what one piece costs; LibVGA's stepper for the amount, from what the game allows least up to what it allows most - a stack splits in steps of one, a ware is bought by the piece, from one piece, as a click on it buys one (K0942), so a ware whose bundle is all one purchase may hold, as arrows of 200, is not stuck at its bundle, and beneath it stands the one piece's price (K1334); digits typed set it, Backspace takes one back, Enter confirms, Escape cancels; when buying, the price of the chosen amount in our coins; »Abbrechen« and the gold »Teilen« or »Kaufen« in the foot LibVGA's dialog owns, which hand the amount to the game's own SplitStack of the clicked button; the rows laid by LibVGA's grid, each parted by its hairline with eight draft pixels above and below (K0783). The dialog never grows with its content.
 
--- {K1164} {K1163} {K1146} {K1142} {K1136} {K0802} {K0793} {K0789} {K0783} {K0757}
+-- {K1334} {K1164} {K1163} {K1146} {K1142} {K1136} {K0802} {K0793} {K0789} {K0783} {K0757}
 
 local VGA = LibVGA
 local colours = VGA.COLOURS
@@ -45,9 +45,7 @@ local function read_quality_colour(quality)
 end
 
 local function read_clamped(amount)
-    local bundle = dialog.bundle
-    local most = math.max(bundle, math.floor(dialog.most / bundle) * bundle)
-    return math.max(bundle, math.min(most, math.floor(amount / bundle) * bundle))
+    return math.max(dialog.least, math.min(dialog.most, math.floor(amount / dialog.least) * dialog.least))
 end
 
 local function update_amount(amount)
@@ -59,7 +57,7 @@ end
 
 local function render_step(_, step)
     dialog.typing = nil
-    update_amount(dialog.amount + step * dialog.bundle)
+    update_amount(dialog.amount + step * dialog.least)
 end
 
 local function render_confirm()
@@ -111,7 +109,7 @@ end
 local function read_meta(item)
     local texts = VGA.TEXTS
     if not dialog.buying then return string.format(texts.split_in_stack, item.count or dialog.most) end
-    return string.format(texts.buy_per_purchase, dialog.bundle, VGA.Money.read_text(item.price or 0, { kind = "small" }))
+    return string.format(texts.buy_per_purchase, 1, VGA.Money.read_text(math.ceil((item.price or 0) / dialog.bundle), { kind = "small" }))
 end
 
 local function read_rows()
@@ -180,9 +178,10 @@ local function render_dialog(game, most, owner, anchor, anchor_to, bundle)
     dialog.buying = owner.price ~= nil
     dialog.item = dialog.buying and read_merchant_item(owner) or read_bag_item(owner)
     dialog.bundle = math.max(1, bundle or 1)
-    dialog.amount = dialog.bundle
+    dialog.least = dialog.buying and 1 or dialog.bundle
+    dialog.amount = dialog.least
     update_layout()
-    update_amount(dialog.bundle)
+    update_amount(dialog.least)
     dialog:ClearAllPoints()
     dialog:SetPoint(anchor or "BOTTOMRIGHT", owner, anchor_to or "TOPRIGHT", 0, 0)
     dialog:EnableKeyboard(not InCombatLockdown())

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's player frame, target frame and pet frames, each where Blizzard's own stands in the player's layout, and the target of target beside the target frame; each fills LibVGA's unit frame (VGA.UnitFrame.create, K0864): the player as the primary tier left-aligned, the target as the primary tier mirrored to it, the player's pet and the target's pet as the secondary tier mirrored below them, the target of target as the tertiary tier - a party member's row - mirrored, on a line with the target frame at its right, a place of its own to be moved (K0698). What is the game's and the place's stays here: which units have a frame, their places, Blizzard's own frames hidden, the events that fill them, the shine of a gain on the player's bars, the player's pulse in a fight or a resting place (K0551), and the target of target shown only while the game's own setting »Ziel des Ziels« (showTargetOfTarget) is on, which the units' settings switch too; the target's pet and the target of target read anew five times a second, since the game sends no events for those units (K0696).
+-- Scope: vga.ui's player frame, target frame and pet frames, each where Blizzard's own stands in the player's layout, and the target of target beside the target frame; each fills LibVGA's unit frame (VGA.UnitFrame.create, K0864): the player as the primary tier left-aligned, the target as the primary tier mirrored to it, the player's pet and the target's pet as the secondary tier mirrored below them - the target's pet right-aligned below the target, the player's pet left-aligned below the player, on the owner's word of 10 December 2026 (K1335) -, the whole block of player, target, their pets and the target of target 32 units above the game's own frames, so the pet frame and the cast bar's room clear the pet bar (K1341), the target of target as the tertiary tier - a party member's row - mirrored, on a line with the target frame at its right, a place of its own to be moved (K0698). What is the game's and the place's stays here: which units have a frame, their places, Blizzard's own frames hidden, the events that fill them, the shine of a gain on the player's bars, the player's pulse in a fight or a resting place (K0551), and the target of target shown only while the game's own setting »Ziel des Ziels« (showTargetOfTarget) is on, which the units' settings switch too; the hunter's pet's mood in its portrait's rim and its experience as a slim line beneath its bars (plan.mood, plan.experience, K1340), and a toast in the game's face of it when the mood falls - "Dein Begleiter ist unzufrieden" -, never at login (K1336); the target's pet and the target of target read anew five times a second, since the game sends no events for those units (K0696).
 
--- {K1154} {K1146} {K0999} {K0865} {K0864} {K0789} {K0481} {K0551} {K0267} {K0268} {K0275} {K0276} {K0294} {K0297} {K0299} {K0300} {K0302} {K0329} {K0330} {K0334} {K0342} {K0345} {K0346} {K0360} {K0614} {K0724} {K0696} {K0698} {K0702} {K0717}
+-- {K1341} {K1340} {K1336} {K1335} {K1154} {K1146} {K0999} {K0865} {K0864} {K0789} {K0481} {K0551} {K0267} {K0268} {K0275} {K0276} {K0294} {K0297} {K0299} {K0300} {K0302} {K0329} {K0330} {K0334} {K0342} {K0345} {K0346} {K0360} {K0614} {K0724} {K0696} {K0698} {K0702} {K0717}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -10,6 +10,7 @@ local frames = {}
 local target_target
 local SLIM = "targettarget"
 local TICK = 0.2
+local LIFT = 32
 local GAINS = {
     HEAL = "health", HEAL_CRIT = "health", PERIODIC_HEAL = "health", PERIODIC_HEAL_CRIT = "health",
     ENERGIZE = "power", PERIODIC_ENERGIZE = "power",
@@ -86,14 +87,26 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("CVAR_UPDATE")
+local told_mood
+local HAPPY = 3
+
+local function update_mood_told()
+    local happiness, face = VGA.UnitFrame.read_mood()
+    if happiness and told_mood and happiness < told_mood and happiness < HAPPY then
+        local texts = VGA.TEXTS
+        VGA.Toast.render({ head = texts.pet_head, line = texts.pet_unhappy, second = texts.pet_feed, atlas = face, kind = "other", key = "pet_mood" })
+    end
+    told_mood = happiness
+end
+
 local function update_event(event, unit)
     if event == "PLAYER_LOGIN" then
         local player = create_unit("player", { tier = "primary", side = "left", always = true, glow = true })
-        VGA.Place.create(player, { key = "player", point = "CENTER", relative = PlayerFrame or UIParent, x = 0, y = 0 })
+        VGA.Place.create(player, { key = "player", point = "CENTER", relative = PlayerFrame or UIParent, x = 0, y = LIFT })
         local target = create_unit("target", { tier = "primary", side = "right", kind = true })
-        VGA.Place.create(target, { key = "target", point = "CENTER", relative = TargetFrame or UIParent, x = 0, y = 0 })
-        local pet = create_unit("pet", { tier = "secondary", side = "right", experience = true })
-        VGA.Place.create(pet, { key = "pet", point = "TOPRIGHT", relative = player, x = 0, y = -(VGA.UnitFrame.read_cast_room() + 2 * VGA.Scale.read_size(-4)), relative_point = "BOTTOMRIGHT" })
+        VGA.Place.create(target, { key = "target", point = "CENTER", relative = TargetFrame or UIParent, x = 0, y = LIFT })
+        local pet = create_unit("pet", { tier = "secondary", side = "right", experience = true, mood = true })
+        VGA.Place.create(pet, { key = "pet", point = "TOPLEFT", relative = player, x = 0, y = -(VGA.UnitFrame.read_cast_room() + 2 * VGA.Scale.read_size(-4)), relative_point = "BOTTOMLEFT" })
         local target_pet = create_unit("targetpet", { tier = "secondary", side = "right" })
         VGA.Place.create(target_pet, { key = "targetpet", point = "TOPRIGHT", relative = target, x = 0, y = -(VGA.UnitFrame.read_cast_room() + 2 * VGA.Scale.read_size(-4)), relative_point = "BOTTOMRIGHT" })
         VGA.Place.create(create_target_target(), { key = SLIM, point = "LEFT", relative = target, x = VGA.Scale.read_size(0), y = 0, relative_point = "RIGHT" })
@@ -101,7 +114,7 @@ local function update_event(event, unit)
         C_Timer.NewTicker(TICK, function() VGA.Safely.update("units watched", update_watched_units) end)
         delete_blizzard_frames()
         VGA.Module.create({ key = "units", title = UNITFRAME_LABEL or "Units", update = update_units })
-        for _, name in ipairs({ "PLAYER_TARGET_CHANGED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_LEVEL", "UNIT_NAME_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "PLAYER_ENTERING_WORLD", "UNIT_PET", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "UNIT_MODEL_CHANGED", "QUEST_LOG_UPDATE", "UNIT_QUEST_LOG_CHANGED", "COMBAT_TEXT_UPDATE", "PLAYER_UPDATE_RESTING", "PARTY_LEADER_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "UNIT_PET_EXPERIENCE" }) do
+        for _, name in ipairs({ "PLAYER_TARGET_CHANGED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_LEVEL", "UNIT_NAME_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "PLAYER_ENTERING_WORLD", "UNIT_PET", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "UNIT_MODEL_CHANGED", "QUEST_LOG_UPDATE", "UNIT_QUEST_LOG_CHANGED", "COMBAT_TEXT_UPDATE", "PLAYER_UPDATE_RESTING", "PARTY_LEADER_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "UNIT_PET_EXPERIENCE", "UNIT_HAPPINESS" }) do
             pcall(events.RegisterEvent, events, name)
         end
         update_units()
@@ -115,6 +128,9 @@ local function update_event(event, unit)
         update_units()
     elseif event == "UNIT_PET_EXPERIENCE" then
         if frames.pet then VGA.UnitFrame.update(frames.pet) end
+    elseif event == "UNIT_HAPPINESS" then
+        if frames.pet then VGA.UnitFrame.update(frames.pet) end
+        update_mood_told()
     elseif event == "COMBAT_TEXT_UPDATE" then
         local bar = GAINS[unit] and frames.player and frames.player[GAINS[unit]]
         if bar then VGA.Bar.render_shine(bar) end

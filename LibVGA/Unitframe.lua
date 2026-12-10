@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's unit frame, a meta-object (K0864, K0860): one object in three tiers, each left- or right-aligned by its side - the primary, the player and the target, the secondary, the same frame small for the pets, and the tertiary, a party member's row worn by the party and by the target of target (K0698). The portrait tiers: the level's shield, the name and its class or kind, health and power, the portrait's rim one smooth, rounded frame in one colour over the picture, its corners and sides cut from one texture - seven outside, three thick, four inside -, clicked to target; the group's leader marked by a small filled gold crown centred on the portrait's top edge (K0614), its gold shaded in its own texture, shown untinted (K0724); the player's portrait pulsing red in a fight and blue in a resting place, the red winning until the fight is over (K0551); a dead unit's portrait grey and still until it lives (K0702); a player's class not a word but the class dot where the word stood, its name in a tooltip (K0717); the target's kind beside a chevron and its quest bag at the portrait. The tertiary row: the level in its colour against the player's, as every level shows (K1218), the class dot, the name with the leader's crown after its words on the reading side (K0614, K0755), a thin health bar and close beneath it, half as thin and parted only by their black rims, the power in its kind's colour as the portrait tiers show it - mana blue, rage red, energy yellow - (K1089), all grey with an OFFLINE beneath while the member is offline, and where a pet is given, its bar inside the row, shorter, a secure button of its own. Made by VGA.UnitFrame.create(name, unit, plan) - plan.tier primary, secondary or tertiary, plan.side left or right, plan.widget the widget its corner opens (a widget frame with its own ground), else plan.parent the frame it stands in, plan.pet a row's pet by name and unit -, laid by VGA.UnitFrame.update_layout, filled from its unit by VGA.UnitFrame.update (for a row the whole row), VGA.UnitFrame.update_values (health and power of the portrait tiers) and VGA.UnitFrame.update_glow (the player's pulse); its size read by VGA.UnitFrame.read_size, the level's colour against the player, for every unit alike, by VGA.Unit.read_level_colour and a power's bar by VGA.Unit.read_power_kind. What a frame shows beyond its tier is asked by its plan, never read from its unit's name (K0865): plan.always for a unit that is always there, never watched - the player -; plan.glow for the pulse in a fight and at rest; plan.kind for the rank's chevron, the quest bag, the name at the right and the enemy's colour of the health. A frame asked for its unit's experience (plan.experience, the pet's) carries LibVGA's progress ring round its portrait in the experience's blue, as far as GetPetExperience says it has come, gone while it gathers none, its share, level and points in a tooltip under the mouse, as manual/view/vga-pet-xp.html draws it in E (K0999).
+-- Scope: LibVGA's unit frame, a meta-object (K0864, K0860): one object in three tiers, each left- or right-aligned by its side - the primary, the player and the target, the secondary, the same frame small for the pets, and the tertiary, a party member's row worn by the party and by the target of target (K0698). The portrait tiers: the level's shield, the name and its class or kind, health and power, the portrait's rim one smooth, rounded frame in one colour over the picture, its corners and sides cut from one texture - seven outside, three thick, four inside -, clicked to target; the group's leader marked by a small filled gold crown centred on the portrait's top edge (K0614), its gold shaded in its own texture, shown untinted (K0724); the player's portrait pulsing red in a fight and blue in a resting place, the red winning until the fight is over (K0551); a dead unit's portrait grey and still until it lives (K0702); a player's class not a word but the class dot where the word stood, its name in a tooltip (K0717); the target's kind beside a chevron and its quest bag at the portrait. The tertiary row: the level in its colour against the player's, as every level shows (K1218), the class dot, the name with the leader's crown after its words on the reading side (K0614, K0755), a thin health bar and close beneath it, half as thin and parted only by their black rims, the power in its kind's colour as the portrait tiers show it - mana blue, rage red, energy yellow - (K1089), all grey with an OFFLINE beneath while the member is offline, and where a pet is given, its bar inside the row, shorter, a secure button of its own. Made by VGA.UnitFrame.create(name, unit, plan) - plan.tier primary, secondary or tertiary, plan.side left or right, plan.widget the widget its corner opens (a widget frame with its own ground), else plan.parent the frame it stands in, plan.pet a row's pet by name and unit -, laid by VGA.UnitFrame.update_layout, filled from its unit by VGA.UnitFrame.update (for a row the whole row), VGA.UnitFrame.update_values (health and power of the portrait tiers) and VGA.UnitFrame.update_glow (the player's pulse); its size read by VGA.UnitFrame.read_size, the level's colour against the player, for every unit alike, by VGA.Unit.read_level_colour and a power's bar by VGA.Unit.read_power_kind. What a frame shows beyond its tier is asked by its plan, never read from its unit's name (K0865): plan.always for a unit that is always there, never watched - the player -; plan.glow for the pulse in a fight and at rest; plan.kind for the rank's chevron, the quest bag, the name at the right and the enemy's colour of the health. A frame asked for its unit's experience (plan.experience, the pet's) carries LibVGA's slim progress, two draft pixels in the experience's blue, beneath the bars as wide as they - beneath the portrait it would cross the picture -, centred between the power bar and the frame's edge, as far as GetPetExperience says it has come, gone while it gathers none - the ring round the portrait, built first (K0999), ran under the level's shield (K1340). A frame asked for its pet's mood (plan.mood) colours, for a hunter's pet alone, its portrait's rim green, yellow or red for happy, indifferent, angry, in place of the rim's own colour (K1340); the dot at the end of the name's row, built before (K1339), and the game's face at the portrait before it (K1336) are gone. Under the mouse one tooltip tells the pet: its name and level, the game's face of the mood with its word, damage, loyalty and diet in the game's own words, and its experience's share and points; VGA.UnitFrame.read_mood gives the mood and its picture, as manual/view/vga-pet-frame-mood.html draws it in A (K1340).
 
--- {K1218} {K1163} {K1154} {K1149} {K1146} {K1143} {K1142} {K1089} {K0999} {K0865} {K0864} {K0860} {K0267} {K0268} {K0275} {K0276} {K0277} {K0278} {K0279} {K0294} {K0297} {K0299} {K0300} {K0302} {K0329} {K0330} {K0334} {K0342} {K0345} {K0346} {K0354} {K0360} {K0379} {K0481} {K0551} {K0614} {K0698} {K0702} {K0717} {K0724} {K0755}
+-- {K1340} {K1339} {K1336} {K1218} {K1163} {K1154} {K1149} {K1146} {K1143} {K1142} {K1089} {K0999} {K0865} {K0864} {K0860} {K0267} {K0268} {K0275} {K0276} {K0277} {K0278} {K0279} {K0294} {K0297} {K0299} {K0300} {K0302} {K0329} {K0330} {K0334} {K0342} {K0345} {K0346} {K0354} {K0360} {K0379} {K0481} {K0551} {K0614} {K0698} {K0702} {K0717} {K0724} {K0755}
 
 local VGA = LibVGA
 VGA.UnitFrame = {}
@@ -25,6 +25,10 @@ local OFFLINE_SMALLER = 4
 local FIGHT = { 0.86, 0.12, 0.1 }
 local RESTING = { 0.2, 0.5, 0.95 }
 local PET_XP = { 0.435, 0.706, 0.937 }
+local MOODS = { "UI-PetMad", "UI-PetNeutral", "UI-PetHappiness" }
+local MOOD_COLOURS = { { 0.878, 0.322, 0.247 }, { 0.906, 0.761, 0.29 }, { 0.31, 0.761, 0.353 } }
+local MOOD_FACE = 16
+local PET_XP_HEIGHT = 2
 local create_experience
 local FIGHT_LOW = 0.2
 local FIGHT_HIGH = 0.75
@@ -152,14 +156,38 @@ local function create_portrait(frame)
     frame.crown = create_crown(frame.rounding)
 end
 
+local function create_badge(frame)
+    local badge = CreateFrame("Frame", nil, frame)
+    badge:SetFrameLevel(frame:GetFrameLevel() + 13)
+    badge.outer = VGA.Surface.create(badge, { layer = "BACKGROUND", level = 0 })
+    badge.line = VGA.Surface.create(badge, { layer = "BACKGROUND", level = 1 })
+    badge.inner = VGA.Surface.create(badge, { layer = "BACKGROUND", level = 2 })
+    return badge
+end
+
 local function create_shield(frame)
-    frame.shield = CreateFrame("Frame", nil, frame)
-    frame.shield:SetFrameLevel(frame:GetFrameLevel() + 13)
-    frame.shield.outer = VGA.Surface.create(frame.shield, { layer = "BACKGROUND", level = 0 })
-    frame.shield.line = VGA.Surface.create(frame.shield, { layer = "BACKGROUND", level = 1 })
-    frame.shield.inner = VGA.Surface.create(frame.shield, { layer = "BACKGROUND", level = 2 })
+    frame.shield = create_badge(frame)
     frame.level = VGA.Text.create(frame.shield, { kind = "figures_caption", colour = LEVEL_TEXT })
     frame.level:SetPoint("CENTER")
+end
+
+local function read_mood()
+    local happiness, damage, loyalty
+    if C_PetInfo and C_PetInfo.GetPetHappiness then happiness, damage, loyalty = C_PetInfo.GetPetHappiness() end
+    local hunter = HasPetUI and select(2, HasPetUI())
+    if not (hunter and MOODS[happiness]) then return nil end
+    return happiness, damage or 0, loyalty or 0
+end
+
+function VGA.UnitFrame.read_mood()
+    local happiness = read_mood()
+    return happiness, happiness and MOODS[happiness]
+end
+
+local function read_mood_diet()
+    local foods = C_PetInfo and C_PetInfo.GetPetFoodTypes and C_PetInfo.GetPetFoodTypes() or {}
+    local listed = #foods > 0 and table.concat(foods, PET_FOOD_DELIMIT or ", ") or (NONE or "-")
+    return PET_DIET_TEMPLATE and PET_DIET_TEMPLATE:format(listed) or listed
 end
 
 local function create_portrait_texts(frame)
@@ -216,31 +244,52 @@ local function read_experience()
     return have, need
 end
 
-local function render_experience_tip(frame)
+local function render_mood_lines(frame)
+    local happiness, damage, loyalty = read_mood()
+    if not (frame.moody and happiness) then return end
+    local face = string.format("|A:%s:%d:%d|a ", MOODS[happiness], MOOD_FACE, MOOD_FACE)
+    GameTooltip:AddLine(face .. (_G["PET_HAPPINESS" .. happiness] or ""), 1, 1, 1)
+    if PET_DAMAGE_PERCENTAGE then GameTooltip:AddLine(PET_DAMAGE_PERCENTAGE:format(damage), 1, 1, 1) end
+    local trend = (loyalty < 0 and LOSING_LOYALTY) or (loyalty > 0 and GAINING_LOYALTY)
+    if trend then GameTooltip:AddLine(trend, 1, 1, 1) end
+    GameTooltip:AddLine(read_mood_diet(), colours.quiet[1], colours.quiet[2], colours.quiet[3])
+end
+
+local function render_experience_lines(frame)
     local have, need = read_experience()
-    if not have then return end
+    if not (frame.experience and have) then return end
     local texts = VGA.TEXTS
-    GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(VGA.Unit.read_name(frame.unit) .. " · " .. texts.level .. " " .. (UnitLevel(frame.unit) or ""), colours.gold[1], colours.gold[2], colours.gold[3])
     GameTooltip:AddLine(string.format(texts.pet_xp_share, math.floor(have / need * 100)), 1, 1, 1)
     GameTooltip:AddLine(string.format(texts.pet_xp_points, BreakUpLargeNumbers and BreakUpLargeNumbers(have) or have, BreakUpLargeNumbers and BreakUpLargeNumbers(need) or need), colours.quiet[1], colours.quiet[2], colours.quiet[3])
+end
+
+local function render_pet_tip(frame)
+    GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(VGA.Unit.read_name(frame.unit) .. " · " .. VGA.TEXTS.level .. " " .. (UnitLevel(frame.unit) or ""), colours.gold[1], colours.gold[2], colours.gold[3])
+    render_mood_lines(frame)
+    render_experience_lines(frame)
     GameTooltip:Show()
 end
 
-local function render_experience_tip_hidden(frame)
+local function render_pet_tip_hidden(frame)
     if GameTooltip:GetOwner() == frame then GameTooltip:Hide() end
 end
 
+local function create_pet_tip(frame)
+    frame:HookScript("OnEnter", function(self) VGA.Safely.update("pet tip", render_pet_tip, self) end)
+    frame:HookScript("OnLeave", render_pet_tip_hidden)
+end
+
 function create_experience(frame)
-    frame.experience = VGA.ProgressRing.create(frame.rounding, { around = frame.rim })
-    frame:HookScript("OnEnter", function(self) VGA.Safely.update("pet experience tip", render_experience_tip, self) end)
-    frame:HookScript("OnLeave", render_experience_tip_hidden)
+    frame.experience = VGA.Progress.create(frame)
+    frame.experience:SetFrameLevel(frame:GetFrameLevel() + 11)
 end
 
 local function update_experience(frame)
     if not frame.experience then return end
     local have, need = read_experience()
-    VGA.ProgressRing.update(frame.experience, { share = have and have / need or false, colour = PET_XP })
+    frame.experience:SetShown(have ~= nil)
+    VGA.Progress.update(frame.experience, { share = have and have / need or 0, colour = PET_XP, height = PET_XP_HEIGHT })
 end
 
 function VGA.UnitFrame.read_cast_height()
@@ -262,6 +311,7 @@ VGA.UnitFrame.PLAN = {
     { "widget", "string" },
     { "glow", "any" },
     { "experience", "any" },
+    { "mood", "any" },
     { "always", "any" },
 }
 
@@ -278,20 +328,25 @@ function VGA.UnitFrame.create(plan)
     create_shield(frame)
     create_portrait_texts(frame)
     create_portrait_bars(frame)
+    frame.moody = plan.mood
     if plan.experience then create_experience(frame) end
+    if plan.experience or plan.mood then create_pet_tip(frame) end
     return frame
+end
+
+local function update_badge(badge, width, side)
+    badge:SetSize(math.max(side, width), side)
+    local radius = VGA.Scale.read_size(-4)
+    VGA.Surface.update(badge.outer, { inset = -2, radius = radius + 2, top = colours.gold, bottom = colours.gold, alpha = BADGE_RING })
+    VGA.Surface.update(badge.line, { inset = -1, radius = radius + 1, top = BLACK, bottom = BLACK, alpha = 1 })
+    VGA.Surface.update(badge.inner, { inset = 0, radius = radius, top = BADGE_TOP, bottom = BADGE_BOTTOM, alpha = 1 })
 end
 
 local function update_shield_size(frame)
     local side = VGA.Scale.read_size(2)
     frame.level:SetFontObject(VGA.Face.read_font("figures_caption"))
     frame.level:SetTextColor(unpack(frame.level_colour or LEVEL_TEXT))
-    local width = math.ceil(frame.level:GetStringWidth()) + 2 * VGA.Scale.read_size(-6)
-    frame.shield:SetSize(math.max(side, width), side)
-    local radius = VGA.Scale.read_size(-4)
-    VGA.Surface.update(frame.shield.outer, { inset = -2, radius = radius + 2, top = colours.gold, bottom = colours.gold, alpha = BADGE_RING })
-    VGA.Surface.update(frame.shield.line, { inset = -1, radius = radius + 1, top = BLACK, bottom = BLACK, alpha = 1 })
-    VGA.Surface.update(frame.shield.inner, { inset = 0, radius = radius, top = BADGE_TOP, bottom = BADGE_BOTTOM, alpha = 1 })
+    update_badge(frame.shield, math.ceil(frame.level:GetStringWidth()) + 2 * VGA.Scale.read_size(-6), side)
 end
 
 local function update_rim(pieces, around, corner)
@@ -318,6 +373,14 @@ local function update_rim_colour(frame, colour)
     end
 end
 
+local function update_experience_layout(frame, room, width)
+    if not frame.experience then return end
+    local _, away, sign = read_sides(frame)
+    VGA.Progress.update(frame.experience, { width = width, height = PET_XP_HEIGHT })
+    frame.experience:ClearAllPoints()
+    frame.experience:SetPoint("BOTTOM" .. away, frame, "BOTTOM" .. away, -sign * VGA.Scale.read_size(-2), math.floor((room - frame.experience:GetHeight()) / 2 + 0.5))
+end
+
 local function update_bars_layout(frame)
     local small = frame.tier == "secondary"
     local side, away, sign = read_sides(frame)
@@ -337,6 +400,7 @@ local function update_bars_layout(frame)
         end
         VGA.Bar.update(each, { radius = between })
     end
+    update_experience_layout(frame, pad + height - (rise + line + gap + 2 * bar + between), column)
 end
 
 local function update_texts_layout(frame)
@@ -578,7 +642,8 @@ local function update_portrait_frame(frame)
     frame.level_colour = VGA.Unit.read_level_colour(unit)
     update_shield_size(frame)
     update_face(frame)
-    frame.rim_colour = read_rim_colour(unit)
+    frame.happiness = frame.moody and read_mood() or nil
+    frame.rim_colour = MOOD_COLOURS[frame.happiness] or read_rim_colour(unit)
     update_rim_colour(frame, frame.rim_colour)
     update_experience(frame)
     if frame.chevron then

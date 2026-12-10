@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's placing (K1146; before in Frame.lua): where a widget stands on the screen and how the player moves it - each widget entered with its key and its place by default (VGA.Place.create), kept in the settings once moved, laid again by VGA.Place.update and update_all, set back by update_all_back; the arranging, in which every widget shows a mover to drag, snapping to the grid the settings name (VGA.Place.update_edit).
+-- Scope: LibVGA's placing (K1146; before in Frame.lua): where a widget stands on the screen and how the player moves it - each widget entered with its key and its place by default (VGA.Place.create), kept in the settings once moved, laid again by VGA.Place.update and update_all, set back by update_all_back, or one alone by a right click on its mover while arranging, its kept place forgotten and its place by default laid, the hint »Rechtsklick: Rahmen zurücksetzen« beneath »Fertig« (K1337); the arranging, in which every widget shows a mover to drag, snapping to the grid the settings name (VGA.Place.update_edit).
 
--- {K1160} {K1159} {K1158} {K1146}
+-- {K1337} {K1160} {K1159} {K1158} {K1146}
 
 local VGA = LibVGA
 VGA.Place = {}
@@ -67,6 +67,19 @@ end
 
 function VGA.Place.read_mover(frame)
     return movers[frame.place_key]
+end
+
+local hint
+
+function VGA.Place.read_hint()
+    return hint
+end
+
+local function render_place_back(mover, button)
+    if button ~= "RightButton" or InCombatLockdown() then return end
+    local frame = mover:GetParent()
+    VGA.Settings.write_store("places", frame.place_key, nil)
+    update_place(frame)
 end
 
 function VGA.Place.update(frame)
@@ -153,6 +166,7 @@ function VGA.Place.create(frame, plan)
     mover.tint:SetAllPoints()
     mover.tint:SetColorTexture(colours.gold[1], colours.gold[2], colours.gold[3], 0.18)
     mover:SetScript("OnDragStart", update_drag_start)
+    mover:SetScript("OnMouseUp", function(self, button) VGA.Safely.update("place back", render_place_back, self, button) end)
     mover:SetScript("OnDragStop", function()
         frame:StopMovingOrSizing()
         update_snapped(frame)
@@ -180,11 +194,16 @@ local function update_done(shown)
         local function render_done() VGA.Place.update_edit({ on = false }) end
         done = VGA.Button.create(UIParent, { words = VGA.TEXTS.done, kind = "orange", on_click = render_done })
         done:SetFrameStrata("FULLSCREEN_DIALOG")
+        hint = VGA.Text.create(done, { kind = "small", colour = colours.ink })
     end
     if not done then return end
     VGA.Button.update(done)
     done:ClearAllPoints()
     done:SetPoint("CENTER", UIParent, "CENTER")
+    hint:SetFontObject(VGA.Face.read_font("small"))
+    hint:SetText(VGA.TEXTS.place_reset_hint)
+    hint:ClearAllPoints()
+    hint:SetPoint("TOP", done, "BOTTOM", 0, -VGA.Scale.read_size(-4))
     done:SetShown(shown)
 end
 
