@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: whether an item in the bags is an upgrade, by formula B of the draft (manual/view/vga-upgrade.html, K0723): its stats weighted and added - the main stat of the player's specialisation times 1.2, a main stat foreign to it times 0, stamina and every other stat times 1, a weapon's damage per second times 1 for strength and agility, the armour value and sockets not at all - and compared with what is worn in its place; for two places, rings, trinkets and one-handers, with the weaker of the two; a two-hander with both hands together; an empty place taking any item with points; only what the player can use. Forever has no answer of its own. The main stat and what is worn in an item's place - the weaker of two, both hands for a two-hander - are lent to the tooltip's comparison (K0754).
+-- Scope: whether an item in the bags is an upgrade, by formula B of the draft (manual/view/vga-upgrade.html, K0723): its stats weighted and added - the main stat of the player's specialisation times 1.2, a main stat foreign to it times 0, stamina and every other stat times 1, a weapon's damage per second times 1 for strength and agility, the armour value and sockets not at all - and compared with what is worn in its place; for two places, rings, trinkets and one-handers, with the weaker of the two; a two-hander with both hands together; an empty place taking any item with points; only what the player can use. Forever has no answer of its own. The main stat is the class's own, since what Forever answers for the talent tree's main stat was never measured and judged a hunter's agility as nothing (K1343), a stopgap until the rating by roles is built. The main stat and what is worn in an item's place - the weaker of two, both hands for a two-hander - are lent to the tooltip's comparison (K0754).
 
--- {K0723} {K0754}
+-- {K1343} {K0723} {K0754}
 
 local _, addon = ...
 local MAIN_WEIGHT = 1.2
@@ -24,10 +24,6 @@ local PLACES = {
 local TWO_HANDS = { INVTYPE_2HWEAPON = { 16, 17 } }
 
 function addon.read_main_stat()
-    local specs = C_SpecializationInfo
-    local chosen = specs and specs.GetSpecialization and specs.GetSpecialization()
-    local primary = chosen and select(6, specs.GetSpecializationInfo(chosen))
-    if primary then return primary end
     local _, class = UnitClass("player")
     return CLASS_MAIN[class] or INTELLECT
 end
