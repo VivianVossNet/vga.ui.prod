@@ -32,6 +32,7 @@ local OWN = {
     { key = "friend_name", default = "below", lays = "all" },
     { key = "buffs_player", default = "frame", lays = "all" },
     { key = "buffs_target", default = "frame", lays = "all" },
+    { key = "pvp_mark", default = "dagger", lays = "all" },
     { key = "alignment", default = "free" },
     { key = "tip_fix_after", default = 5 },
     { key = "talk_delay", default = 1, stops = { 0, 0.5, 1, 1.5, 2, 2.5, 3 } },
@@ -39,6 +40,7 @@ local OWN = {
     { key = "quest_auto", default = false },
     { key = "game_map", default = false },
     { key = "new_rank", default = true },
+    { key = "auto_thank", default = true },
     { key = "bag_pins_place", default = "end", lays = "bags" },
     { key = "loot_linger", default = 1, stops = { 0, 1, 2 } },
 }

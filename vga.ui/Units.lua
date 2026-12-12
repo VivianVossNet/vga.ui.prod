@@ -101,9 +101,9 @@ end
 
 local function update_event(event, unit)
     if event == "PLAYER_LOGIN" then
-        local player = create_unit("player", { tier = "primary", side = "left", always = true, glow = true })
+        local player = create_unit("player", { tier = "primary", side = "left", always = true, glow = true, pvp = true })
         VGA.Place.create(player, { key = "player", point = "CENTER", relative = PlayerFrame or UIParent, x = 0, y = LIFT })
-        local target = create_unit("target", { tier = "primary", side = "right", kind = true })
+        local target = create_unit("target", { tier = "primary", side = "right", kind = true, pvp = true })
         VGA.Place.create(target, { key = "target", point = "CENTER", relative = TargetFrame or UIParent, x = 0, y = LIFT })
         local pet = create_unit("pet", { tier = "secondary", side = "right", experience = true, mood = true })
         VGA.Place.create(pet, { key = "pet", point = "TOPLEFT", relative = player, x = 0, y = -(VGA.UnitFrame.read_cast_room() + 2 * VGA.Scale.read_size(-4)), relative_point = "BOTTOMLEFT" })
@@ -114,13 +114,16 @@ local function update_event(event, unit)
         C_Timer.NewTicker(TICK, function() VGA.Safely.update("units watched", update_watched_units) end)
         delete_blizzard_frames()
         VGA.Module.create({ key = "units", title = UNITFRAME_LABEL or "Units", update = update_units })
-        for _, name in ipairs({ "PLAYER_TARGET_CHANGED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_LEVEL", "UNIT_NAME_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "PLAYER_ENTERING_WORLD", "UNIT_PET", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "UNIT_MODEL_CHANGED", "QUEST_LOG_UPDATE", "UNIT_QUEST_LOG_CHANGED", "COMBAT_TEXT_UPDATE", "PLAYER_UPDATE_RESTING", "PARTY_LEADER_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "UNIT_PET_EXPERIENCE", "UNIT_HAPPINESS" }) do
+        for _, name in ipairs({ "PLAYER_TARGET_CHANGED", "PLAYER_FLAGS_CHANGED", "UNIT_FACTION", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_LEVEL", "UNIT_NAME_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "PLAYER_ENTERING_WORLD", "UNIT_PET", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "UNIT_MODEL_CHANGED", "QUEST_LOG_UPDATE", "UNIT_QUEST_LOG_CHANGED", "COMBAT_TEXT_UPDATE", "PLAYER_UPDATE_RESTING", "PARTY_LEADER_CHANGED", "GROUP_ROSTER_UPDATE", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST", "UNIT_PET_EXPERIENCE", "UNIT_HAPPINESS" }) do
             pcall(events.RegisterEvent, events, name)
         end
         update_units()
         C_Timer.After(1, function() VGA.Safely.update("units portrait", update_units) end)
     elseif event == "CVAR_UPDATE" then
         update_target_target_shown()
+    elseif event == "PLAYER_FLAGS_CHANGED" or event == "UNIT_FACTION" then
+        VGA.UnitFrame.update_pvp(frames.player)
+        VGA.UnitFrame.update_pvp(frames.target)
     elseif event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_UPDATE_RESTING" then
         VGA.UnitFrame.update_glow(frames.player)
     elseif event == "PLAYER_TARGET_CHANGED" or event == "PLAYER_ENTERING_WORLD" or event == "UNIT_PET" or event == "PLAYER_REGEN_ENABLED" or event == "QUEST_LOG_UPDATE" or event == "UNIT_QUEST_LOG_CHANGED" or event == "PARTY_LEADER_CHANGED" or event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_DEAD" or event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST" then

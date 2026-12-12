@@ -1,13 +1,18 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's unit frame, a meta-object (K0864, K0860): one object in three tiers, each left- or right-aligned by its side - the primary, the player and the target, the secondary, the same frame small for the pets, and the tertiary, a party member's row worn by the party and by the target of target (K0698). The portrait tiers: the level's shield, the name and its class or kind, health and power, the portrait's rim one smooth, rounded frame in one colour over the picture, its corners and sides cut from one texture - seven outside, three thick, four inside -, clicked to target; the group's leader marked by a small filled gold crown centred on the portrait's top edge (K0614), its gold shaded in its own texture, shown untinted (K0724); the player's portrait pulsing red in a fight and blue in a resting place, the red winning until the fight is over (K0551); a dead unit's portrait grey and still until it lives (K0702); a player's class not a word but the class dot where the word stood, its name in a tooltip (K0717); the target's kind beside a chevron and its quest bag at the portrait. The tertiary row: the level in its colour against the player's, as every level shows (K1218), the class dot, the name with the leader's crown after its words on the reading side (K0614, K0755), a thin health bar and close beneath it, half as thin and parted only by their black rims, the power in its kind's colour as the portrait tiers show it - mana blue, rage red, energy yellow - (K1089), all grey with an OFFLINE beneath while the member is offline, and where a pet is given, its bar inside the row, shorter, a secure button of its own. Made by VGA.UnitFrame.create(name, unit, plan) - plan.tier primary, secondary or tertiary, plan.side left or right, plan.widget the widget its corner opens (a widget frame with its own ground), else plan.parent the frame it stands in, plan.pet a row's pet by name and unit -, laid by VGA.UnitFrame.update_layout, filled from its unit by VGA.UnitFrame.update (for a row the whole row), VGA.UnitFrame.update_values (health and power of the portrait tiers) and VGA.UnitFrame.update_glow (the player's pulse); its size read by VGA.UnitFrame.read_size, the level's colour against the player, for every unit alike, by VGA.Unit.read_level_colour and a power's bar by VGA.Unit.read_power_kind. What a frame shows beyond its tier is asked by its plan, never read from its unit's name (K0865): plan.always for a unit that is always there, never watched - the player -; plan.glow for the pulse in a fight and at rest; plan.kind for the rank's chevron, the quest bag, the name at the right and the enemy's colour of the health. A frame asked for its unit's experience (plan.experience, the pet's) carries LibVGA's slim progress, two draft pixels in the experience's blue, beneath the bars as wide as they - beneath the portrait it would cross the picture -, centred between the power bar and the frame's edge, as far as GetPetExperience says it has come, gone while it gathers none - the ring round the portrait, built first (K0999), ran under the level's shield (K1340). A frame asked for its pet's mood (plan.mood) colours, for a hunter's pet alone, its portrait's rim green, yellow or red for happy, indifferent, angry, in place of the rim's own colour (K1340); the dot at the end of the name's row, built before (K1339), and the game's face at the portrait before it (K1336) are gone. Under the mouse one tooltip tells the pet: its name and level, the game's face of the mood with its word, damage, loyalty and diet in the game's own words, and its experience's share and points; VGA.UnitFrame.read_mood gives the mood and its picture, as manual/view/vga-pet-frame-mood.html draws it in A (K1340).
+-- Scope: LibVGA's unit frame, a meta-object (K0864, K0860): one object in three tiers, each left- or right-aligned by its side - the primary, the player and the target, the secondary, the same frame small for the pets, and the tertiary, a party member's row worn by the party and by the target of target (K0698). The portrait tiers: the level's shield - square, a seventh smaller than the crown's height or, where its figures need more, just round them, its rim as round and thick as before, its figures kept, its outer corner where it stood (K1366, K1367) -, the name and its class or kind, health and power, the portrait's rim one smooth, rounded frame in one colour over the picture, its corners and sides cut from one texture - seven outside, three thick, four inside -, clicked to target; the group's leader marked by a small filled gold crown centred on the portrait's top edge (K0614), its gold shaded in its own texture, shown untinted (K0724); the player's portrait pulsing red in a fight and blue in a resting place, the red winning until the fight is over (K0551); a dead unit's portrait grey and still until it lives (K0702); a player's class not a word but the class dot where the word stood, its name in a tooltip (K0717); the target's kind beside a chevron and its quest bag at the portrait. The tertiary row: the level in its colour against the player's, as every level shows (K1218), the class dot, the name with the leader's crown after its words on the reading side (K0614, K0755), a thin health bar and close beneath it, half as thin and parted only by their black rims, the power in its kind's colour as the portrait tiers show it - mana blue, rage red, energy yellow - (K1089), all grey with an OFFLINE beneath while the member is offline, and where a pet is given, its bar inside the row, shorter, a secure button of its own. Made by VGA.UnitFrame.create(name, unit, plan) - plan.tier primary, secondary or tertiary, plan.side left or right, plan.widget the widget its corner opens (a widget frame with its own ground), else plan.parent the frame it stands in, plan.pet a row's pet by name and unit -, laid by VGA.UnitFrame.update_layout, filled from its unit by VGA.UnitFrame.update (for a row the whole row), VGA.UnitFrame.update_values (health and power of the portrait tiers) and VGA.UnitFrame.update_glow (the player's pulse); its size read by VGA.UnitFrame.read_size, the level's colour against the player, for every unit alike, by VGA.Unit.read_level_colour and a power's bar by VGA.Unit.read_power_kind. What a frame shows beyond its tier is asked by its plan, never read from its unit's name (K0865): plan.always for a unit that is always there, never watched - the player -; plan.glow for the pulse in a fight and at rest; plan.kind for the rank's chevron, the quest bag, the name at the right and the enemy's colour of the health; plan.pvp for the marks of a unit whose PvP is on, laid anew by VGA.UnitFrame.update_pvp: on the portrait tiers a dagger - Nano Banana 3's, in the crown's style, with a red glow beneath (Media/PvpDagger) - standing upright with its point up, centred on the portrait's outer rim, on its line and in its length, five sixths of the ring high with its glow, or, chosen under Einheiten as »PvP-Zeichen: Schwerter«, the crossed swords of K1360 and K1361 centred on the portrait's bottom rim (Media/PvpSwords, 1.1 times the crown) - the dagger by default (VGA.Settings pvp_mark, K1366, K1367); on every tier a red wash over the whole frame, a fifth strong on the portrait's side and fading to nothing on the far side, LibVGA's surface with a fade beneath bars and words, the light behind the name gone (K1363); on a row the game's word »PvP« small and red above the level (K1361). A frame asked for its unit's experience (plan.experience, the pet's) carries LibVGA's slim progress, two draft pixels in the experience's blue, beneath the bars as wide as they - beneath the portrait it would cross the picture -, centred between the power bar and the frame's edge, as far as GetPetExperience says it has come, gone while it gathers none - the ring round the portrait, built first (K0999), ran under the level's shield (K1340). A frame asked for its pet's mood (plan.mood) colours, for a hunter's pet alone, its portrait's rim green, yellow or red for happy, indifferent, angry, in place of the rim's own colour (K1340); the dot at the end of the name's row, built before (K1339), and the game's face at the portrait before it (K1336) are gone. Under the mouse one tooltip tells the pet: its name and level, the game's face of the mood with its word, damage, loyalty and diet in the game's own words, and its experience's share and points; VGA.UnitFrame.read_mood gives the mood and its picture, as manual/view/vga-pet-frame-mood.html draws it in A (K1340).
 
--- {K1340} {K1339} {K1336} {K1218} {K1163} {K1154} {K1149} {K1146} {K1143} {K1142} {K1089} {K0999} {K0865} {K0864} {K0860} {K0267} {K0268} {K0275} {K0276} {K0277} {K0278} {K0279} {K0294} {K0297} {K0299} {K0300} {K0302} {K0329} {K0330} {K0334} {K0342} {K0345} {K0346} {K0354} {K0360} {K0379} {K0481} {K0551} {K0614} {K0698} {K0702} {K0717} {K0724} {K0755}
+-- {K1367} {K1366} {K1363} {K1361} {K1360} {K1340} {K1339} {K1336} {K1218} {K1163} {K1154} {K1149} {K1146} {K1143} {K1142} {K1089} {K0999} {K0865} {K0864} {K0860} {K0267} {K0268} {K0275} {K0276} {K0277} {K0278} {K0279} {K0294} {K0297} {K0299} {K0300} {K0302} {K0329} {K0330} {K0334} {K0342} {K0345} {K0346} {K0354} {K0360} {K0379} {K0481} {K0551} {K0614} {K0698} {K0702} {K0717} {K0724} {K0755}
 
 local VGA = LibVGA
 VGA.UnitFrame = {}
 local colours = VGA.COLOURS
 local SECURE = "SecureUnitButtonTemplate"
+local DAGGER_SHARE = 0.85
+local SWORDS_SHARE = 1.1
+local RIM_LINE = 0.05
+local SHIELD_SHARE = 6 / 7
+local PVP_WASH = 0.2
 local KINDS = {
     elite = { 0.843, 0.663, 0.271 },
     worldboss = { 0.843, 0.663, 0.271 },
@@ -129,12 +134,20 @@ local function create_fight_glow(frame)
     frame.fight:Hide()
 end
 
+local function create_mark(owner, picture)
+    local mark = owner:CreateTexture(nil, "OVERLAY")
+    mark:SetTexture(VGA.MEDIA .. picture)
+    mark:SetVertexColor(1, 1, 1, 1)
+    mark:Hide()
+    return mark
+end
+
 local function create_crown(owner)
-    local crown = owner:CreateTexture(nil, "OVERLAY")
-    crown:SetTexture(VGA.MEDIA .. "Crown")
-    crown:SetVertexColor(1, 1, 1, 1)
-    crown:Hide()
-    return crown
+    return create_mark(owner, "Crown")
+end
+
+local function create_pvp_wash(owner)
+    return VGA.Surface.create(owner, { layer = "BACKGROUND", level = 3, shown = false })
 end
 
 local function create_portrait(frame)
@@ -154,6 +167,8 @@ local function create_portrait(frame)
     frame.rounding:SetFrameLevel(frame:GetFrameLevel() + 12)
     frame.edges = create_rim(frame.rounding)
     frame.crown = create_crown(frame.rounding)
+    frame.dagger = create_mark(frame.rounding, "PvpDagger")
+    frame.swords = create_mark(frame.rounding, "PvpSwords")
 end
 
 local function create_badge(frame)
@@ -194,6 +209,7 @@ local function create_portrait_texts(frame)
     frame.name = VGA.Text.create(frame, { kind = "bold" })
     frame.name:SetJustifyH("LEFT")
     frame.name:SetWordWrap(false)
+    frame.pvp_wash = create_pvp_wash(frame)
     frame.class = VGA.Text.create(frame, { kind = "small", colour = colours.label })
     frame.class_spot = VGA.ClassDot.create(frame, { tipped = true })
     if not frame.kind then return end
@@ -225,6 +241,10 @@ local function create_row(row, pet)
     row.name = VGA.Text.create(row, { kind = "bold" })
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
+    row.pvp_wash = create_pvp_wash(row)
+    row.pvp_word = VGA.Text.create(row, { kind = "small", colour = colours.pvp })
+    row.pvp_word:SetText(_G["PVP"] or "PvP")
+    row.pvp_word:Hide()
     row.crown = create_crown(row)
     row.health = VGA.Bar.create(row, { kind = "health" })
     row.power = VGA.Bar.create(row, { kind = "power" })
@@ -313,13 +333,14 @@ VGA.UnitFrame.PLAN = {
     { "experience", "any" },
     { "mood", "any" },
     { "always", "any" },
+    { "pvp", "any" },
 }
 
 function VGA.UnitFrame.create(plan)
     local name, unit = plan.name, plan.unit
     local frame = plan.widget and create_widget_button(name, unit, plan) or create_unit_button(name, plan.parent, unit)
     frame.tier, frame.side = plan.tier, plan.side
-    frame.glow, frame.kind, frame.gathers = plan.glow, plan.kind, plan.experience
+    frame.glow, frame.kind, frame.gathers, frame.pvp = plan.glow, plan.kind, plan.experience, plan.pvp
     if plan.tier == "tertiary" then
         create_row(frame, plan.pet)
         return frame
@@ -343,10 +364,11 @@ local function update_badge(badge, width, side)
 end
 
 local function update_shield_size(frame)
-    local side = VGA.Scale.read_size(2)
     frame.level:SetFontObject(VGA.Face.read_font("figures_caption"))
     frame.level:SetTextColor(unpack(frame.level_colour or LEVEL_TEXT))
-    update_badge(frame.shield, math.ceil(frame.level:GetStringWidth()) + 2 * VGA.Scale.read_size(-6), side)
+    local figures = math.ceil(frame.level:GetStringWidth()) + 2 * VGA.Scale.read_size(-8)
+    local side = math.max(math.floor(VGA.Scale.read_size(2) * SHIELD_SHARE + 0.5), figures)
+    update_badge(frame.shield, side, side)
 end
 
 local function update_rim(pieces, around, corner)
@@ -427,6 +449,14 @@ local function update_marks_layout(frame, side, away, sign)
     frame.crown:SetSize(crown, crown)
     frame.crown:ClearAllPoints()
     frame.crown:SetPoint("CENTER", frame.rim, "TOP", 0, math.floor(crown * 0.2 + 0.5))
+    local ring = read_ring(frame.tier)
+    local dagger = math.floor(ring * DAGGER_SHARE / 2 + 0.5)
+    frame.dagger:SetSize(dagger, 2 * dagger)
+    frame.dagger:ClearAllPoints()
+    frame.dagger:SetPoint("CENTER", frame.rim, side, sign * math.floor(ring * RIM_LINE + 0.5), 0)
+    frame.swords:SetSize(crown * SWORDS_SHARE, crown * SWORDS_SHARE)
+    frame.swords:ClearAllPoints()
+    frame.swords:SetPoint("CENTER", frame.rim, "BOTTOM", 0, 0)
     frame.shield:ClearAllPoints()
     update_shield_size(frame)
     frame.shield:SetPoint("BOTTOM" .. away, frame.rim, "BOTTOM" .. away, sign * inset, -inset)
@@ -480,6 +510,9 @@ local function update_row_layout(row)
     row.level:ClearAllPoints()
     row.level:SetPoint(near, row, near, sign * pad, 0)
     row.level:SetWidth(level)
+    row.pvp_word:SetFontObject(VGA.Face.read_font("small"))
+    row.pvp_word:ClearAllPoints()
+    row.pvp_word:SetPoint("BOTTOM" .. far, row.level, "TOP" .. far, 0, 0)
     row.spot:ClearAllPoints()
     row.spot:SetPoint(near, row, near, sign * (2 * pad + level), 0)
     row.spot:SetSize(dot, dot)
@@ -632,11 +665,35 @@ local function update_face(frame)
     end
 end
 
+local function update_pvp_wash(frame, shown)
+    local _, away = read_sides(frame)
+    local radius = frame.tier == "tertiary" and 1 or VGA.Scale.read_size(-2)
+    VGA.Surface.update(frame.pvp_wash, { inset = 0, radius = radius, top = colours.pvp_wash, bottom = colours.pvp_wash, alpha = PVP_WASH, fade = away, shown = shown })
+end
+
+local function update_pvp(frame)
+    local flagged = frame.pvp and UnitIsPVP(frame.unit)
+    if issecretvalue and issecretvalue(flagged) then return end
+    flagged = flagged == true
+    if frame.dagger then
+        local swords = VGA.Settings.read("pvp_mark") == "swords"
+        frame.dagger:SetShown(flagged and not swords)
+        frame.swords:SetShown(flagged and swords)
+    end
+    if frame.pvp_word then frame.pvp_word:SetShown(flagged) end
+    update_pvp_wash(frame, flagged)
+end
+
+function VGA.UnitFrame.update_pvp(frame)
+    if frame and frame.pvp_wash then update_pvp(frame) end
+end
+
 local function update_portrait_frame(frame)
     local unit = frame.unit
     if not UnitExists(unit) then return false end
     frame.name:SetText(VGA.Unit.read_name(unit))
     frame.crown:SetShown(frame.tier == "primary" and UnitIsGroupLeader(unit) == true)
+    update_pvp(frame)
     local level = UnitLevel(unit)
     frame.level:SetText(level and level > 0 and level or "??")
     frame.level_colour = VGA.Unit.read_level_colour(unit)
@@ -681,6 +738,7 @@ local function update_row(row)
     row.name:SetText(VGA.Unit.read_name(unit))
     update_crown_placed(row)
     row.crown:SetShown(UnitIsGroupLeader(unit) == true)
+    update_pvp(row)
     row.name:SetTextColor(unpack(online and colours.ink or OFFLINE))
     VGA.ClassDot.update(row.spot, { colour = online and VGA.Unit.read_class_colour(unit) or OFFLINE })
     VGA.Bar.update(row.health, { kind = online and "health" or "tapped" })

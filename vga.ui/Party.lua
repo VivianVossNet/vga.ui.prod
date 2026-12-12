@@ -22,7 +22,7 @@ local party
 
 local function create_member(index)
     local pet = { name = "VGAPartyPet" .. index, unit = "partypet" .. index }
-    local row = VGA.UnitFrame.create({ name = "VGAPartyMember" .. index, unit = "party" .. index, tier = "tertiary", side = "left", parent = party, pet = pet })
+    local row = VGA.UnitFrame.create({ name = "VGAPartyMember" .. index, unit = "party" .. index, tier = "tertiary", side = "left", parent = party, pet = pet, pvp = true })
     row.line = VGA.Hairline.create(row, { kind = "light" })
     return row
 end
@@ -102,7 +102,7 @@ local function update_event(event, unit)
 end
 
 local events = CreateFrame("Frame")
-for _, name in ipairs({ "PLAYER_LOGIN", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_PET", "UNIT_LEVEL", "UNIT_NAME_UPDATE", "UNIT_CONNECTION", "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "PARTY_LEADER_CHANGED" }) do
+for _, name in ipairs({ "PLAYER_LOGIN", "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_PET", "UNIT_LEVEL", "UNIT_NAME_UPDATE", "UNIT_CONNECTION", "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "PARTY_LEADER_CHANGED", "UNIT_FACTION", "PLAYER_FLAGS_CHANGED" }) do
     pcall(events.RegisterEvent, events, name)
 end
 events:SetScript("OnEvent", function(_, event, unit)
