@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's tester's guide, a meta-object made once (K0860, K1240, K1242) as the accepted draft draws it (manual/view/vga-tester-guide.html A): LibVGA's window titled »Testanleitung«, which raises itself in front when shown; in its body LibVGA's section (VGA.Section, K1244), headed by the guide's name in small capitals, 14 draft pixels in from the body's edges and 12 between its rows, its rows the guide's words and one of LibVGA's guide steps for every step, each with its command to copy; at its foot the quiet hint that a click marks a field and Ctrl+C copies it, and »Fertig«, which closes it. The game lets no addon write to the clipboard (K1185). One guide is current: an addon writes it (VGA.Guide.write), the settings ask whether one is there (VGA.Guide.check_any) and open it (VGA.Guide.render), shown only in the tester's mode (K1182). One task: show the current guide.
+-- Scope: LibVGA's tester's guide, a meta-object made once (K0860, K1240, K1242) as the accepted draft draws it (manual/view/vga-tester-guide.html A): LibVGA's window titled »Testanleitung«, which raises itself in front when shown; in its body LibVGA's section (VGA.Section, K1244), headed by the guide's name in small capitals, 14 draft pixels in from the body's edges and 12 between its rows, its rows the guide's words and one of LibVGA's guide steps for every step, each with its command to copy; at its foot the quiet hint that a click marks a field and Ctrl+C copies it, »Jetzt neu laden«, which reloads the interface so that what a step measured is written to the disk (K1344, K1345), and »Fertig«, which closes it. The game lets no addon write to the clipboard (K1185). One guide is current: an addon writes it (VGA.Guide.write), the settings ask whether one is there (VGA.Guide.check_any) and open it (VGA.Guide.render), shown only in the tester's mode (K1182). One task: show the current guide.
 
--- {K1244} {K1242} {K1240}
+-- {K1345} {K1244} {K1242} {K1240}
 
 local VGA = LibVGA
 VGA.Guide = {}
@@ -17,9 +17,13 @@ local function render_done()
     guide:Hide()
 end
 
+local function render_reloaded()
+    ReloadUI()
+end
+
 local function create_guide()
     local texts = VGA.TEXTS
-    guide = VGA.Window.create({ name = "VGATesterGuide", title = texts.guide_title, note = texts.guide_hint, buttons = { { words = texts.done, kind = "gold", on_click = render_done } } })
+    guide = VGA.Window.create({ name = "VGATesterGuide", title = texts.guide_title, note = texts.guide_hint, buttons = { { words = texts.reload_now, kind = "plain", on_click = render_reloaded }, { words = texts.done, kind = "gold", on_click = render_done } } })
     guide.section = VGA.Section.create(guide.body, { kind = "caption", padding = { SIDE, SIDE, SIDE, SIDE }, gap = GAP })
     guide.section:SetPoint("TOPLEFT", guide.body, "TOPLEFT")
     guide.intro = VGA.Text.create(guide.section, { kind = "small", colour = colours.ink, across = "LEFT", lines = 6 })

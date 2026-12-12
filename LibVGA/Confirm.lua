@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's confirm dialog, a meta-object (K0860) made once and filled with a plan wherever a step costs something and is asked first (K0897); where the plan names an input, one LibVGA field beneath the question, filled and focused, Enter in it confirming and its text handed to on_confirm, as for a bank tab's name (K1328), as the accepted draft draws it (manual/view/vga-bank.html »die Rückfrage vor dem Kauf«) after the stack split's dialog (manual/view/vga-stacksplit.html, K0757): LibVGA's dialog of a fixed width, in the middle of the screen in front of everything, its title the plan's; in its body the picture of what is bought in a cell (left out with the name and meta where the plan names neither picture nor name, the question then standing at the top, K1111), its name bold beside it and a quiet line beneath, both cut with »…« where too long; the question, wrapping; beneath a line the amount's label and the amount in our coins; in its foot »Abbrechen« - or the plan's own cancelling word (plan.cancel, K1111) - and the gold confirming word; the amount's line is left out where the plan names no copper (K1111). Enter confirms, Escape cancels; a warning's plan (plan.safe, K1221) makes Enter cancel too, so only a click on the gold button goes on; only the gold button or Enter calls the plan's on_confirm, and the dialog is closed before it. Plan: title, icon, name, meta, question, label, copper, word, cancel, ready, safe, on_confirm.
+-- Scope: LibVGA's confirm dialog, a meta-object (K0860) made once and filled with a plan wherever a step costs something and is asked first (K0897); where the plan names an input, one LibVGA field beneath the question, filled and focused, Enter in it confirming and its text handed to on_confirm, as for a bank tab's name (K1328), as the accepted draft draws it (manual/view/vga-bank.html »die Rückfrage vor dem Kauf«) after the stack split's dialog (manual/view/vga-stacksplit.html, K0757): LibVGA's dialog of a fixed width, in the middle of the screen in front of everything, its title the plan's; in its body the picture of what is bought in a cell (left out with the name and meta where the plan names neither picture nor name, the question then standing at the top, K1111), its name bold beside it and a quiet line beneath, both cut with »…« where too long; the question, wrapping; beneath a line the amount's label and the amount in our coins; in its foot »Abbrechen« - or the plan's own cancelling word (plan.cancel, K1111) - and the gold confirming word; the amount's line is left out where the plan names no copper (K1111). Enter confirms, Escape cancels; a warning's plan (plan.safe, K1221) makes Enter cancel too, so only a click on the gold button goes on; only the gold button or Enter calls the plan's on_confirm, and the dialog is closed before it. Plan: title, icon, name, meta, question, label, copper, word, cancel, ready, safe, on_confirm. Its owner is called while the dialog still stands, within the player's click, and only then it closes - unless the owner asked a next question through it (K1352).
 
--- {K1328} {K1221} {K1146} {K1142} {K1136} {K1111} {K0897} {K0860} {K0757}
+-- {K1352} {K1328} {K1221} {K1146} {K1142} {K1136} {K1111} {K0897} {K0860} {K0757}
 
 local VGA = LibVGA
 VGA.Confirm = {}
@@ -18,9 +18,9 @@ local function render_cancel()
 end
 
 local function render_confirmed()
-    local on_confirm, words = dialog.plan.on_confirm, dialog.plan.input and dialog.input:GetText() or nil
-    dialog:Hide()
-    if on_confirm then on_confirm(words) end
+    local plan, words = dialog.plan, dialog.plan.input and dialog.input:GetText() or nil
+    if plan.on_confirm then plan.on_confirm(words) end
+    if dialog.plan == plan then dialog:Hide() end
 end
 
 local function update_key(self, key)

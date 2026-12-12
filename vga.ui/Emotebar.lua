@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the emote bar (K1067): between the stance bar on the left and the work bar on the right, above the bars' widget, four pixels above it - in the forms of one and two rows the four minibars stand side by side above the bars' widget, stance, pet, emotes, work, the outer two at its edges and the pet and emote bars between them so that every gap is the same at every scale, at least eight draft pixels, else the pet bar stands centred one row above the other three (addon.read_minibar_place, K1078) -, in the same keys - LibVGA's cells, thirty draft pixels, three apart, at the bars' scale - five emotes: Hallo, Jubeln, Danke, Lachen, Tschüss (HELLO, CHEER, THANK, LAUGH, BYE) - Jubeln in Bitte's place, on the owner's word (K1069) -, a click performing it by the game's own C_ChatInfo.PerformEmote as the game's chat command does, with an empty rest, so it goes to the target where there is one and stands free where there is none - without it the game wrote the target's placeholder, %t (K1071); its word in the tooltip, in the player's language. The game restricts the call; where it refuses, nothing happens. A switch »Emote-Leiste« on the tab »Aktionsleisten« shows or hides it, on by default (the setting emote_bar, K1071). The pictures are the owner's own figures (spec/icons/emoticon-*.jpg), cut free, one gold with a touch of colour each, on a flat plate lighter towards its top edge, made by tools/questmark/emotes.py into Media/Emote (manual/view/vga-emotes.html, K1070). In the free form of the bars it is a bar of its own, moved under »Anordnen« and kept at its place; in a fixed form it stands on the widget (K1073). Its first free place is above bar three, in the middle (K1075).
+-- Scope: the emote bar (K1067): between the stance bar on the left and the work bar on the right, above the bars' widget, four pixels above it - in the forms of one and two rows the minibars stand above the bars' widget in three groups - stance, totems and pet build rightwards from its left edge, eight draft pixels apart, the work bar leftwards from its right edge, and the emote bar stands always centred between them, moved by neither; where the middle has no room for it the emote bar is hidden (addon.check_emote_room, K1355), and where left and right would meet the pet bar stands centred one row above (addon.read_minibar_place, K1078) -, in the same keys - LibVGA's cells, thirty draft pixels, three apart, at the bars' scale - five emotes: Hallo, Jubeln, Danke, Lachen, Tschüss (HELLO, CHEER, THANK, LAUGH, BYE) - Jubeln in Bitte's place, on the owner's word (K1069) -, a click performing it by the game's own C_ChatInfo.PerformEmote as the game's chat command does, with an empty rest, so it goes to the target where there is one and stands free where there is none - without it the game wrote the target's placeholder, %t (K1071); its word in the tooltip, in the player's language. The game restricts the call; where it refuses, nothing happens. A switch »Emote-Leiste« on the tab »Aktionsleisten« shows or hides it, on by default (the setting emote_bar, K1071). The pictures are the owner's own figures (spec/icons/emoticon-*.jpg), cut free, one gold with a touch of colour each, on a flat plate lighter towards its top edge, made by tools/questmark/emotes.py into Media/Emote (manual/view/vga-emotes.html, K1070). In the free form of the bars it is a bar of its own, moved under »Anordnen« and kept at its place; in a fixed form it stands on the widget (K1073). Its first free place is above bar three, in the middle (K1075).
 
--- {K1198} {K1175} {K1166} {K1159} {K1146} {K1142} {K1078} {K1075} {K1073} {K1071} {K1070} {K1069} {K1067}
+-- {K1355} {K1198} {K1175} {K1166} {K1159} {K1146} {K1142} {K1078} {K1075} {K1073} {K1071} {K1070} {K1069} {K1067}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -45,7 +45,8 @@ end
 
 local function update_bar()
     if not bar then return end
-    bar:SetShown(VGA.Settings.read("emote_bar"))
+    local shown = VGA.Settings.read("emote_bar")
+    bar:SetShown(shown)
     local size, gap = VGA.Scale.read_draft_size(KEY), VGA.Scale.read_draft_size(GAP)
     for _, key in ipairs(bar.keys) do VGA.Cell.update(key, { size = size, shows = { picture = key.picture_file } }) end
     VGA.Minibar.update(bar, { keys = bar.keys, size = size, gap = gap, direction = addon.bars.read_loose() and VGA.Settings.read("emotebar_way") or "right" })
@@ -56,6 +57,7 @@ local function update_bar()
     if addon.bars.read_loose() then return update_loose_place() end
     bar:ClearAllPoints()
     bar:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", addon.read_minibar_place("VGAEmotebar"))
+    bar:SetShown(shown and addon.check_emote_room())
 end
 
 function addon.update_emote_bar()

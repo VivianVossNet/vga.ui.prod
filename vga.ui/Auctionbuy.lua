@@ -1,11 +1,12 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' page Kaufen, step 3c rethought and made calm (K0627: the gold »Suchen« beside the field, the path line always there, fine lines round the fields, a header over the results, »Suche läuft …« until the game answers) (manual/view/vga-auctions.html »Kaufen, neu gedacht« and »Die Ebenen, zu Ende gedacht«, K0603, K0621, K0622, K0624): one search field as Spotlight draws it - the lens, ✕ to empty it, ☆ to keep the search, gold when kept, a click on the gold star removing it again (K1322) -, the kept searches, up to eight for the account, in the window's sidebar under their own heading as the draft draws them (K0632); then the path - »Alle« and every level chosen, each a way back - and the next choice as LibVGA's segmented choice, »Alle« first, the quality from which on, as the game names and colours it, and on the same line the level from and to (K0638) with »Alle Stufen« or »Passend für meine Stufe ±2« as a segmented choice too, no pills (K0634); the levels run to the end - weapons to their sorts, armour to the places on the body by the game's inventory types, the chest with the robe, jewellery to its places, trade goods, recipes and bags to the game's own subclasses -, a chosen last level staying on the path with its siblings beside it;  the game's own obsolete classes - named »…(OBSOLETE)« by the game, as Jewelry and Generic in Forever - left out at every level (K0667); every opening of the window starting afresh - text, path, quality and levels reset, the list empty (K0666), and the purchase too: no »Bestätigen«, no price, the quantity back at one; the watched items stay (K0683) -; nothing listed until »Suchen« or Enter is pressed - setting a filter only sets it, ✕ only empties the field (K0661) -; a search takes the filters as they stand and runs through the game's own auction window as its engine, as NaowhForever does - its Buy mode, the category our node names in the game's words, the text, the levels and the qualities set there and its own SendBrowseQuery called, once the throttle is ready; a node standing for several of the game's categories - Ausrüstung, Handwerk, bundles - searched once in each, one after another, the answers merged; a node with no counterpart searched without a category (K0664), a named path the game's tree does not hold skipped, never searched without a category (K0667) -; only the answers after our query are shown, cut to our finer levels where the game's categories are coarser; buying always at the live price (K0662); empty text meaning everything in the path, the qualities from the chosen one on asked for, all by default as the game's own window does; the search, the path, the choice and the levels in one of LibVGA's groups, the results in another under their heads (K0632), in LibVGA's list, scrolling, as many as the game sends (K0631) - picture, name in its quality's colour, the required level - red above the player's (K0647) -, quantity, lowest price, market value, the lowest price against it as a chip -, an eye at the row's end watching the item (K0655); every column title sorting the results, a second click the other way (K0655); the columns laid by VGA.Grid.read_columns, each as wide as its widest content, never running into each other (K0686); where the path runs through Handwerk, Behälter or Quest, whose items have no level, the level fields, the level choice and the level column are hidden, the name taking the column's room, the row keeping its height, and the search asks for every level (K0687); the chosen ringed in gold on a faint gold ground, known by its item key so a fresh reading of the results keeps it (K0642); the gold »Kaufen« asks the game for the real price first and turns into »Bestätigen«, so nothing is bought by one click; »Kaufen« and »Bestätigen« shown off and taking no click while the player's money does not cover the price, weighed again whenever the money changes (K0683); every query sent only when the game's throttle is ready, a refused one sent once more a second later (K0629). Every result opens in place, as the game's own auction house opens its rows (K1225): each row is LibVGA's offer fold (VGA.OfferFold), closed with its chevron pointing right; a click opens it - one at a time, a second click closes it - and asks the game once for the item's offers, »Angebote werden geladen …« standing until it answers; beneath the row its offer lines (vga.ui/Auctionsteps.lua), which are the price steps too, and the whole purchase in the open row - the bar beneath the list with the quantity, »Kaufen« and the status line is gone (manual/view/vga-auction-open-buy.html, Entwurf 2). A commodity's price line, clicked, starts the quantity at one and rings the cheapest line - the quantity always starts at one, the owner on 6 December 2026: »das muss ja mit 1 starten - immer« -; the stepper runs the quantity through the lines, the last reached ringed, a line only partly taken told »6 von 80«; »Kaufen« asks the real price - the button off, »Der echte Preis wird abgefragt …« - then »Bestätigen« stands in its place and buys; an item's line, chosen, shows the stepper too, from one up to the line's offers not the player's own, and buys that many of its cheapest auctions not the player's, one »Bestätigen« for each, since the game takes PlaceBid only on a click - the line words »1 von 2: price«, each next auction quoted after the last is bought, one line at the end saying how many for how much (K1317) -, and where an offer has gone since, says so and takes none. One message line beneath the buying line says what blocks or warns: the gold missing, the price risen since the list was read, the last pieces 25 % dearer, a failed purchase, an offer gone, less on offer than chosen. Changing the quantity, choosing another line or closing the row gives a quote back where the game allows it (C_AuctionHouse.CancelCommoditiesPurchase, not yet seen in the game). After a purchase the row stays open, its offers read again, a green line says what was bought for how much, and »Kaufen« is off until a line is chosen. The results list is LibVGA's item table (K0862): its columns, sorters and heads a plan filled once, a path without levels laying the level column without width and its head hidden.
+-- Scope: vga.auctions' page Kaufen, step 3c rethought and made calm (K0627: the gold »Suchen« beside the field, the path line always there, fine lines round the fields, a header over the results, »Suche läuft …« until the game answers) (manual/view/vga-auctions.html »Kaufen, neu gedacht« and »Die Ebenen, zu Ende gedacht«, K0603, K0621, K0622, K0624): one search field as Spotlight draws it - the lens, ✕ to empty it, ☆ to keep the search, gold when kept, a click on the gold star removing it again (K1322) -, the kept searches, up to eight for the account, in the window's sidebar under their own heading as the draft draws them (K0632); then the path - »Alle« and every level chosen, each a way back - and the next choice as LibVGA's segmented choice, »Alle« first, the quality from which on, as the game names and colours it, and on the same line the level from and to (K0638) with »Alle Stufen« or »Passend für meine Stufe ±2« as a segmented choice too, no pills (K0634); the levels run to the end - weapons to their sorts, armour to the places on the body by the game's inventory types, the chest with the robe, jewellery to its places, trade goods, recipes and bags to the game's own subclasses -, a chosen last level staying on the path with its siblings beside it;  the game's own obsolete classes - named »…(OBSOLETE)« by the game, as Jewelry and Generic in Forever - left out at every level (K0667); every opening of the window starting afresh - text, path, quality and levels reset, the list empty (K0666), and the purchase too: no »Bestätigen«, no price, the quantity back at one; the watched items stay (K0683) -; nothing listed until »Suchen« or Enter is pressed - setting a filter only sets it, ✕ only empties the field (K0661) -; a search takes the filters as they stand and runs through the game's own auction window as its engine, as NaowhForever does - its Buy mode, the category our node names in the game's words, the text, the levels and the qualities set there and its own SendBrowseQuery called, once the throttle is ready; a node standing for several of the game's categories - Ausrüstung, Handwerk, bundles - searched once in each, one after another, the answers merged; a node with no counterpart searched without a category (K0664), a named path the game's tree does not hold skipped, never searched without a category (K0667) -; only the answers after our query are shown, cut to our finer levels where the game's categories are coarser; buying always at the live price (K0662); empty text meaning everything in the path, the qualities from the chosen one on asked for, all by default as the game's own window does; the search, the path, the choice and the levels in one of LibVGA's groups, the results in another under their heads (K0632), in LibVGA's list, scrolling, as many as the game sends (K0631) - picture, name in its quality's colour, the required level - red above the player's (K0647) -, quantity, lowest price, market value, the lowest price against it as a chip -, an eye at the row's end watching the item (K0655); every column title sorting the results, a second click the other way (K0655); the columns laid by VGA.Grid.read_columns, each as wide as its widest content, never running into each other (K0686); where the path runs through Handwerk, Behälter or Quest, whose items have no level, the level fields, the level choice and the level column are hidden, the name taking the column's room, the row keeping its height, and the search asks for every level (K0687); the chosen ringed in gold on a faint gold ground, known by its item key so a fresh reading of the results keeps it (K0642); the gold »Kaufen« asks the game for the real price first and turns into »Bestätigen«, so nothing is bought by one click; »Kaufen« and »Bestätigen« shown off and taking no click while the player's money does not cover the price, weighed again whenever the money changes (K0683); every query sent only when the game's throttle is ready, a refused one sent once more a second later (K0629). Every result opens in place, as the game's own auction house opens its rows (K1225): each row is LibVGA's offer fold (VGA.OfferFold), closed with its chevron pointing right; a click opens it - one at a time, a second click closes it - and asks the game once for the item's offers, »Angebote werden geladen …« standing until it answers; beneath the row its offer lines (vga.ui/Auctionsteps.lua), which are the price steps too, and the whole purchase in the open row - the bar beneath the list with the quantity, »Kaufen« and the status line is gone (manual/view/vga-auction-open-buy.html, Entwurf 2). A commodity's price line, clicked, starts the quantity at one and rings the cheapest line - the quantity always starts at one, the owner on 6 December 2026: »das muss ja mit 1 starten - immer« -; the stepper runs the quantity through the lines, the last reached ringed, a line only partly taken told »6 von 80«; »Kaufen« asks the real price - the button off, »Der echte Preis wird abgefragt …« - then »Bestätigen« stands in its place and buys; an item's line, chosen, shows the stepper too, from one up to the line's offers not the player's own, and buys that many of its cheapest auctions not the player's, one »Bestätigen« for each, since the game takes PlaceBid only on a click - the line words »1 von 2: price«, each next auction quoted after the last is bought, one line at the end saying how many for how much (K1317) -, and where an offer has gone since, says so and takes none. One message line beneath the buying line says what blocks or warns: the gold missing, the price risen since the list was read, the last pieces 25 % dearer, a failed purchase, an offer gone, less on offer than chosen. Changing the quantity, choosing another line or closing the row gives a quote back where the game allows it (C_AuctionHouse.CancelCommoditiesPurchase, not yet seen in the game). After a purchase the row stays open, its offers read again, a green line says what was bought for how much, and »Kaufen« is off until a line is chosen. The results list is LibVGA's item table (K0862): its columns, sorters and heads a plan filled once, a path without levels laying the level column without width and its head hidden. A purchase lowers the list's quantity of the item by what was bought, counted from the larger of what the list and the open offers name, so a row never leaves while an offer is known; where that was its last piece, the row leaves the list at once and LibVGA's toast tells the purchase with the item's picture, since the line that told it is gone (K1350). While the page stands, the pulse keeps it fresh (addon.update_buy_pulse, called by Auctionpulse.lua, K1351): the open item's offers asked anew three seconds after their last answer, the list's search sent again ten seconds after its last - silently, gathered apart and laid in one piece, the open item's row kept -, never while an answer is outstanding, never between »Kaufen« and its purchase.
 
--- {K1322} {K1317} {K1225} {K1221} {K1146} {K0911} {K0862} {K0802} {K0800} {K0798} {K0795} {K0792} {K0789} {K0785} {K0777} {K0621} {K0622} {K0624} {K0627} {K0629} {K0631} {K0632} {K0634} {K0638} {K0642} {K0647} {K0648} {K0649} {K0655} {K0660} {K0661} {K0662} {K0664} {K0666} {K0667} {K0683} {K0686} {K0687}
+-- {K1351} {K1350} {K1322} {K1317} {K1225} {K1221} {K1146} {K0911} {K0862} {K0802} {K0800} {K0798} {K0795} {K0792} {K0789} {K0785} {K0777} {K0621} {K0622} {K0624} {K0627} {K0629} {K0631} {K0632} {K0634} {K0638} {K0642} {K0647} {K0648} {K0649} {K0655} {K0660} {K0661} {K0662} {K0664} {K0666} {K0667} {K0683} {K0686} {K0687}
 
 local _, addon = ...
 local VGA = LibVGA
+local PULSE_ITEM, PULSE_LIST, PULSE_UNANSWERED = 3, 10, 10
 local colours = VGA.COLOURS
 local SAVED = 8
 local LEVEL_NEAR = 2
@@ -266,10 +267,18 @@ local function write_engine_query(page, query, index)
     house:SendBrowseQuery(query.raw, query.least > 1 and query.least or 0, query.most < read_level_cap() and query.most or 0, read_quality_filters(query))
 end
 
+local function update_refreshed(page)
+    local open = page.chosen_key
+    if open and not page.gathered[open] then page.gathered[open] = page.collected[open] end
+    page.collected, page.gathered, page.refreshing = page.gathered, nil, false
+end
+
 function write_next_chain(page)
     local index, query = (page.chain_index or 0) + 1, page.query
     if index > #query.chains then
-        page.answered = true
+        if page.refreshing then update_refreshed(page) end
+        page.answered, page.list_heard = true, GetTime()
+        if page.list_sent and addon.write_pulse_measure then addon.write_pulse_measure("list", page.list_heard - page.list_sent) end
         return update_results(page)
     end
     page.chain_index = index
@@ -279,6 +288,7 @@ end
 local function render_search(page, text)
     page.search_text = text or page.input:GetText() or ""
     page.query, page.engine_sent, page.answered, page.collected, page.chain_index = read_query(page), false, false, {}, 0
+    page.refreshing, page.gathered, page.list_sent = false, nil, GetTime()
     update_purchase_reset(page)
     page.chosen, page.chosen_key, page.offers, page.line = nil, nil, {}, nil
     page.none:SetText(VGA.TEXTS.searching)
@@ -327,8 +337,9 @@ end
 
 local function write_collected(page)
     page.collected = page.collected or {}
+    local into = page.refreshing and page.gathered or page.collected
     for _, result in ipairs(C_AuctionHouse.GetBrowseResults and C_AuctionHouse.GetBrowseResults() or {}) do
-        page.collected[read_key_text(result.itemKey)] = result
+        into[read_key_text(result.itemKey)] = result
     end
 end
 
@@ -523,6 +534,7 @@ local function render_open(fold)
         return update_results(page)
     end
     page.chosen, page.chosen_key, page.offers, page.loading = row, read_key_text(row.key), {}, true
+    page.offers_sent = GetTime()
     check_commodity(page)
     update_results(page)
     addon.write_offers_query(row)
@@ -636,7 +648,9 @@ local function update_offers_heard(commodity)
     local page = buy_page
     if not (page and page.chosen) or check_commodity(page) ~= commodity then return end
     page.offers = commodity and addon.read_commodity_lines(page.chosen.known.itemID) or addon.read_item_lines(page.chosen.key)
-    page.loading, page.more_asked = false, false
+    local awaited = page.offers_sent and (page.offers_heard or 0) < page.offers_sent
+    page.loading, page.more_asked, page.offers_heard = false, false, GetTime()
+    if awaited and addon.write_pulse_measure then addon.write_pulse_measure("item", page.offers_heard - page.offers_sent) end
     if commodity then update_quantity_cut(page) else update_item_quote(page) end
     update_results(page)
 end
@@ -660,6 +674,23 @@ local function update_item_next(page)
     return true
 end
 
+local function check_sold_out(page, quantity)
+    local result = page.collected and page.collected[page.chosen_key]
+    if not result then return false end
+    local offered = 0
+    for _, line in ipairs(page.offers or {}) do offered = offered + (line.quantity or 0) end
+    result.totalQuantity = math.max(result.totalQuantity or 0, offered) - quantity
+    if result.totalQuantity > 0 then return false end
+    page.collected[page.chosen_key] = nil
+    return true
+end
+
+local function render_sold_out(page)
+    VGA.Toast.render({ head = VGA.TEXTS.auctions, line = page.done, picture = page.chosen.known.iconFileID or 134400, kind = "other" })
+    page.chosen, page.chosen_key, page.offers, page.loading, page.done = nil, nil, {}, false, nil
+    update_results(page)
+end
+
 local function update_bought()
     local page = buy_page
     if not (page and page.chosen and page.bought) then return end
@@ -667,8 +698,29 @@ local function update_bought()
     local bought = page.bought
     page.done = string.format(VGA.TEXTS.bought_line, bought.quantity, page.chosen.known.itemName or "", VGA.Money.read_text(bought.price))
     page.bought, page.line, page.wanted, page.quantity, page.taken, page.spent = nil, nil, nil, 1, 0, 0
+    if check_sold_out(page, bought.quantity) then return render_sold_out(page) end
     addon.write_offers_query(page.chosen)
     update_results(page)
+end
+
+local function check_pulse_due(sent, heard, gap, now)
+    if sent and (not heard or heard < sent) then return now - sent >= PULSE_UNANSWERED end
+    return now - (heard or 0) >= gap
+end
+
+local function write_list_pulse(page, now)
+    page.refreshing, page.gathered, page.chain_index, page.list_sent = true, {}, 0, now
+    write_next_chain(page)
+end
+
+function addon.update_buy_pulse(now)
+    local page = buy_page
+    if not (page and page:IsVisible() and page.query) or page.asking or page.confirming or page.bought then return end
+    if page.chosen and not page.loading and check_pulse_due(page.offers_sent, page.offers_heard, PULSE_ITEM, now) then
+        page.offers_sent = now
+        addon.write_offers_query(page.chosen)
+    end
+    if page.answered and check_pulse_due(page.list_sent, page.list_heard, PULSE_LIST, now) then write_list_pulse(page, now) end
 end
 
 local function update_failed()

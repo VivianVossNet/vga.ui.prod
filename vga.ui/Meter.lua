@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's damage meter as the accepted draft draws variant A (manual/view/vga-meter.html, K0721): one widget in the quest tracker's look - its ground, its gold corner, LibVGA's widget head (VGA.Frame.create, K0791) with the mark, the chosen type in the tracker's gold and at the right the fight with its time -, beneath it a row per player as a bar in the class's colour, the raid cell's gradient darkened to 55 and 45 per cent, rank, name, amount and, quieter, the second figure; the own row with the gold edge at the left and its rank in gold; alone, the player's own spells beneath the own row; more players than rows, the own row added with its real rank behind a dotted line, the wheel scrolling, a foot naming how many and the total. The figures come from the game's own meter, C_DamageMeter: plain they are written short - whole below 10 000, three places with k or M above -, secret in an instance's fight they are handed to the game as they come. It can be switched off whole, at the head of its page (K0734). No menu of its own: the head's words and the gold corner open the meter's page of the one settings dialog - type and fight as pop-up menus, rows, the second figure, what it does out of combat, its widget row, and »Alle Kämpfe löschen …«. It starts in the screen's top left corner, 8 draft pixels from the top and from the left, at the small size until another is chosen (K0732). The game's own meter window is hidden and kept hidden whenever the game shows it again; its data still come (K0722). Its settings rows with a popup are LibVGA's (VGA.Row.create_popup, K0872). It is 260 draft pixels wide, 40 more than first, so long spell names stand clear of the figures; one still too long ends in »…« (K1107).
+-- Scope: vga.ui's damage meter as the accepted draft draws variant A (manual/view/vga-meter.html, K0721): one widget in the quest tracker's look - its ground, its gold corner, LibVGA's widget head (VGA.Frame.create, K0791) with the mark, the chosen type in the tracker's gold and at the right the fight with its time -, beneath it a row per player as a bar in the class's colour, the raid cell's gradient darkened to 55 and 45 per cent, rank, name, amount and, quieter, the second figure; the own row with the gold edge at the left and its rank in gold; alone, the player's own spells beneath the own row; a pet as a row of its own beneath its owner, in the spell row's look with the game's pet picture, its name and the sum of its damage, the owner's row keeping the game's sum (K1356, Meterpets.lua) - alone, among the own spells by the height of its damage (K1358); more players than rows, the own row added with its real rank behind a dotted line, the wheel scrolling, a foot naming how many and the total. The figures come from the game's own meter, C_DamageMeter: plain they are written short - whole below 10 000, three places with k or M above -, secret in an instance's fight they are handed to the game as they come. It can be switched off whole, at the head of its page (K0734). No menu of its own: the head's words and the gold corner open the meter's page of the one settings dialog - type and fight as pop-up menus, rows, the second figure, what it does out of combat, its widget row, and »Alle Kämpfe löschen …«. It starts in the screen's top left corner, 8 draft pixels from the top and from the left, at the small size until another is chosen (K0732). The game's own meter window is hidden and kept hidden whenever the game shows it again; its data still come (K0722). Its settings rows with a popup are LibVGA's (VGA.Row.create_popup, K0872). It is 260 draft pixels wide, 40 more than first, so long spell names stand clear of the figures; one still too long ends in »…« (K1107).
 
--- {K1163} {K1160} {K1159} {K1147} {K1146} {K1133} {K1129} {K1107} {K0872} {K0829} {K0817} {K0799} {K0791} {K0789} {K0721} {K0722} {K0732} {K0734}
+-- {K1358} {K1356} {K1163} {K1160} {K1159} {K1147} {K1146} {K1133} {K1129} {K1107} {K0872} {K0829} {K0817} {K0799} {K0791} {K0789} {K0721} {K0722} {K0732} {K0734}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -28,6 +28,7 @@ local ROWS_LEAST, ROWS_MOST = 3, 15
 local BAR_LEFT, BAR_RIGHT = 0.55, 0.45
 local SPELL_LEFT, SPELL_RIGHT = 0.38, 0.30
 local FAINT = 0.5
+local PET_PICTURE = "Interface\\Icons\\Ability_Hunter_BeastCall"
 local REFRESH = 0.5
 local GOLD_RANK = VGA.COLOURS.gold_text
 local SECOND_INK = { 0.839, 0.824, 0.792 }
@@ -221,9 +222,9 @@ local function update_spell_row(row, spell, board, colour)
     VGA.Bar.update(row.bar, { shade = { colour = colour, left = SPELL_LEFT, right = SPELL_RIGHT } })
     row.rank:Hide()
     row.edge:Hide()
-    row.icon:SetTexture(C_Spell.GetSpellTexture(spell.spellID))
+    row.icon:SetTexture(spell.picture or C_Spell.GetSpellTexture(spell.spellID))
     row.icon:Show()
-    row.name:SetText(C_Spell.GetSpellName(spell.spellID) or "")
+    row.name:SetText(spell.name or C_Spell.GetSpellName(spell.spellID) or "")
     update_row_values(row, spell, board)
 end
 
@@ -243,10 +244,10 @@ local function read_board()
     return board
 end
 
-local function read_spells(board)
-    if board.secret or #board.sources ~= 1 or board.own ~= 1 then return {} end
+local function read_source_spells(board, entry)
+    local guid = entry.isLocalPlayer and UnitGUID and UnitGUID("player") or entry.sourceGUID
+    if board.secret or guid == nil or check_secret(guid) then return {} end
     local kind = read_type_number(read_type_entry())
-    local guid = UnitGUID and UnitGUID("player")
     local found
     if board.held then
         found = C_DamageMeter.GetCombatSessionSourceFromID(board.held.sessionID, kind, guid)
@@ -268,15 +269,31 @@ local function read_next_row(laid)
     return read_row(laid.shown)
 end
 
-local function update_spell_rows(laid, board, wanted)
-    local spells, first = read_spells(board), board.sources[1]
-    if #spells == 0 then return end
-    local colour, own = read_class_colour(first.classFilename), { most = first.totalAmount, total = first.totalAmount }
-    for index = 1, math.min(#spells, wanted - 1) do
+local function update_under_rows(laid, entry, parts, most)
+    local colour, own = read_class_colour(entry.classFilename), { most = entry.totalAmount, total = entry.totalAmount }
+    for index = 1, math.min(#parts, most) do
         local row = read_next_row(laid)
-        update_spell_row(row, spells[index], own, colour)
+        update_spell_row(row, parts[index], own, colour)
         update_placed(laid, row, row:GetHeight())
     end
+end
+
+local function check_alone(board)
+    return #board.sources == 1 and board.own == 1
+end
+
+local function update_pet_rows(laid, board, entry)
+    local spells = read_source_spells(board, entry)
+    local pets, rest = addon.read_meter_pets(spells)
+    for _, pet in ipairs(pets) do pet.picture = PET_PICTURE end
+    if not check_alone(board) then return update_under_rows(laid, entry, pets, #pets) end
+    board.own_parts = addon.read_meter_ranked(pets, rest)
+    addon.write_meter_measure(spells)
+end
+
+local function update_spell_rows(laid, board, wanted)
+    if not check_alone(board) then return end
+    update_under_rows(laid, board.sources[1], board.own_parts or {}, wanted - 1)
 end
 
 local function update_own_pinned(laid, board, wanted)
@@ -299,6 +316,7 @@ local function update_list_rows(board)
         local row = read_next_row(laid)
         update_source_row(row, sources[index], index, board)
         update_placed(laid, row, row:GetHeight())
+        update_pet_rows(laid, board, sources[index])
     end
     update_spell_rows(laid, board, wanted)
     update_own_pinned(laid, board, wanted)

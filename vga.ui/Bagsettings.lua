@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: The settings' tab »Taschen«: where the fixed items stand, »Rechts unten« or »Links oben«, moved here from Komfort (K1272); the bags' size - small, normal, large -, and the order the bags show their items in: as they lie - the game's own places, the default -; by value, rising or falling, a stack counted at what it sells for; or by type, the type worth most in all first, within it the dearest first; the empty slots always last when sorted. The loot's moment after a quick loot, 0, 1 or 2 seconds, one by default (K0906). Only the view is sorted; no item is moved in the bags. Whatever the order, the fixed items stand at its end, after the empty slots - or, chosen on the page Komfort, at its start (the setting bag_pins_place) -: the player's own pins first, in the order pinned (VGA.Account's store bag_pins, by item number), then the tools of the professions as Forever knows them (measured, K0898), the hearthstone the very last - mirrored at the start, the hearthstone the very first. The hearthstone and the tools are always fixed; the player adds or removes only items of their own (addon.write_bag_pin).
+-- Scope: The settings' tab »Taschen«: where the fixed items stand, »Rechts unten« or »Links oben«, moved here from Komfort (K1272); the bags' size - small, normal, large -, and the order the bags show their items in: as they lie - the game's own places, the default -; by value, rising or falling, a stack counted at what it sells for; or by type, the type worth most in all first, within it the dearest first; the empty slots always last when sorted. For a class with several roles, the role the item rating weighs by (Rating.lua, K1347) - »Rolle für die Bewertung«, the class's roles as a choice, the first the default. The loot's moment after a quick loot, 0, 1 or 2 seconds, one by default (K0906). Only the view is sorted; no item is moved in the bags. Whatever the order, the fixed items stand at its end, after the empty slots - or, chosen on the page Komfort, at its start (the setting bag_pins_place) -: the player's own pins first, in the order pinned (VGA.Account's store bag_pins, by item number), then the tools of the professions as Forever knows them (measured, K0898), the hearthstone the very last - mirrored at the start, the hearthstone the very first. The hearthstone and the tools are always fixed; the player adds or removes only items of their own (addon.write_bag_pin).
 
--- {K1272} {K1195} {K1159} {K1132} {K1129} {K0906} {K0898} {K0414} {K0415}
+-- {K1347} {K1272} {K1195} {K1159} {K1132} {K1129} {K0906} {K0898} {K0414} {K0415}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -148,6 +148,19 @@ local function write_pins_place(_, index)
     VGA.Settings.write("bag_pins_place", index == 2 and "start" or nil)
 end
 
+local ROLE_WORDS = { ranged = "role_ranged", melee_strength = "role_melee", melee_agility = "role_melee", caster = "role_caster", healer = "role_healer", tank = "role_tank" }
+
+local function write_role(_, index)
+    addon.write_rating_role(index)
+end
+
+local function create_role_row(page)
+    local roles, labels = addon.read_rating_roles(), {}
+    if #roles < 2 then return nil end
+    for index, role in ipairs(roles) do labels[index] = VGA.TEXTS[ROLE_WORDS[role]] end
+    return VGA.Row.create(page, { label = VGA.TEXTS.rating_role, control = VGA.Choice, plan = { labels = labels, chosen = read_place(roles, addon.read_rating_role()), on_choose = write_role } })
+end
+
 function addon.create_bags_page(page)
     local texts = VGA.TEXTS
     local _, size = VGA.Scale.read_size_step("bags")
@@ -159,4 +172,5 @@ function addon.create_bags_page(page)
         VGA.Row.create(page, { label = texts.sorting, control = VGA.Choice, plan = { labels = { texts.as_laid, texts.value_up, texts.value_down, texts.by_kind }, chosen = read_place(ORDERS, addon.read_bag_order()), on_choose = write_order } }),
         VGA.Row.create(page, { label = texts.bag_pins_place, control = VGA.Choice, plan = { labels = { texts.bag_pins_end, texts.bag_pins_start }, chosen = VGA.Settings.read("bag_pins_place") == "start" and 2 or 1, on_choose = write_pins_place } }),
     }
+    page.rows[#page.rows + 1] = create_role_row(page)
 end

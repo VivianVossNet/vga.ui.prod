@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's icon button, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Bildknopf«, K0775) after the dialog's head buttons (vga-template.css .vt-x, vga-loot.html Pin): a button showing one picture, in one of two kinds - »head«, a small rounded metal face in a black ring with a light along its top, the picture centred at seven tenths of its size, its hit area four pixels larger than it on every side (K0773), as the dialog's close, pin and further head buttons wear it; »bare«, the picture alone filling the button in a quiet or given tint, as the auction search's star, the quest pin, the minimap's calendar and letter and the page switch's arrows wear it. A button the game must protect is made with the template and name its user gives. Its user names the picture, what a click does and what hovering shows, and lays it with its size (K0792).
+-- Scope: LibVGA's icon button, as the accepted catalogue draws it (manual/view/vga-catalogue.html »Bildknopf«, K0775) after the dialog's head buttons (vga-template.css .vt-x, vga-loot.html Pin): a button showing one picture, in one of two kinds - »head«, a small rounded metal face in a black ring with a light along its top, the picture centred at seven tenths of its size, its hit area four pixels larger than it on every side (K0773), as the dialog's close, pin and further head buttons wear it; »bare«, the picture alone filling the button in a quiet or given tint, as the auction search's star, the quest pin, the minimap's calendar and letter and the page switch's arrows wear it. A button the game must protect is made with the template and name its user gives. Its user names the picture, what a click does and what hovering shows, and lays it with its size (K0792). Its click area may reach beyond the picture, across and up, where its plan says so (reach, K1349).
 
--- {K1198} {K1128} {K1125} {K0792} {K0773} {K0775}
+-- {K1349} {K1198} {K1128} {K1125} {K0792} {K0773} {K0775}
 
 local VGA = LibVGA
 VGA.IconButton = {}
@@ -17,6 +17,7 @@ VGA.IconButton.PLAN = {
     { "on_enter", "function" },
     { "on_leave", "function" },
     { "size", "number" },
+    { "reach", "table" },
 }
 local colours = VGA.COLOURS
 local HIT = 4
@@ -70,5 +71,7 @@ function VGA.IconButton.update(button, plan)
     local size = button.vga_iconbutton.plan.size
     if not size then return end
     button:SetSize(size, size)
+    local reach = button.vga_iconbutton.plan.reach
+    if reach then button:SetHitRectInsets(-reach[1], -reach[1], -reach[2], -reach[2]) end
     if button.kind == "head" then update_head(button, size) end
 end

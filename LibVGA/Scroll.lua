@@ -1,13 +1,12 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's scrolling body, first built for the quest tracker (K0548) and lifted here as an element of its own (K0631): a scroll frame with its content, scrolled by the mouse wheel and by dragging a slender bar at the right in the way of macOS - a rounded thumb, white at a third of full strength, its length the share of the content in view, with no track behind it, shown only while the content is longer than the room, always the topmost layer, above every row and its ring (K0648); whoever uses it sets its room and the content's length, and may hear of every scroll (body.on_scroll). The list element (LibVGA/List.lua) brings it with it.
+-- Scope: LibVGA's scrolling body, first built for the quest tracker (K0548) and lifted here as an element of its own (K0631): a scroll frame with its content, scrolled by the mouse wheel and by dragging a slender bar at the right in the way of macOS - a rounded thumb, opaque in the grey that white at a third of full strength gave on a dark ground, so nothing beneath it shines through - a chosen row's gold ring had crossed it, though the thumb lay on top (K1354) -, its length the share of the content in view, with no track behind it, shown only while the content is longer than the room, always the topmost layer, above every row and its ring (K0648); whoever uses it sets its room and the content's length, and may hear of every scroll (body.on_scroll). The list element (LibVGA/List.lua) brings it with it.
 
--- {K1198} {K1136} {K0548} {K0631} {K0648}
+-- {K1354} {K1198} {K1136} {K0548} {K0631} {K0648}
 
 local VGA = LibVGA
 VGA.Scroll = {}
 local THUMB = 4
-local THUMB_ALPHA = 0.35
 local INSET = 3
 local WHEEL = 40
 local THUMB_SHORTEST = 24
@@ -31,7 +30,7 @@ local function update_thumb(body)
     body.thumb:SetSize(width, size)
     body.thumb:ClearAllPoints()
     body.thumb:SetPoint("TOPRIGHT", body, "TOPRIGHT", -inset, -inset - travel)
-    VGA.Surface.update(body.thumb.face, { inset = 0, radius = width / 2, top = { 1, 1, 1 }, bottom = { 1, 1, 1 }, alpha = THUMB_ALPHA })
+    VGA.Surface.update(body.thumb.face, { inset = 0, radius = width / 2, top = VGA.COLOURS.thumb, bottom = VGA.COLOURS.thumb, alpha = 1 })
 end
 
 local function update_scrolled(body, offset)
