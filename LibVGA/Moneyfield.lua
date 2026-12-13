@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's money field as the accepted draft draws .input.money (manual/view/vga-auctions.html, K0632): one dark rounded field with a fine line, inside it gold, silver and copper to type, each figure followed by its coin as LibVGA's money shows them, each part as wide as its digits need; read back as copper.
+-- Scope: LibVGA's money field as the accepted draft draws .input.money (manual/view/vga-auctions.html, K0632): one dark rounded field with a fine line, inside it gold, silver and copper to type, each figure followed by its coin as LibVGA's money shows them, each part as wide as its digits need; read back as copper. Its three parts are its stops in LibVGA's tab order, gold, silver, copper, named when it is made (K1381, K1382).
 
--- {K1198} {K1146} {K0789} {K0632}
+-- {K1382} {K1381} {K1198} {K1146} {K0789} {K0632}
 
 local VGA = LibVGA
 VGA.MoneyField = {}
@@ -36,6 +36,7 @@ function VGA.MoneyField.create(parent, plan)
         part:SetScript("OnTextChanged", render_changed)
         field.parts[index] = part
     end
+    VGA.TabOrder.update(field, { stops = field.parts })
     return field
 end
 

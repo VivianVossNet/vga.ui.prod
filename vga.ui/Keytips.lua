@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the tooltip of a key of our own, as the game's own action keys show it (K0726): the pet bar's keys the pet action, the stance bar's keys the form, both by the game's own tooltip lines (SetPetAction, SetShapeshift), the page switch's arrows a line of ours; placed at the pointer by VGA.PointerTip as every key's tooltip is (K1166), and gone when the pointer leaves.
+-- Scope: the tooltip of a key of our own, as the game's own action keys show it (K0726): the pet bar's keys the pet action, the stance bar's keys the form, both by the game's own tooltip lines (SetPetAction, SetShapeshift), the page switch's arrows a line of ours; placed at the pointer by VGA.PointerTip as every key's tooltip is (K1166), and gone when the pointer leaves. A key naming a hint (key.tip_hint) ends its tooltip with the bags' quiet line (addon.update_tip_hint): the totem bar's Shift+click (K1384).
 
--- {K1166} {K0726}
+-- {K1384} {K1166} {K0726}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -14,6 +14,7 @@ local function render_key_tip(key)
     else
         GameTooltip:SetText(key.tip_text or "", 1, 1, 1)
     end
+    if key.tip_hint then addon.update_tip_hint(GameTooltip, key.tip_hint) end
     GameTooltip:Show()
 end
 

@@ -79,7 +79,7 @@ end
 local function update_slot(button, bag, slot)
     local found = C_Container.GetContainerItemInfo(bag, slot)
     local new = check_fresh(bag, slot, found)
-    VGA.ContainerSlot.update(button, { bag = bag, slot = slot, new = new or false, dim = not check_match(bag, slot, found), upgrade = found ~= nil and addon.check_item_upgrade(found.hyperlink) or false, pinned = addon.check_bag_pinned(found) or false })
+    VGA.ContainerSlot.update(button, { bag = bag, slot = slot, new = new or false, dim = not check_match(bag, slot, found), upgrade = found ~= nil and addon.check_item_upgrade(found.hyperlink) or false, pinned = addon.check_bag_pinned(found) or false, empty = false })
     button.vga_new = new
     button.vga_at = new and VGA.Settings.read_store("bag_fresh")[bag .. ":" .. slot].at or nil
     return found ~= nil

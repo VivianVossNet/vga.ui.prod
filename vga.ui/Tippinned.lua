@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the blue badge »Angepinnt« in an item's tooltip, as the accepted draft draws place C (manual/view/vga-tooltip-pinned.html, K0900): for every item that stands fixed at the end of the bags - the hearthstone, the tools, the player's own pins (addon.check_bag_pinned, K0898) - LibVGA's chip as a label without a sign, blue, at the right beneath the game's lines and a hairline, above vga.auctions' accordions, a layer of LibVGA's tooltip foot (VGA.TooltipBlock.update_foot); in every tooltip that shows an item, the fixed window excepted, which carries its own accordions. Beneath everything, the foot's lowest layer, a small quiet line tells how to pin, for an item in the bags alone, where the click works: »Alt + Rechtsklick: anpinnen«, »… lösen« for the player's own pins, »Immer angepinnt« for the hearthstone and the tools, which cannot be loosened (K0902). While the auction house is open, an item of the bags it takes reads »Rechtsklick: in Verkaufen wählen« on a line of its own above the pinning hint, so the foot stays within the tooltip's width, every hint left-aligned, the right-click choosing it on Verkaufen (addon.check_bag_sellable, K1221 function 7); never while the house is closed. The badge and the hint name the width they need to LibVGA's tooltip block, which makes the tooltip as wide as its longest text (K1277).
+-- Scope: the blue badge »Angepinnt« in an item's tooltip, as the accepted draft draws place C (manual/view/vga-tooltip-pinned.html, K0900): for every item that stands fixed at the end of the bags - the hearthstone, the tools, the player's own pins (addon.check_bag_pinned, K0898) - LibVGA's chip as a label without a sign, blue, at the right beneath the game's lines and a hairline, above vga.auctions' accordions, a layer of LibVGA's tooltip foot (VGA.TooltipBlock.update_foot); in every tooltip that shows an item, the fixed window excepted, which carries its own accordions. Beneath everything, the foot's lowest layer, a small quiet line tells how to pin, for an item in the bags alone, where the click works: »Alt + Rechtsklick: anpinnen«, »… lösen« for the player's own pins, »Immer angepinnt« for the hearthstone and the tools, which cannot be loosened (K0902). While the auction house is open, an item of the bags it takes reads »Rechtsklick: in Verkaufen wählen« on a line of its own above the pinning hint, so the foot stays within the tooltip's width, every hint left-aligned, the right-click choosing it on Verkaufen (addon.check_bag_sellable, K1221 function 7); never while the house is closed. The badge and the hint name the width they need to LibVGA's tooltip block, which makes the tooltip as wide as its longest text (K1277). The quiet line is laid by addon.update_tip_hint(tip, words), which a key's tooltip uses too - the totem bar's Shift+click line (K1384).
 
--- {K1277} {K1151} {K0904} {K0902} {K0900} {K0898} {K0888} {K0780}
+-- {K1384} {K1277} {K1151} {K0904} {K0902} {K0900} {K0898} {K0888} {K0780}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -56,14 +56,18 @@ local function update_hint_laid(tip)
     return height or 0
 end
 
+function addon.update_tip_hint(tip, words)
+    hints[tip] = hints[tip] or create_hint(tip)
+    local hint = hints[tip]
+    hint.text:SetText(words)
+    hint.frame:Show()
+    VGA.TooltipBlock.update_foot(tip, { rank = HINT_RANK, height = update_hint_laid(tip), lay = update_hint_laid, frame = hint.frame, width = read_width(VGA.Text.read_width(hint.text)) })
+end
+
 local function update_hint(tip, item)
     local owner, bag = read_bag_owner(tip)
     if not owner then return end
-    hints[tip] = hints[tip] or create_hint(tip)
-    local hint = hints[tip]
-    hint.text:SetText(read_hint(item, owner, bag))
-    hint.frame:Show()
-    VGA.TooltipBlock.update_foot(tip, { rank = HINT_RANK, height = update_hint_laid(tip), lay = update_hint_laid, frame = hint.frame, width = read_width(VGA.Text.read_width(hint.text)) })
+    addon.update_tip_hint(tip, read_hint(item, owner, bag))
 end
 
 function addon.read_tip_hint(tip)

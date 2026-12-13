@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's bank, as the accepted draft A draws it (manual/view/vga-bank.html, K0894): LibVGA's window with pages (VGA.Window.create_paged), in its sidebar every tab of the character's bank the player has bought, under its own name, and, while another can be bought - fewer bought than the most, as Forever's own bank decides (Camelot BankFrame, FetchNumPurchasedBankTabs against FetchMaxNumBankTabs), never C_Bank.CanPurchaseBankTab, which Forever's bank does not ask (K1325) -, »Reiter kaufen«; a tab's page its slots eight to a row and six high, as the game's bank lays a tab of 48, each LibVGA's container slot - the game's own item button in a holder carrying the tab's number, so taking, dropping, moving, splitting, a right click and the tooltip are the game's own (VGA.ContainerSlot.create, K0893) -, beneath them »Reagenzien einlagern«, which deposits as the game's own button does (C_Bank.AutoDepositItemsIntoBank); the page »Reiter kaufen« names the next tab, »Reiter 2 von 9«, and the game's own words for it, its cost in our coins and the gold »Kaufen«, off while the gold does not reach; the tab's row and the strip of cost and »Kaufen« each sized before the page lays them, as a frame never sized draws nothing it holds (K1327), within the width the window with pages gives its content, the game's words breaking over up to four lines, cost and »Kaufen« in the page's lower right corner, their foot on the foot of a tab page's content (K1330), the window never lower than the page needs, so in a bank without a tab they never run over the gold beneath (K1338), and a bank without a tab as high as one with its first tab of 48 slots, measured on Forever (K0891), so the window does not grow when the first tab is bought (K1342); »Kaufen« is LibVGA's button made of the game's own template for addons (BankPanelPurchaseButtonScriptTemplate, its attribute overrideBankType the character's bank), whose click shows the game's own question to buy: Forever keeps C_Bank.PurchaseBankTab for its own code and blocks an addon's call, so the confirm dialog of K0897 is gone (K1197); a bought tab is renamed from a cog, LibVGA's head button right of its page's heading, or a right click on it in the sidebar: LibVGA's confirm dialog with one field, the game's words for the name above it, Enter or the gold »Speichern« renaming through C_Bank.UpdateBankTabSettings with its icon and deposit flags as the game holds them, as Mainline's tab settings call it - Forever's own bank offers no renaming (K1328); a character without a tab opens on »Reiter kaufen«, never on an empty tab; once bought, the window turns to the new tab and »Reiter kaufen« offers the next or goes; the player's gold in the status line. Only what Forever offers is built, as measured (K0895): the character's bank, its tabs, their buying and the deposit; Forever offers no warband bank and no moving of gold into the character's. On a client without bank tabs the one page shows the old bank and its bag places under »Taschenplätze« (K0850). The game's bank window is veiled, never hidden, so the visit stays open; closing ours ends it through the game's close (K0835, K0890). Its tabs' slots are laid by LibVGA's slot page (VGA.SlotPage.create), which the bank kept from the last visit lays too; addon.read_bank_pages names the pages there are, each with its title and container, for that keeping (K1017).
+-- Scope: vga.ui's bank, as the accepted draft A draws it (manual/view/vga-bank.html, K0894): LibVGA's window with pages (VGA.Window.create_paged), in its sidebar every tab of the character's bank the player has bought, under its own name, and, while another can be bought - fewer bought than the most, as Forever's own bank decides (Camelot BankFrame, FetchNumPurchasedBankTabs against FetchMaxNumBankTabs), never C_Bank.CanPurchaseBankTab, which Forever's bank does not ask (K1325) -, »Reiter kaufen«; a tab's page its slots eight to a row and six high, as the game's bank lays a tab of 48, each LibVGA's container slot - the game's own item button in a holder carrying the tab's number, so taking, dropping, moving, splitting, a right click and the tooltip are the game's own (VGA.ContainerSlot.create, K0893) -, beneath them »Reagenzien einlagern«, which deposits as the game's own button does (C_Bank.AutoDepositItemsIntoBank); the page »Reiter kaufen« names the next tab, »Reiter 2 von 9«, and the game's own words for it, its cost in our coins and the gold »Kaufen«, off while the gold does not reach; the tab's row and the strip of cost and »Kaufen« each sized before the page lays them, as a frame never sized draws nothing it holds (K1327), within the width the window with pages gives its content, the game's words breaking over up to four lines, cost and »Kaufen« in the page's lower right corner, their foot on the foot of a tab page's content (K1330), the window never lower than the page needs, so in a bank without a tab they never run over the gold beneath (K1338), and a bank without a tab as high as one with its first tab of 48 slots, measured on Forever (K0891), so the window does not grow when the first tab is bought (K1342); »Kaufen« is LibVGA's button made of the game's own template for addons (BankPanelPurchaseButtonScriptTemplate, its attribute overrideBankType the character's bank), whose click shows the game's own question to buy: Forever keeps C_Bank.PurchaseBankTab for its own code and blocks an addon's call, so the confirm dialog of K0897 is gone (K1197); a bought tab is renamed from a cog, LibVGA's head button right of its page's heading, or a right click on it in the sidebar: LibVGA's confirm dialog with one field, the game's words for the name above it, Enter or the gold »Speichern« renaming through C_Bank.UpdateBankTabSettings with its icon and deposit flags as the game holds them, as Mainline's tab settings call it - Forever's own bank offers no renaming (K1328); a character without a tab opens on »Reiter kaufen«, never on an empty tab; once bought, the window turns to the new tab and »Reiter kaufen« offers the next or goes; the player's gold in the status line. In Forever a bought tab from the second on is a bag place of the bank (C_Bank.ShouldUsePlayerBagsInBank, Forever's own bank, read): its page carries above its slots LibVGA's container slot - the game's own item button - for the bank's bag slot (Enum.BagIndex.Characterbanktab, the tab's number), which takes and gives a bag by the game's own call as Forever's bank does, beside it while no bag lies there the hint »Leg eine Tasche in das neue Fach. Ihre Plätze erscheinen dann hier.«; with a bag its page shows the bag's slots and its sidebar entry the bag's name where the player has set none - a name the player set always wins (K1380); taking out a full bag and laying a larger one on a smaller are the game's to allow or refuse, measured before anything of ours is added; the window is as high as its tallest bought tab (K1378). The bag place is shown and sized to a slot by the bank, as the game's template starts hidden, a faint bag in it while empty; the hint wraps within its column; the tab page is laid by the width the window gives its content; »Reagenzien einlagern« stands fixed in the lower right corner of every tab page, where it stands on the first tab, by a second grid as wide as the page, the pages laid again once the content height is known (K1379). A tab the game counts as bought stands in the sidebar even before it has a name or its slots, and its page fills when the game fills its container, as Forever's own bank does on BAG_UPDATE for its chosen tab (K1377). Only what Forever offers is built, as measured (K0895): the character's bank, its tabs, their buying and the deposit; Forever offers no warband bank and no moving of gold into the character's. On a client without bank tabs the one page shows the old bank and its bag places under »Taschenplätze« (K0850). The game's bank window is veiled, never hidden, so the visit stays open; closing ours ends it through the game's close (K0835, K0890). Its tabs' slots are laid by LibVGA's slot page (VGA.SlotPage.create), which the bank kept from the last visit lays too; addon.read_bank_pages names the pages there are, each with its title and container, for that keeping (K1017).
 
--- {K1342} {K1338} {K1330} {K1328} {K1327} {K1325} {K1198} {K1197} {K1163} {K1154} {K1146} {K1142} {K1139} {K1138} {K1136} {K1017} {K0897} {K0896} {K0895} {K0894} {K0893} {K0891} {K0890} {K0873} {K0860} {K0850} {K0838} {K0836} {K0835} {K0830} {K0831} {K0832}
+-- {K1380} {K1379} {K1378} {K1377} {K1342} {K1338} {K1330} {K1328} {K1327} {K1325} {K1198} {K1197} {K1163} {K1154} {K1146} {K1142} {K1139} {K1138} {K1136} {K1017} {K0897} {K0896} {K0895} {K0894} {K0893} {K0891} {K0890} {K0873} {K0860} {K0850} {K0838} {K0836} {K0835} {K0830} {K0831} {K0832}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -10,6 +10,7 @@ local colours = VGA.COLOURS
 local CELL = 36
 local COLUMNS = 8
 local GAP = 6
+local ROW_GAP = 10
 local BANK = -1
 local BANK_BAGS = 7
 local TABS = 9
@@ -31,6 +32,16 @@ local function read_tab_bag(index)
     return Enum.BagIndex["CharacterBankTab_" .. index]
 end
 
+local function check_bag_place(index)
+    return index > 1 and C_Bank.ShouldUsePlayerBagsInBank and C_Bank.ShouldUsePlayerBagsInBank() and Enum.BagIndex.Characterbanktab ~= nil or false
+end
+
+local function read_bag_name(index)
+    if not check_bag_place(index) then return nil end
+    local bag = C_Container.GetContainerItemInfo(Enum.BagIndex.Characterbanktab, index)
+    return bag and bag.itemName or nil
+end
+
 local function read_tab_data(bag)
     for _, tab in ipairs(C_Bank.FetchPurchasedBankTabData and C_Bank.FetchPurchasedBankTabData(read_kind()) or {}) do
         if tab.ID == bag then return tab end
@@ -43,7 +54,7 @@ local function read_bought_tabs()
     for index = 1, TABS do
         local bag = read_tab_bag(index)
         for _, tab in ipairs(tabs) do
-            if bag and tab.ID == bag then named[index] = tab.name ~= "" and tab.name or nil end
+            if bag and tab.ID == bag then named[index] = tab.name ~= "" and tab.name or read_bag_name(index) or string.format(VGA.TEXTS.bank_tab, index) end
         end
         named[index] = named[index] or (C_Container.GetContainerNumSlots(bag or BANK) or 0) > 0 and string.format(VGA.TEXTS.bank_tab, index) or nil
     end
@@ -77,7 +88,7 @@ local function update_slots(page, bag)
     local cells = {}
     for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
         local button = read_slot(bag, slot, page.slots)
-        VGA.ContainerSlot.update(button, { bag = bag, slot = slot, new = false, dim = false, upgrade = false, pinned = false })
+        VGA.ContainerSlot.update(button, { bag = bag, slot = slot, new = false, dim = false, upgrade = false, pinned = false, empty = false })
         cells[slot] = button
     end
     VGA.SlotPage.update(page, { cells = cells })
@@ -123,13 +134,39 @@ local function update_old_page(page)
     return height
 end
 
+local function read_bag_place(page)
+    page.bag_place = page.bag_place or VGA.ContainerSlot.create(VGA.ContainerSlot.create_holder(page.bag_row, { bag = Enum.BagIndex.Characterbanktab }), { slot = page.index })
+    return page.bag_place
+end
+
+local function update_bag_row(page, width)
+    local placed = check_bag_place(page.index)
+    page.bag_row:SetShown(placed)
+    if not placed then return end
+    local place, size = read_bag_place(page), VGA.Scale.read_draft_size(CELL)
+    place:SetSize(size, size)
+    place:Show()
+    VGA.ContainerSlot.update(place, { bag = Enum.BagIndex.Characterbanktab, slot = page.index, new = false, dim = false, upgrade = false, pinned = false, empty = "TabBags" })
+    local empty = (C_Container.GetContainerNumSlots(read_tab_bag(page.index)) or 0) == 0
+    page.bag_hint:SetText(VGA.TEXTS.bank_bag_hint)
+    page.bag_hint:SetShown(empty)
+    VGA.Grid.update(page.bag_grid, { rows = { { place, page.bag_hint } }, width = width or false, start = 0 })
+    local _, height = VGA.Grid.read_size(page.bag_grid)
+    page.bag_row:SetSize(width, height or 0)
+end
+
 local function update_tab_page(page)
+    local width = window.page_width
     VGA.Safely.update("bank slots", update_slots, page, read_tab_bag(page.index))
+    VGA.Safely.update("bank bag place", update_bag_row, page, width)
     VGA.Button.update(page.deposit)
     VGA.Button.update(page.deposit, { enabled = (C_Bank.DoesBankTypeSupportAutoDeposit == nil or C_Bank.DoesBankTypeSupportAutoDeposit(read_kind())) or false })
-    VGA.Grid.update(page.grid, { rows = { { page.slots }, { page.deposit } }, width = (page:GetWidth()) or false, start = 0 })
-    local _, height = VGA.Grid.read_size(page.grid)
-    return height
+    local rows = check_bag_place(page.index) and { { page.bag_row }, { page.slots } } or { { page.slots } }
+    VGA.Grid.update(page.grid, { rows = rows, width = width or false, start = 0 })
+    local _, upper = VGA.Grid.read_size(page.grid)
+    local below, foot = (upper or 0) + VGA.Grid.read_length(ROW_GAP), page.deposit:GetHeight()
+    VGA.Grid.update(page.foot_grid, { rows = { { page.deposit } }, width = width or false, start = math.max(below, (window.content or 0) - foot) })
+    return below + foot
 end
 
 local function check_buyable(kind)
@@ -198,12 +235,30 @@ local function update_page(key)
     return update_tab_page(page)
 end
 
+local function read_laid_keys()
+    local keys = { window.tabbed and "tab1" or "bank" }
+    if window.tabbed then
+        for index in pairs(read_bought_tabs()) do keys[#keys + 1] = "tab" .. index end
+    end
+    return keys
+end
+
+local function update_pages(keys)
+    local height = 0
+    for _, key in ipairs(keys) do height = math.max(height, update_page(key) or 0) end
+    return height
+end
+
 local function update_size()
-    local main = window.tabbed and "tab1" or "bank"
-    local height = update_page(main) or 0
+    local keys = read_laid_keys()
+    local height = update_pages(keys)
     if window.tabbed and not next(read_bought_tabs()) then height = height + VGA.SlotPage.read_height(SLOTS, TAB_SLOTS) end
-    if window.tabbed and check_buyable(read_kind()) then height = math.max(height, update_page("buy") or 0) end
+    if window.tabbed and check_buyable(read_kind()) then
+        keys[#keys + 1] = "buy"
+        height = math.max(height, update_page("buy") or 0)
+    end
     window.content = height
+    update_pages(keys)
     local band = VGA.PagedWindow.read_heading_height(window) + 2 * VGA.Scale.read_size(-2)
     window:SetHeight(VGA.Window.read_frame_height(window) + band + height + VGA.Scale.read_size(0))
 end
@@ -246,7 +301,7 @@ end
 
 local function create_slots(page)
     VGA.SlotPage.create(page, SLOTS)
-    page.grid = VGA.Grid.create(page, { columns = { "auto" }, row = 0, row_gap = 10, y = "top", x = "right" })
+    page.grid = VGA.Grid.create(page, { columns = { "auto" }, row = 0, row_gap = ROW_GAP, y = "top", x = "right" })
 end
 
 local function create_old_page(page)
@@ -267,6 +322,13 @@ local function create_tab_page_maker(index)
         page.index = index
         create_slots(page)
         page.deposit = VGA.Button.create(page, { words = VGA.TEXTS.bank_deposit, kind = "plain", on_click = render_deposit })
+        page.foot_grid = VGA.Grid.create(page, { columns = { "rest" }, row = 0, y = "top", x = "right" })
+        page.bag_row = CreateFrame("Frame", nil, page)
+        page.bag_grid = VGA.Grid.create(page.bag_row, { columns = { CELL, "rest" }, gap = 12, row = CELL, y = "middle", fill = { [2] = true } })
+        page.bag_hint = VGA.Text.create(page.bag_row, { kind = "small", colour = colours.quiet })
+        page.bag_hint:SetJustifyH("LEFT")
+        page.bag_hint:SetWordWrap(true)
+        page.bag_row:Hide()
     end
 end
 
@@ -337,8 +399,15 @@ local function update_closed()
     if window and window:IsShown() then window:Hide() end
 end
 
-local HEARD = { BANKFRAME_OPENED = update_opened, BANKFRAME_CLOSED = update_closed, PLAYERBANKSLOTS_CHANGED = addon.update_bank, PLAYERBANKBAGSLOTS_CHANGED = addon.update_bank, BAG_UPDATE_DELAYED = addon.update_bank, PLAYER_MONEY = addon.update_bank, BANK_TABS_CHANGED = addon.update_bank, BANK_TAB_SETTINGS_UPDATED = addon.update_bank }
+local function update_bag_filled(bag)
+    if not (window and window.tabbed) then return end
+    for index = 1, TABS do
+        if read_tab_bag(index) == bag then return addon.update_bank() end
+    end
+end
+
+local HEARD = { BAG_UPDATE = update_bag_filled, BAG_CONTAINER_UPDATE = addon.update_bank, BANKFRAME_OPENED = update_opened, BANKFRAME_CLOSED = update_closed, PLAYERBANKSLOTS_CHANGED = addon.update_bank, PLAYERBANKBAGSLOTS_CHANGED = addon.update_bank, BAG_UPDATE_DELAYED = addon.update_bank, PLAYER_MONEY = addon.update_bank, BANK_TABS_CHANGED = addon.update_bank, BANK_TAB_SETTINGS_UPDATED = addon.update_bank }
 
 local events = CreateFrame("Frame")
-VGA.Events.update(events, { "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "PLAYERBANKBAGSLOTS_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "BANK_TABS_CHANGED", "BANK_TAB_SETTINGS_UPDATED" })
-events:SetScript("OnEvent", function(_, event) VGA.Safely.update("bank " .. event, HEARD[event]) end)
+VGA.Events.update(events, { "BAG_UPDATE", "BAG_CONTAINER_UPDATE", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "PLAYERBANKBAGSLOTS_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_MONEY", "BANK_TABS_CHANGED", "BANK_TAB_SETTINGS_UPDATED" })
+events:SetScript("OnEvent", function(_, event, first) VGA.Safely.update("bank " .. event, HEARD[event], first) end)

@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's stepper as the accepted draft draws .step (manual/view/vga-auctions.html, K0632): one dark rounded field with a fine line, minus at the left, the number in the middle, plus at the right, the signs quiet, the number in the ink; a click on a sign asks the owner for the next number. The number is a small field that looks as before but takes a click and digits: Enter or leaving it asks the owner for the step to the typed number, Escape gives back the number shown (K0884); the owner says what number a step leads to, as for the signs. It stands in a settings row as any control, measured and laid by the dialog (K0721). Where its plan names on_end it carries a jump at each end - left of the minus to the least, right of the plus to the most -, LibVGA's icon button with the flat picture of an arrow against a wall, clicked on its whole column, parted from the signs by LibVGA's upright hairline, as the preview draws B (manual/view/vga-stepper-ends.html, K1349); a click asks the owner for that end, and the stepper is two signs wider.
+-- Scope: LibVGA's stepper as the accepted draft draws .step (manual/view/vga-auctions.html, K0632): one dark rounded field with a fine line, minus at the left, the number in the middle, plus at the right, the signs quiet, the number in the ink; a click on a sign asks the owner for the next number. The number is a small field that looks as before but takes a click and digits: Enter or leaving it asks the owner for the step to the typed number, Escape gives back the number shown (K0884); the owner says what number a step leads to, as for the signs. It stands in a settings row as any control, measured and laid by the dialog (K0721). Where its plan names on_end it carries a jump at each end - left of the minus to the least, right of the plus to the most -, LibVGA's icon button with the flat picture of an arrow against a wall, clicked on its whole column, parted from the signs by LibVGA's upright hairline, as the preview draws B (manual/view/vga-stepper-ends.html, K1349); a click asks the owner for that end, and the stepper is two signs wider. Its number is its stop in LibVGA's tab order, named when it is made (K1381, K1382).
 
--- {K1349} {K1163} {K1134} {K1129} {K1128} {K1125} {K0884} {K0789} {K0632} {K0721}
+-- {K1382} {K1381} {K1349} {K1163} {K1134} {K1129} {K1128} {K1125} {K0884} {K0789} {K0632} {K0721}
 
 local VGA = LibVGA
 VGA.Stepper = {}
@@ -86,6 +86,7 @@ function VGA.Stepper.create(parent, plan)
     stepper.minus = create_sign(stepper, "−", -1)
     stepper.plus = create_sign(stepper, "+", 1)
     stepper.number = create_number(stepper)
+    VGA.TabOrder.update(stepper, { stops = { stepper.number } })
     stepper.number:SetPoint("CENTER")
     VGA.Plan.update(stepper, plan, VGA.Stepper.PLAN)
     return stepper
