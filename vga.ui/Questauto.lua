@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: quests without dialogue (K0981), a switch on the comfort page, off unless the player turns it on (VGA.Settings.read("quest_auto")): speaking with a figure, every quest it offers is taken and every quest it can take back is handed in, without the talk; the talk opens only where a choice is the player's - a reward to choose among several, a hand-in that costs gold, asked at the progress and again at the hand-in itself, since a quest may come straight to its hand-in (K1090) -, and, once the figure's quests are done, where it still offers something else, its services or its words; a figure with nothing left is closed. Shift held while speaking with it opens the talk as before for that visit, and while the talk is open nothing is done for the player. A quest the game would not let go - a full log, say - is tried once per figure and then left to the player: the talk opens with it, never closed silently (K1016). The game's gossip and quest windows stay veiled as the talk veils them. vga.ui/Gossip.lua and vga.ui/Questdialog.lua ask here first and draw the talk only where it answers no. Each quest it takes or hands in is told by the quest toasts, as every quest is (vga.ui/Questtoast.lua, K0998, K1018).
+-- Scope: quests without dialogue (K0981), a switch on the comfort page, off unless the player turns it on (VGA.Settings.read("quest_auto")): speaking with a figure, every quest it offers is taken and every quest it can take back is handed in, without the talk; the talk opens only where a choice is the player's - a reward to choose among several, a hand-in that costs gold, asked at the progress and again at the hand-in itself, since a quest may come straight to its hand-in (K1090) -, and, once the figure's quests are done, where it still offers something else, its services or its words; a figure with nothing left is closed. Shift held while speaking with it opens the talk as before for that visit, and while the talk is open nothing is done for the player. A quest the game would not let go - a full log, say - is tried once per figure and then left to the player: the talk opens with it, never closed silently (K1016). The game's gossip and quest windows stay veiled as the talk veils them. vga.ui/Gossip.lua and vga.ui/Questdialog.lua ask here first and draw the talk only where it answers no. Each quest it takes or hands in is told by the quest toasts, as every quest is (vga.ui/Questtoast.lua, K0998, K1018). A quest that may be an escort is never taken by itself: its offer stays open, to be taken on purpose (addon.check_quest_escort, K1386).
 
--- {K1159} {K1154} {K1090} {K1016} {K0998} {K0981}
+-- {K1386} {K1159} {K1154} {K1090} {K1016} {K0998} {K0981}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -79,7 +79,12 @@ function addon.update_quest_auto_greeting()
 end
 
 local function check_detail()
-    if QuestGetAutoAccept and QuestGetAutoAccept() and AcknowledgeAutoAcceptQuest then AcknowledgeAutoAcceptQuest() else AcceptQuest() end
+    if QuestGetAutoAccept and QuestGetAutoAccept() and AcknowledgeAutoAcceptQuest then
+        AcknowledgeAutoAcceptQuest()
+        return true
+    end
+    if addon.check_quest_escort(GetQuestID and GetQuestID()) then return false end
+    AcceptQuest()
     return true
 end
 

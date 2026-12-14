@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's cell dress (K0793, K1142): what makes any frame look a cell - a ground, a black line, an edge ring, each where the plan names its level - worn by the cell itself, the item row, the container slot, the action key, the game menu's keys and the split dialog's slot. It lays what stands inside the edge - a picture and a count, told the inset - and owns the marks a dressed frame may carry: the two corners of a pinned item (K0898), in LibVGA's ice blue three draft pixels in, inside the quality rim, where a rare item's blue rim had swallowed them (K1267) and the gold question mark of a quest item, made on first need, or at the making where the plan names them. The quest mark is the one mark of every dressed frame, three draft pixels from the left as the bags' slots drew it (K1144); before, the container slot built a second one of its own.
+-- Scope: LibVGA's cell dress (K0793, K1142): what makes any frame look a cell - a ground, a black line, an edge ring, each where the plan names its level - worn by the cell itself, the item row, the container slot, the action key, the game menu's keys and the split dialog's slot. It lays what stands inside the edge - a picture and a count, told the inset - and owns the marks a dressed frame may carry: the two corners of a pinned item (K0898), in LibVGA's ice blue three draft pixels in, inside the quality rim, where a rare item's blue rim had swallowed them (K1267) and the gold question mark of a quest item, made on first need, or at the making where the plan names them. The quest mark is the one mark of every dressed frame, three draft pixels from the left as the bags' slots drew it (K1144); before, the container slot built a second one of its own. A cell that stands empty for something to be laid in - the trade's free places (K1391) - shows only a fine dashed rounded line in its rim's colour, its ground, line and edge put away (plan.empty, Media/CellDashed).
 
--- {K1267} {K1198} {K1164} {K1144} {K1142} {K0898} {K0793}
+-- {K1391} {K1267} {K1198} {K1164} {K1144} {K1142} {K0898} {K0793}
 
 local VGA = LibVGA
 VGA.CellDress = {}
@@ -72,6 +72,21 @@ local function update_picture(frame, picture)
     picture:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, inset)
 end
 
+local function update_empty(frame, empty)
+    if not (empty or frame.vga_dashed) then return end
+    if not frame.vga_dashed then
+        frame.vga_dashed = frame:CreateTexture(nil, "OVERLAY", nil, 5)
+        frame.vga_dashed:SetTexture(VGA.MEDIA .. "CellDashed")
+        frame.vga_dashed:SetAllPoints(frame)
+    end
+    local colour = frame.vga_celldress.plan.colour or colours.quiet
+    frame.vga_dashed:SetVertexColor(colour[1], colour[2], colour[3], 1)
+    frame.vga_dashed:SetShown(empty)
+    if frame.vga_ground then VGA.Surface.update(frame.vga_ground, { shown = not empty }) end
+    if frame.vga_line then VGA.Surface.update(frame.vga_line, { shown = not empty }) end
+    VGA.Ring.update(frame.vga_edge, { shown = not empty })
+end
+
 local function update_count(frame, count)
     local draft = VGA.Scale.read_draft_size
     count:ClearAllPoints()
@@ -92,6 +107,7 @@ VGA.CellDress.PLAN = {
     { "count", "frame", update_count },
     { "pinned", "boolean", update_pinned },
     { "quest", "colour|false", update_quest },
+    { "empty", "boolean", update_empty },
 }
 
 function VGA.CellDress.create(frame, plan)
