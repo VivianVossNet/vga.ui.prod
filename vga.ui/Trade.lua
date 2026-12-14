@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's trade window between two players, as the accepted draft draws it (manual/view/vga-trade.html A, the owner on 14 December 2026 choosing A, K1389), in the look of the UX adviser's counter-draft the owner took the same day (manual/view/vga-trade-ux.html »Vorschlag«, K1391) - each side a card on one left edge, empty places dashed, the hint once, the place apart carrying its own words, 520 draft pixels wide: LibVGA's window »Handel mit …« with its pin and close, two of LibVGA's item columns beside one another - »Du gibst« at the left, »… gibt« at the right -, each its gold line first, then six item rows and »Wird nicht gehandelt« apart; the side that accepted ringed in green with the chip »Angenommen«; the foot »Abbrechen« and »Handeln«, its note the hint how to place an item, »Warte auf …« once we accepted, and in red »… hat das Angebot geändert« when the game warns of it. Gold is given only through the game's own field, which the game forbids every addon to set (K1388): the game's trade window stays shown beneath ours, cleared but for that field and out of the mouse's reach (VGA.GameVeil kept), at the scale of ours and above it, laid by the grid so its field stands in the room our left column keeps for it - measured on the owner's PC on 14 December 2026: the field so laid takes the gold typed, an item clicked in and »Handeln« reach the game unblocked. Our rows do what the game's slots do: a click places the item on the cursor or takes it back, a modified click links it, the other's row apart takes an enchantment. The bags open with the trade. Closing ours, or »Abbrechen« before we accepted, ends the trade; after we accepted »Abbrechen« takes the acceptance back, as the game's own button does.
+-- Scope: vga.ui's trade window between two players, as the accepted draft draws it (manual/view/vga-trade.html A, the owner on 14 December 2026 choosing A, K1389), in the look of the UX adviser's counter-draft the owner took the same day (manual/view/vga-trade-ux.html »Vorschlag«, K1391) - each side a card on one left edge, empty places dashed, the hint once, the place apart carrying its own words, 520 draft pixels wide: LibVGA's window »Handel mit …« with its pin and close, two of LibVGA's item columns beside one another - »Du gibst« at the left, »… gibt« at the right -, each its gold line first, then six item rows and »Wird nicht gehandelt« apart; the side that accepted ringed in green with the chip »Angenommen«; the foot »Abbrechen« and »Handeln«, its note the hint how to place an item, »Warte auf …« once we accepted, and in red »… hat das Angebot geändert« when the game warns of it. Gold is given only through the game's own field, which the game forbids every addon to set (K1388): the game's trade window stays shown beneath ours, cleared but for that field and out of the mouse's reach (VGA.GameVeil kept), at the scale of ours and above it, laid by the grid so its field stands in the room our left column keeps for it - measured on the owner's PC on 14 December 2026: the field so laid takes the gold typed, an item clicked in and »Handeln« reach the game unblocked. Our rows do what the game's slots do: a click places the item on the cursor or takes it back, a modified click links it, the other's row apart takes an enchantment; an item enchanted in a row apart carries the enchantment's name beneath its own in green, as the game writes it, and shimmers as the bags' new items do (K1393) - the player's item reads its enchantment fifth, the other's sixth, as the game hands them. The bags open with the trade. Closing ours, or »Abbrechen« before we accepted, ends the trade; after we accepted »Abbrechen« takes the acceptance back, as the game's own button does.
 
--- {K1391} {K1389} {K1388}
+-- {K1393} {K1391} {K1389} {K1388}
 
 local VGA = LibVGA
 local colours = VGA.COLOURS
@@ -23,11 +23,22 @@ local function read_partner()
     return GetUnitName and GetUnitName("NPC") or ""
 end
 
+local function read_ours(index)
+    local name, icon, count, quality, enchantment = GetTradePlayerItemInfo(index)
+    return name, icon, count, quality, nil, enchantment
+end
+
+local function update_enchanted(item, enchantment)
+    item.sub, item.sub_colour, item.shimmer = enchantment, colours.green, true
+end
+
 local function read_item(read_slot, read_item_link, index)
-    local name, icon, count, quality, usable = read_slot(index)
+    local name, icon, count, quality, usable, enchantment = read_slot(index)
     if not name then return nil end
     local link = read_item_link and read_item_link(index)
-    return { icon = icon, name = name, quality = quality, count = count or 0, id = link and C_Item.GetItemInfoInstant(link), unusable = usable == false }
+    local item = { icon = icon, name = name, quality = quality, count = count or 0, id = link and C_Item.GetItemInfoInstant(link), unusable = usable == false }
+    if index == APART and enchantment then update_enchanted(item, enchantment) end
+    return item
 end
 
 local function read_side_items(read_slot, read_link)
@@ -73,7 +84,7 @@ local function update_trade()
     local texts, partner = VGA.TEXTS, read_partner()
     local body = VGA.Window.read_body_width(VGA.Scale.read_draft_size(WIDTH))
     local width = (body - 2 * VGA.Scale.read_draft_size(SIDE) - VGA.Scale.read_draft_size(GAP)) / 2
-    VGA.ItemColumn.update(window.ours, { heading = texts.trade_ours, kept_word = texts.trade_kept, money_word = texts.trade_gold, empty_word = texts.trade_put, badge = read_badge(state.ours), items = read_side_items(GetTradePlayerItemInfo, GetTradePlayerItemLink), accepted = state.ours == 1, width = width })
+    VGA.ItemColumn.update(window.ours, { heading = texts.trade_ours, kept_word = texts.trade_kept, money_word = texts.trade_gold, empty_word = texts.trade_put, badge = read_badge(state.ours), items = read_side_items(read_ours, GetTradePlayerItemLink), accepted = state.ours == 1, width = width })
     VGA.ItemColumn.update(window.theirs, { heading = string.format(texts.trade_theirs, partner), kept_word = texts.trade_kept, money_word = texts.trade_gold, empty_word = "", badge = read_badge(state.theirs), copper = GetTargetTradeMoney() or 0, items = read_side_items(GetTradeTargetItemInfo, GetTradeTargetItemLink), accepted = state.theirs == 1, width = width })
     VGA.Grid.update(window.sides, { rows = { { window.ours, window.theirs } }, width = body, start = 0 })
     local note, ink = read_note()
