@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's minimap as the accepted draft draws it (manual/view/vga-minimap.html): wide - four by three, then forty pixels wider at the normal size, the same share at the others - or square, as the settings choose, small, normal or large, its corners gently rounded, framed as every widget of ours is - the tooltip's look, its outline, black line, dark ground and gold corner -, the game's round frame art put away; the game's own parts - zoom, mail, the queue - left as they are; the map sized and placed in our frame's own scale even where the game gives the minimap a scale of its own, its mouse area cut to the visible part so the square's hidden bands never take the clicks meant for the rims; the frame kept on the screen by the square's upper band too, so the square never reaches past the screen's top, where the game would cut the picture and squeeze the mask; the game's zoom buttons, plus above minus, in the visible map's lower right corner; the whole placed in the screen's upper right corner by default and moved as one while arranging, kept by its outer corner, the game's zone bar put away; only the VGA badge stays with the map, beneath the frame, four draft pixels down, its right edge two pixels in from the frame's lower right corner; the frame widened above and beneath the map by a line each, which Maprim.lua fills; other addons' pins outside the visible map hidden by Mappins.lua; a compass rose in the map, Maprose.lua; every other addon's small button is caught and set beneath the map, left-aligned at the frame's left edge and gathering to the right in slots of one size, a second row begun before it would reach the VGA badge at the right; each button's own gold border and round ground put away, each slot on the map frame's dark ground, the button brought to the slot's layer so our ring lies above it, its icon - the standard library's own, or else the button's largest picture that is no highlight, pressed or ground picture - set to fill the slot but a small inset and cut to a rounded square, any mask of its own taken off, a grey rounded square of ours laid closely round it, lit gold while the mouse rests on the button, the game's blue highlight put away, a button without an icon not shown at all, its tooltip - the game's or the addon library's own - and menu shown left of the frame, forty-eight pixels apart; the tab »Minimap« in the settings.
 
--- {K1159} {K1146} {K1142} {K1129} {K0990} {K0799} {K0793} {K0421} {K0423} {K0424} {K0425} {K0427} {K0429} {K0430} {K0431} {K0432} {K0433} {K0434} {K0435} {K0436} {K0438} {K0439} {K0440} {K0441} {K0442} {K0443} {K0444} {K0445} {K0446} {K0447}
+-- {K1405} {K1159} {K1146} {K1142} {K1129} {K0990} {K0799} {K0793} {K0421} {K0423} {K0424} {K0425} {K0427} {K0429} {K0430} {K0431} {K0432} {K0433} {K0434} {K0435} {K0436} {K0438} {K0439} {K0440} {K0441} {K0442} {K0443} {K0444} {K0445} {K0446} {K0447}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -325,6 +325,19 @@ local function write_size(_, index)
     VGA.Scale.write_size_step("map", SIZES[index])
 end
 
+local FADES = { 0.3, 0.4, 0.5 }
+
+local function write_fade(_, index)
+    VGA.Settings.write("map_fade", FADES[index])
+    addon.update_world_map_fade()
+end
+
+local function read_fade_labels()
+    local labels = {}
+    for index, strength in ipairs(FADES) do labels[index] = math.floor(strength * 100 + 0.5) .. " %" end
+    return labels
+end
+
 local function read_place(list, wanted)
     for index, value in ipairs(list) do
         if value == wanted then return index end
@@ -338,6 +351,7 @@ local function create_map_page(page)
     page.rows = {
         VGA.Row.create(page, { label = texts.form, control = VGA.Choice, plan = { labels = { "4 : 3", texts.square_shape }, chosen = read_place(SHAPES, read_shape()), on_choose = write_shape } }),
         VGA.Row.create(page, { label = texts.size, control = VGA.Choice, plan = { labels = { texts.small, texts.medium, texts.large }, chosen = read_place(SIZES, size), on_choose = write_size } }),
+        VGA.Row.create(page, { label = texts.map_fade, tip = texts.map_fade_note, control = VGA.Choice, plan = { labels = read_fade_labels(), chosen = read_place(FADES, VGA.Settings.read("map_fade")), on_choose = write_fade } }),
     }
 end
 

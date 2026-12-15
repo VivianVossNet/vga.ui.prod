@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's quest info window, for a maintainer alone (manual/view/vga-quest-info.html A, K1182, K1185): Shift and a left click on a quest in the tracker opens LibVGA's window with the quest's facts - its ID first, then its level, the map and the player's place, its kind, its objectives, its rewards as item IDs and money, its chain -, each one line, read from the game as it tells them and cut where too long; beneath them the newest note kept for this quest and how many there are, and an input for a new one. »Notiz speichern«, or Enter, keeps the note for the account under the quest's ID with the day, the map and the place (VGA.Account's store quest_notes), never sent anywhere from here; »Ins Protokoll« writes the facts into LibVGA's debug log, where they can be marked and copied. Nothing opens without the maintainer's mode (VGA.Maintainer.check_on). A value that comes secret is written as »?«. A composition judged once and built as an object: one maker, one layer fed by a plan, holding no state of the tracker.
 
--- {K1198} {K1195} {K1185} {K1182}
+-- {K1402} {K1198} {K1195} {K1185} {K1182}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -51,35 +51,29 @@ local function read_goals(id)
     return #words > 0 and table.concat(words, " · ") or "–"
 end
 
-local function read_items(count, read)
+local function read_ids(items)
     local ids = {}
-    for index = 1, type(count) == "number" and count or 0 do ids[#ids + 1] = read_word((select(6, read(index)))) end
-    return ids
+    for index, item in ipairs(items) do ids[index] = read_word(item.id) end
+    return table.concat(ids, ", ")
 end
 
 local function read_reward(id)
-    local words = {}
-    local money = _G["GetQuestLogRewardMoney"] and _G["GetQuestLogRewardMoney"](id)
-    if type(money) == "number" and money > 0 then words[#words + 1] = VGA.Money.read_text(money) end
-    local given, chosen = _G["GetQuestLogRewardInfo"], _G["GetQuestLogChoiceInfo"]
-    local items = given and read_items(_G["GetNumQuestLogRewards"] and _G["GetNumQuestLogRewards"](id), given) or {}
-    if #items > 0 then words[#words + 1] = table.concat(items, ", ") end
-    local choices = chosen and read_items(_G["GetNumQuestLogChoices"] and _G["GetNumQuestLogChoices"](id), chosen) or {}
-    if #choices > 0 then words[#words + 1] = "1/" .. #choices .. ": " .. table.concat(choices, ", ") end
+    local reward, words = addon.read_quest_reward(id) or { items = {}, choices = {} }, {}
+    if (reward.money or 0) > 0 then words[#words + 1] = VGA.Money.read_text(reward.money) end
+    if #reward.items > 0 then words[#words + 1] = read_ids(reward.items) end
+    if #reward.choices > 0 then words[#words + 1] = "1/" .. #reward.choices .. ": " .. read_ids(reward.choices) end
     return #words > 0 and table.concat(words, " · ") or "–"
 end
 
 local function read_chain(id, map)
-    local lines = _G["C_QuestLine"]
-    local line = map and lines and lines.GetQuestLineInfo and lines.GetQuestLineInfo(id, map)
+    local line = addon.read_quest_chain(id, map)
     if not line then return "–" end
-    return read_word(line.questLineName) .. " (" .. read_word(line.questLineID) .. ")"
+    return read_word(line.name) .. " (" .. read_word(line.id) .. ")"
 end
 
 local function read_facts(id)
     local log = C_QuestLog
     local map, x, y = read_place()
-    if log.SetSelectedQuest then log.SetSelectedQuest(id) end
     return {
         read_word(id), read_word(log.GetQuestDifficultyLevel and log.GetQuestDifficultyLevel(id)), read_place_words(map, x, y),
         read_kind(id), read_goals(id), read_reward(id), read_chain(id, map),

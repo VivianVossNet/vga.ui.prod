@@ -21,10 +21,6 @@ VGA.Settings.create({ key = "quests_outer", default = false })
 local colours = VGA.COLOURS
 local YARD = 0.9144
 local TITLE = VGA.COLOURS.gold_text
-local OBJECTIVE = { 0.788, 0.773, 0.737 }
-local DONE = { 0.435, 0.424, 0.4 }
-local TRACK = { 0.165, 0.177, 0.2 }
-local SOURCE = { 0.525, 0.725, 0.91 }
 local TICK = { 0.498, 0.816, 0.416 }
 local WIDTH = 300
 local MIN_WIDTH = 250
@@ -41,7 +37,6 @@ local DUNGEON_TAG = 81
 local ELITE_TAG = 1
 local ESCORT_TAG = 84
 local EVENT_FLAG = 2
-local SPACING = 1
 local OTHERS = { "ObjectiveTrackerFrame", "Questie_BaseFrame" }
 local atan2 = math.atan2 or math.atan
 local tracker
@@ -54,23 +49,6 @@ end
 local hooked = {}
 
 local read_draft = VGA.Scale.read_draft_size
-
-local function create_objective(parent)
-    local objective = CreateFrame("Frame", nil, parent)
-    objective.grid = VGA.Grid.create(objective, { columns = { 12, "rest", "auto" }, gaps = { 6, 8 }, row = 0, x = { "left", "left", "right" }, y = "top", fill = { [2] = true } })
-    objective.text = VGA.Text.create(objective, { kind = "body", colour = OBJECTIVE })
-    objective.text:SetJustifyH("LEFT")
-    objective.text:SetWordWrap(true)
-    objective.text:SetSpacing(SPACING)
-    objective.count = VGA.Text.create(objective, { kind = "figures_body", colour = OBJECTIVE })
-    objective.dot = VGA.Bead.create(objective, { layer = "ARTWORK", level = 0 })
-    objective.strikes = {}
-    objective.bar = CreateFrame("Frame", nil, objective)
-    objective.bar.track = VGA.Surface.create(objective.bar, { layer = "ARTWORK", level = 0 })
-    objective.bar.fill = CreateFrame("Frame", nil, objective.bar)
-    objective.bar.fill.surface = VGA.Surface.create(objective.bar.fill, { layer = "ARTWORK", level = 1 })
-    return objective
-end
 
 local function update_pin(pin)
     local quest, map = pin:GetParent(), tracker.map
@@ -232,10 +210,7 @@ end
 local function create_tracker()
     tracker = VGA.Frame.create({ name = "VGAQuestTracker", parent = UIParent, head = { top = 4, read_font = read_quest_font, button = { picture = "MenuQuest", on_click = render_log, on_enter = render_log_tip, on_leave = update_pin_left } } })
     tracker.corner:SetScript("OnClick", function() VGA.Safely.update("options", VGA.WidgetRows.render, { key = "quests" }) end)
-    tracker.source = CreateFrame("Frame", nil, tracker)
-    tracker.source.ring = VGA.Ring.create(tracker.source, { layer = "BORDER", level = 0 })
-    tracker.source.text = VGA.Text.create(tracker.source, { kind = "caption", colour = SOURCE })
-    tracker.source.text:SetPoint("CENTER")
+    tracker.source = VGA.Chip.create(tracker)
     tracker.quests = {}
     tracker.body = addon.create_quest_body(tracker)
     tracker.body.content.top = 0
@@ -280,7 +255,7 @@ function addon.render_distance(yards, step)
     return read_rounded(yards * YARD, step or 1) .. " " .. VGA.TEXTS.metres
 end
 
-local function render_objective_text(text)
+function addon.render_objective_text(text)
     return (text or ""):gsub("^%s*%d+%s*/%s*%d+%s*", ""):gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "")
 end
 
@@ -288,7 +263,7 @@ local function read_objectives(id)
     local found = {}
     for _, objective in ipairs(C_QuestLog.GetQuestObjectives(id) or {}) do
         found[#found + 1] = {
-            text = render_objective_text(objective.text), done = objective.finished,
+            text = addon.render_objective_text(objective.text), done = objective.finished,
             have = objective.numFulfilled or 0, need = objective.numRequired or 0,
         }
     end
@@ -476,17 +451,6 @@ local function read_shown_quests(map, source)
     return shown, total
 end
 
-local function update_bar(bar, share)
-    local radius = 1
-    VGA.Surface.update(bar.track, { inset = 0, radius = radius, top = TRACK, bottom = TRACK, alpha = 1 })
-    bar.fill:ClearAllPoints()
-    bar.fill:SetPoint("TOPLEFT")
-    bar.fill:SetPoint("BOTTOMLEFT")
-    bar.fill:SetWidth(math.max(1, bar:GetWidth() * share))
-    bar.fill:SetShown(share > 0)
-    VGA.Surface.update(bar.fill.surface, { inset = 0, radius = radius, top = colours.gold, bottom = colours.gold, alpha = 1 })
-end
-
 local function read_text_width(text, kind)
     local measure = tracker.measure
     measure:SetFontObject(read_quest_font(kind))
@@ -495,67 +459,12 @@ local function read_text_width(text, kind)
     return measure:GetStringWidth()
 end
 
-local function read_lines(text, width)
-    local lines, line = {}, ""
-    for word in (text or ""):gmatch("%S+") do
-        local tried = line == "" and word or line .. " " .. word
-        if line ~= "" and read_text_width(tried, "body") > width then
-            lines[#lines + 1], line = line, word
-        else
-            line = tried
-        end
-    end
-    lines[#lines + 1] = line
-    return lines
-end
-
-local function update_strikes(objective, lines, line, shown)
-    for index, words in ipairs(lines) do
-        local strike = objective.strikes[index] or objective:CreateTexture(nil, "OVERLAY")
-        strike:SetColorTexture(DONE[1], DONE[2], DONE[3], 1)
-        strike:ClearAllPoints()
-        strike:SetPoint("LEFT", objective.text, "TOPLEFT", 0, -((index - 1) * (line + SPACING) + line / 2))
-        strike:SetSize(math.max(1, read_text_width(words, "body")), 1)
-        strike:SetShown(shown)
-        objective.strikes[index] = strike
-    end
-    for index = #lines + 1, #objective.strikes do objective.strikes[index]:Hide() end
-end
-
 local function update_objective(objective, data, top, width, colour_of_quest)
-    local pad, done = read_draft(12), data.done
-    local colour = done and DONE or OBJECTIVE
+    local pad = read_draft(12)
     objective:ClearAllPoints()
     objective:SetPoint("TOPLEFT", objective:GetParent(), "TOPLEFT", pad, -top)
-    objective:SetWidth(width - 2 * pad)
-    objective.text:SetFontObject(read_quest_font("body"))
-    objective.count:SetFontObject(read_quest_font("body"))
-    local count = data.need > 0 and (data.have .. "/" .. data.need) or ""
-    local column = read_draft(12)
-    local room = width - 2 * pad - column - read_draft(6) - read_draft(8) - read_text_width(count, "body")
-    local lines = read_lines(data.text, room)
-    objective.text:SetText(table.concat(lines, "\n"))
-    objective.count:SetText(count)
-    objective.text:SetTextColor(colour[1], colour[2], colour[3])
-    objective.count:SetTextColor(colour[1], colour[2], colour[3])
-    local line = math.ceil(objective.count:GetStringHeight())
-    local lines_height = line * #lines + SPACING * (#lines - 1)
-    local dot = read_draft(5)
-    objective.dot:SetSize(dot, dot)
-    objective.dot:SetVertexColor(colour_of_quest.r, colour_of_quest.g, colour_of_quest.b, 1)
-    objective.dot:ClearAllPoints()
-    objective.dot:SetPoint("CENTER", objective, "TOPLEFT", column / 2, -line / 2)
-    VGA.Grid.update(objective.grid, { rows = { { nil, objective.text, objective.count } }, width = (width - 2 * pad) or false, start = 0 })
-    update_strikes(objective, lines, line, done and true or false)
-    local bar = read_draft(3)
-    objective.bar:ClearAllPoints()
-    objective.bar:SetPoint("TOPLEFT", objective, "TOPLEFT", 0, -(lines_height + read_draft(5)))
-    objective.bar:SetSize(width - 2 * pad, bar)
-    objective.bar:SetShown(not done)
-    update_bar(objective.bar, data.need > 0 and math.min(data.have / data.need, 1) or 0)
-    local height = lines_height + (done and 0 or read_draft(5) + bar)
-    objective:SetHeight(height)
-    return height
+    VGA.ObjectiveRow.update(objective, { words = data.text or "", have = data.have or 0, need = data.need or 0, done = data.done == true, colour = { colour_of_quest.r, colour_of_quest.g, colour_of_quest.b }, font = read_quest_font("body"), width = width - 2 * pad })
+    return VGA.ObjectiveRow.read_height(objective)
 end
 
 local function check_all_done(data)
@@ -572,7 +481,7 @@ local function update_quest_objectives(quest, data, top, width)
     for _, objective_data in ipairs(data.objectives) do
         if not folded and (strike or not objective_data.done) then
             shown = shown + 1
-            quest.objectives[shown] = quest.objectives[shown] or create_objective(quest)
+            quest.objectives[shown] = quest.objectives[shown] or VGA.ObjectiveRow.create(quest)
             quest.objectives[shown]:Show()
             top = top + gap + update_objective(quest.objectives[shown], objective_data, top + gap, width, data.colour)
         end
@@ -640,13 +549,9 @@ local function update_head(width, shown, total)
 end
 
 local function update_foot(top, source)
-    local text = tracker.source.text
-    text:SetFontObject(read_quest_font("caption"))
-    text:SetText(VGA.TEXTS.data .. ": " .. (source == "questie" and "QUESTIE" or "WOW"))
+    VGA.Chip.update(tracker.source, { kind = "source", arrow = false, framed = true, font = read_quest_font("caption"), figure = VGA.TEXTS.data .. ": " .. (source == "questie" and "QUESTIE" or "WOW") })
     tracker.source:ClearAllPoints()
     tracker.source:SetPoint("TOPLEFT", tracker, "TOPLEFT", read_draft(12), -(top + read_draft(6)))
-    tracker.source:SetSize(math.ceil(text:GetStringWidth()) + 2 * read_draft(6), math.ceil(text:GetStringHeight()) + 2 * read_draft(1) + 2)
-    VGA.Ring.update(tracker.source.ring, { thickness = 1, colour = SOURCE, alpha = 0.33, rounding = false })
     return top + read_draft(6) + tracker.source:GetHeight() + read_draft(8) + read_draft(4)
 end
 

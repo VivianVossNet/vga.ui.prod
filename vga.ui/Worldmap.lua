@@ -2,12 +2,13 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: vga.ui's world map, a window of its own as the accepted draft draws it (manual/view/vga-map.html, K0804-K0811): LibVGA's dialog »Weltkarte«, fixed by the chosen size - 900 by 680 draft pixels at Mittel -, with its pin and close, a head button that centres on the player, and its status line with the pointer's coordinates in the zone in the figure face and the zone's name; over LibVGA's map canvas the controls float - zoom in and out, centre and the layers at the upper right, at the lower left a switch between the continents, LibVGA's pop-up, and the zone in view beside it -; one view per continent, Kalimdor or the Eastern Kingdoms, never the world as one map, the map cut cleanly at the view's edge, every zone's map fully revealed - its base art and every one of its overlay pieces, explored or not, from vga.ui's table of the game's WorldMapOverlay (Data/Overlays.lua, K0826) - and a city within a zone, Undercity, laid over it as its detail view at close zoom, fading in and kept above the minimap tiles (K0822); every level - continent, zone maps, cities, minimap tiles - fades in by its transparency over wide, overlapping bands of the zoom, the lower ones staying underneath (K0825), the view's rim LibVGA's notches rounding its corners in the dialog's ground with a fine ring and a faint inner shade (K0821); the layers panel holds three groups, Welt, Reisen, Ich und Gruppe, each layer kept in the settings and greyed while it has nothing to show yet. The world is the game's own: each view the plane of its continent's own map, at its art's proportions, its zones placed by the game's rectangles on the continent; far out the continent's own map art, closer in the game's minimap tiles, loaded from the game by their file IDs through vga.ui's table (Data/Minimap.lua) and only those in view (K0807, K0808). Its layers - the player, party, quests, flight masters, own pins and the waypoint, townsfolk - are the owner's signs as LibVGA's map marks (Maplayers.lua, K0815), laid anew five times a second while it shows; the hatching outside the zone (K0812) is off for now (K0821); a Ctrl-click sets an own pin. The game's map key M and its map button open this map instead of the game's, whose map the setting »Karte des Spiels« brings back (K0810).
 
--- {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
+-- {K1405} {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
 
 local _, addon = ...
 local VGA = LibVGA
 addon.world_map_parked = true
 local colours = VGA.COLOURS
+VGA.Settings.create({ key = "map_fade", default = 0.3 })
 local WIDTH, HEIGHT = 900, 680
 local WORLD = 947
 local TILE = 1600 / 3
@@ -473,10 +474,14 @@ local function render_opened()
     if continent then render_fit(continent) end
 end
 
+function addon.update_world_map_fade()
+    if window then VGA.Window.update(window, { fade = VGA.Settings.read("map_fade") }) end
+end
+
 function addon.render_world_map()
     if not window then create_window() end
     if window:IsShown() then return window:Hide() end
-    VGA.Window.update(window, { placed = true })
+    VGA.Window.update(window, { placed = true, fade = VGA.Settings.read("map_fade") })
     window:Show()
     VGA.Safely.update("world map opened", render_opened)
 end

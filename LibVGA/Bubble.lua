@@ -17,7 +17,6 @@ local CUT = 32
 local STRIP = 112
 local TAIL_SHIFT = 256
 local WHITE = { 1, 1, 1 }
-local INK = { 0.165, 0.118, 0.055 }
 local PIECES = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT", "TOP", "BOTTOM", "LEFT", "RIGHT" }
 local CORNERS = { TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true }
 local CUTS = {
@@ -37,7 +36,7 @@ function VGA.Bubble.create(parent)
     end
     bubble.middle = bubble:CreateTexture(nil, "BACKGROUND", nil, 0)
     bubble.middle:SetTexture(VGA.MEDIA .. "Parchment", "REPEAT", "REPEAT")
-    bubble.words = VGA.Text.create(bubble, { kind = "body", colour = INK })
+    bubble.words = VGA.Text.create(bubble, { kind = "body", colour = colours.parchment_ink })
     bubble.words:SetJustifyH("LEFT")
     bubble.words:SetWordWrap(true)
     return bubble
@@ -83,7 +82,7 @@ end
 local function update_said(bubble, words, most)
     local text, inside = bubble.words, VGA.Bubble.read_text_width(most)
     text:SetFontObject(VGA.Face.read_font("body"))
-    text:SetTextColor(INK[1], INK[2], INK[3], 1)
+    text:SetTextColor(colours.parchment_ink[1], colours.parchment_ink[2], colours.parchment_ink[3], 1)
     text:SetWidth(inside)
     text:SetText(words)
     local wide = math.min(inside, math.ceil(VGA.Text.read_width(text)))

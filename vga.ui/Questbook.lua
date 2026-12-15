@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's quest book (K1398, after K1394 and K1396): the measured life of every quest of this character, kept per character in the settings' state store quest_book under the quest's ID and read by the window »Questlog« (manual/view/vga-questlog.html, K1397). An entry holds the quest's title, level and zone as the log tells them, its words and task as the figure offered them, its objectives with their counts, whether the log holds it, and its events in order, each with the time, the player's level, the map and the place: seen (in the log when the book first met it), accepted with the giver's kind and ID, step (an objective counted on, with its index and count), failed, handed in with experience and money, abandoned (the player's own abandoning, heard by a hook after the game's call) and gone - taken from the log by the game with neither a hand-in nor an abandoning, at QUEST_REMOVED or found missing at the first reading ten seconds after entering the world. A quest gone is told by LibVGA's toast (K1018) in the quest signs' silver. Hidden quests and tasks of the game are not kept. A drop objective's tally is kept with it (entry.tallies by the objective's index, addon.write_quest_tally, fed by Questtally.lua): per kind of creature its name, kills and drops, and the seconds between the first counted event and the last, a break of more than five minutes between two events left out. One task: measure and keep; it draws nothing but that toast.
+-- Scope: vga.ui's quest book (K1398, after K1394 and K1396): the measured life of every quest of this character, kept per character in the settings' state store quest_book under the quest's ID and read by the window »Questlog« (manual/view/vga-questlog.html, K1397). An entry holds the quest's title, level and zone as the log tells them, its words and task as the figure offered them, its objectives with their counts, whether the log holds it, and its events in order, each with the time, the player's level, the map and the place: seen (in the log when the book first met it), accepted with the giver's kind and ID, step (an objective counted on, with its index and count), failed, handed in with experience and money, abandoned (the player's own abandoning, heard by a hook after the game's call) and gone - taken from the log by the game with neither a hand-in nor an abandoning, at QUEST_REMOVED or found missing at the first reading ten seconds after entering the world. A quest gone is told by LibVGA's toast (K1018) in the quest signs' silver. Hidden quests and tasks of the game are not kept. A drop objective's tally is kept with it (entry.tallies by the objective's index, addon.write_quest_tally, fed by Questtally.lua): per kind of creature its name, kills and drops, and the seconds between the first counted event and the last, a break of more than five minutes between two events left out. One task: measure and keep; it draws nothing but that toast. Since K1402 it keeps too, for every quest the log holds, its rewards - money, experience, the items given and to choose from - and its chain, read by addon.read_quest_reward and addon.read_quest_chain with the quest selected and the selection put back (addon.read_with_quest), shared with the quest info window; and lays the window »Questlog« anew at every event it keeps. Since K1406 it keeps too a reward item's picture and quality, whether a quest is repeatable (entry.again, by addon.read_quest_colour), and the quest's text as the game's quest view tells it - its description and objective, read once by GetQuestLogQuestText with the quest selected, again after ten seconds where the game gave none yet (entry.text).
 
--- {K1398} {K1397} {K1396} {K1394}
+-- {K1406} {K1402} {K1398} {K1397} {K1396} {K1394}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -50,6 +50,7 @@ local function write_event(id, kind, more)
     if kind ~= "step" then entry.state = kind end
     entry.held = kind == "seen" or kind == "accepted" or kind == "step" or kind == "failed"
     VGA.Settings.write_store(STORE, id, entry)
+    if addon.update_questlog then addon.update_questlog() end
 end
 
 local function render_gone(id)
@@ -80,12 +81,82 @@ local function write_objectives(entry, id)
     return stepped
 end
 
+local function read_reward_items(count, read)
+    local items = {}
+    for index = 1, read_plain(count) or 0 do
+        local name, picture, number, quality, _, item = read(index)
+        items[index] = { id = read_plain(item), name = read_plain(name), count = read_plain(number) or 1, picture = read_plain(picture), quality = read_plain(quality) }
+    end
+    return items
+end
+
+local function read_reward_whole(reward)
+    for _, list in ipairs({ reward.items, reward.choices }) do
+        for _, item in ipairs(list) do
+            if not item.name then return false end
+        end
+    end
+    return true
+end
+
+local function read_reward_selected(id)
+    local count, choices = _G["GetNumQuestLogRewards"], _G["GetNumQuestLogChoices"]
+    local money, experience = _G["GetQuestLogRewardMoney"], _G["GetQuestLogRewardXP"]
+    local reward = { money = money and read_plain(money(id)), experience = experience and read_plain(experience()) }
+    reward.items = count and _G["GetQuestLogRewardInfo"] and read_reward_items(count(id), _G["GetQuestLogRewardInfo"]) or {}
+    reward.choices = choices and _G["GetQuestLogChoiceInfo"] and read_reward_items(choices(id, true), _G["GetQuestLogChoiceInfo"]) or {}
+    reward.whole, reward.at = read_reward_whole(reward), time()
+    return reward
+end
+
+function addon.read_with_quest(id, read)
+    local log = C_QuestLog
+    if not (log.SetSelectedQuest and log.GetSelectedQuest) then return nil end
+    local kept = log.GetSelectedQuest()
+    log.SetSelectedQuest(id)
+    local done, answer = pcall(read, id)
+    log.SetSelectedQuest(kept or 0)
+    return done and answer or nil
+end
+
+function addon.read_quest_reward(id)
+    return addon.read_with_quest(id, read_reward_selected)
+end
+
+function addon.read_quest_chain(id, map)
+    local lines = _G["C_QuestLine"]
+    local line = map and lines and lines.GetQuestLineInfo and lines.GetQuestLineInfo(id, map)
+    if not (line and read_plain(line.questLineID)) then return nil end
+    return { id = line.questLineID, name = read_plain(line.questLineName) }
+end
+
+local function read_text_selected()
+    local description, objective = GetQuestLogQuestText()
+    return { description = read_plain(description), objective = read_plain(objective), at = time() }
+end
+
+local function write_text(entry, id)
+    local text = entry.text
+    if not GetQuestLogQuestText or (text and (text.description or time() - (text.at or 0) < SETTLE)) then return end
+    entry.text = addon.read_with_quest(id, read_text_selected) or text
+end
+
+local function write_reward(entry, id)
+    local reward = entry.reward
+    if reward and (reward.whole or time() - (reward.at or 0) < SETTLE) then return end
+    entry.reward = addon.read_quest_reward(id) or reward
+    entry.chain = entry.chain or addon.read_quest_chain(id, (read_place()))
+end
+
 local function write_log_entry(log, zone)
     local id = log.questID
     local entry = read_entry(id)
     local met = entry.held or handed[id]
     entry.title, entry.level, entry.zone = read_plain(log.title) or entry.title, read_plain(log.level), zone
+    entry.again = addon.read_quest_colour(id, read_plain(log.frequency)) == "blue"
     local stepped = write_objectives(entry, id)
+    write_reward(entry, id)
+    write_text(entry, id)
     VGA.Settings.write_store(STORE, id, entry)
     if not met then write_event(id, "seen") end
     for _, step in ipairs(stepped) do write_event(id, "step", step) end

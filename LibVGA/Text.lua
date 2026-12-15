@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's text (K1121): one line or block of words in one of LibVGA's faces - a font string made on a frame, its kind one of VGA.Face's, its colour one of LibVGA's or the face's own. Its plan: kind, colour, across (LEFT, CENTER, RIGHT), width, words, shown; update changes what the plan names and nothing else. A name is set in capitals with the letters a language adds to the plain ones (read_capitals, K0837). A text's width and height are read plainly where the game gives them, and where it gives a secret value - on regions laid in an item tooltip - measured again on a hidden font string on UIParent with the same font and words (read_width, read_height, K0758); a sample's width or height in a given font on a second hidden one (read_sample_width, K0817; read_sample_height, K0781) - two, since a font string once given its font by SetFont keeps being given it so (R5.3, K1123); where even the hidden one gives a secret value the width is 0 and the height one line of the font's size, never a secret value, so no layout adding it up breaks (K0817, K0845).
+-- Scope: LibVGA's text (K1121): one line or block of words in one of LibVGA's faces - a font string made on a frame, its kind one of VGA.Face's, its colour one of LibVGA's or the face's own. Its plan: kind, colour, across (LEFT, CENTER, RIGHT), width, words, shown, lines, and spacing, the room between its lines where it breaks onto several - the bold objective on the quest's parchment (K1410); update changes what the plan names and nothing else. A name is set in capitals with the letters a language adds to the plain ones (read_capitals, K0837). A text's width and height are read plainly where the game gives them, and where it gives a secret value - on regions laid in an item tooltip - measured again on a hidden font string on UIParent with the same font and words (read_width, read_height, K0758); a sample's width or height in a given font on a second hidden one (read_sample_width, K0817; read_sample_height, K0781) - two, since a font string once given its font by SetFont keeps being given it so (R5.3, K1123); where even the hidden one gives a secret value the width is 0 and the height one line of the font's size, never a secret value, so no layout adding it up breaks (K0817, K0845).
 
--- {K1198} {K1138} {K1136} {K1123} {K1121} {K0845} {K0837} {K0817} {K0781} {K0758}
+-- {K1410} {K1198} {K1138} {K1136} {K1123} {K1121} {K0845} {K0837} {K0817} {K0781} {K0758}
 
 local VGA = LibVGA
 VGA.Text = {}
@@ -32,6 +32,10 @@ local function update_shown(text, shown)
     text:SetShown(shown)
 end
 
+local function update_spacing(text, spacing)
+    text:SetSpacing(spacing)
+end
+
 local function update_lines(text, lines)
     text:SetWordWrap(lines > 1)
     text:SetMaxLines(lines)
@@ -45,6 +49,7 @@ VGA.Text.PLAN = {
     { "words", "string", update_words },
     { "shown", "boolean", update_shown },
     { "lines", "number", update_lines },
+    { "spacing", "number", update_spacing },
 }
 
 function VGA.Text.create(parent, plan)
