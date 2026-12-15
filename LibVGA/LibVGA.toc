@@ -2,7 +2,7 @@
 ## Title: LibVGA
 ## Notes: The graphics library of vga.ui: frames, widgets, bars and settings in VGA's look, for every VGA addon.
 ## Author: Vivian Voss
-## Version: 0.13.2
+## Version: 0.14.0
 ## IconTexture: Interface/AddOns/LibVGA/Media/Mark
 ## SavedVariables: LibVGAAccount, LibVGASettings
 ## SavedVariablesPerCharacter: LibVGACharacter
@@ -140,5 +140,6 @@ Switches.lua
 Mapcanvas.lua
 Mapmark.lua
 Mapmarks.lua
+Mapexcerpt.lua
 Mapfog.lua
 Switchlist.lua

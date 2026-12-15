@@ -11,7 +11,7 @@ VGA.Group.PLAN = {
     { "accent", "colour|false" },
 }
 local RADIUS = 10
-local GROUND = { 0.091, 0.095, 0.106 }
+local GROUND = VGA.COLOURS.group_ground
 local LINE = { 0.137, 0.149, 0.173 }
 local ACCENT_LINE, ACCENT_GROUND = 0.55, 0.08
 local ABOVE = 20

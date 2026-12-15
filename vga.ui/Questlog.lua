@@ -1,16 +1,17 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's window »Questlog« as manual/view/vga-questlog-round2.html draws B (K1406, after the first round K1397), a composition judged once and built as if many (K1399): LibVGA's window of a fixed size, 780 by 520 draft pixels of body; at its left LibVGA's search bar - the field »Quest suchen« beside the choice Laufend, Fertig, Weg, Laufend the start -, beneath it in red the count of quests gone without cause while there is one, and LibVGA's list in a group, the quests of the quest book (Questbook.lua, K1398) under their zones as the list's folding headings - LibVGA's accordion label with the zone's count, a click folding it and its quests left out (K1407) -, the quests the log holds first, then the newest; each row LibVGA's item row with the quest's level as a framed chip in the colour of its difficulty (ours, or the game's quest colours where the nameplates' page chose »original«) and its name in yellow, sky blue for a repeatable quest. At its right the chosen quest's page in LibVGA's scrolling body, first the quest on parchment as manual/view/vga-questlog-paper.html draws B (K1408) - LibVGA's fold card on ground paper without a head (K1409) -: the title in the parchment's ink, the level on a dark chip, the zone and chain as small labels and, for a quest the log no longer holds, its state with its day; the quest's objective in bold, three lines of the game's quest text with »Ganzen Text lesen« to unfold it whole, kept in the window's plan; and after a fine line the rewards - the items given as LibVGA's cells, experience and money, »Eins nach Wahl:« and the items to choose from. Beneath it LibVGA's fold cards (K1407): »Nächster Schritt« in gold - the open objectives as the quest tracker shows them, each LibVGA's objective row with its bead in the quest's colour, its count and the bar beneath (K1410), every block apart from its neighbours - an objective 16 draft pixels below the last, the tally's line and Questie's badge 8 below the bar, the table's head 12 below the line above it and its rows 8 below it (K1411) -, beneath a drop objective its tally (minutes, creatures and the best source, then each kind of creature with kills, drops and chance, the best in gold) or Questie's chances, or, all done or none to do, whom to go to, the quest's own objective or »Bereit zur Abgabe« -, for a quest no longer held »Ziele« with all its objectives; and folded »Geber und Reihe« and »Verlauf«, each event with its day, time and place, their folding kept in the window's plan. The foot tells the count of quests and »Nur dieser Charakter« and offers »Quest abbrechen« where the game allows it, abandoning after LibVGA's confirm dialog by the game's own sequence (K1402); left of it, for a quest the log holds that may be shared, in a group and out of a fight, the game's own share button - the game's quest window opened at the chosen quest by its own ShowQuest, veiled by LibVGA's veil with its ShareButton kept, at our window's scale above it and laid by a grid on our foot, as the trade window shows the game's gold field -, since the game blocks QuestLogPushQuest from an addon (K1412, K1413); it is closed and unveiled when the quest cannot be shared or our window closes. Made by one maker and laid by one layer from a plan - the book, the filter, the search, the chosen quest, the folds -; it reads nothing of the game itself. Opened and closed by addon.update_questlog_shown - with a quest's ID opened at that quest, as the tracker's click on a quest's name does, and closed where it shows that quest already -: by the button in the quest tracker's head (K1400) and by the key of the game's quest log, taken over out of a fight to a button of ours (SetOverrideBindingClick on TOGGLEQUESTLOG, K1401), so that the game's quest log on its map does not open beside ours; with »Karte des Spiels« on (the setting game_map) the key and the click stay the game's. While our book has not measured a part of the page, Questie's facts stand in its place where Questie is installed (Questiefacts.lua, K1403) - the giver, the hand-in and the chain in »Geber und Reihe«, beneath a drop objective without our tally the creatures with Questie's chance, the hand-in as the next step, the rewards where the game gave none -, each block marked with LibVGA's framed chip »DATEN: QUESTIE« (K1404). One task: show the quest book.
+-- Scope: vga.ui's window »Questlog« as manual/view/vga-questlog-round2.html draws B (K1406, after the first round K1397), a composition judged once and built as if many (K1399): LibVGA's window of a fixed size, 780 by 520 draft pixels of body; at its left LibVGA's search bar - the field »Quest suchen« beside the choice Laufend, Fertig, Weg, Laufend the start -, beneath it in red the count of quests gone without cause while there is one, and LibVGA's list in a group, the quests of the quest book (Questbook.lua, K1398) under their zones as the list's folding headings - LibVGA's accordion label with the zone's count, a click folding it and its quests left out (K1407) -, the quests the log holds first, then the newest; each row LibVGA's item row with the quest's level as a framed chip in the colour of its difficulty (ours, or the game's quest colours where the nameplates' page chose »original«) and its name in yellow, sky blue for a repeatable quest. At its right the chosen quest's page in LibVGA's scrolling body, first the quest on parchment as manual/view/vga-questlog-paper.html draws B (K1408) - LibVGA's fold card on ground paper without a head (K1409) -: the title in the parchment's ink, the level on a dark chip, the zone and chain as small labels and, for a quest the log no longer holds, its state with its day; the quest's objective in bold, three lines of the game's quest text with »Ganzen Text lesen« to unfold it whole, kept in the window's plan; and after a fine line the rewards - the items given as LibVGA's cells, experience and money, »Eins nach Wahl:« and the items to choose from. Beneath it LibVGA's fold cards (K1407): »Nächster Schritt« in gold - the open objectives as the quest tracker shows them, each LibVGA's objective row with its bead in the quest's colour, its count and the bar beneath (K1410), every block apart from its neighbours - an objective 16 draft pixels below the last, the tally's line and Questie's badge 8 below the bar, the table's head 12 below the line above it and its rows 8 below it (K1411) -, beneath a drop objective its tally (minutes, creatures and the best source, then each kind of creature with kills, drops and chance, the best in gold) or Questie's chances, or, all done or none to do, whom to go to, the quest's own objective or »Bereit zur Abgabe« -, for a quest no longer held »Ziele« with all its objectives; and folded »Geber und Reihe« and »Verlauf«, each event with its day, time and place, their folding kept in the window's plan. The foot tells the count of quests and »Nur dieser Charakter« and offers »Quest abbrechen« where the game allows it, abandoning after LibVGA's confirm dialog by the game's own sequence (K1402); left of it, for a quest the log holds that may be shared, in a group and out of a fight, the game's own share button - the game's quest window opened at the chosen quest by its own ShowQuest, veiled by LibVGA's veil with its ShareButton kept, at our window's scale above it and laid by a grid on our foot, as the trade window shows the game's gold field -, since the game blocks QuestLogPushQuest from an addon (K1412, K1413); it is closed and unveiled when the quest cannot be shared or our window closes. Made by one maker and laid by one layer from a plan - the book, the filter, the search, the chosen quest, the folds -; it reads nothing of the game itself. Opened and closed by addon.update_questlog_shown - with a quest's ID opened at that quest, as the tracker's click on a quest's name does, and closed where it shows that quest already -: by the button in the quest tracker's head (K1400) and by the key of the game's quest log, taken over out of a fight to a button of ours (SetOverrideBindingClick on TOGGLEQUESTLOG, K1401), so that the game's quest log on its map does not open beside ours; with »Karte des Spiels« on (the setting game_map) the key and the click stay the game's. While our book has not measured a part of the page, Questie's facts stand in its place where Questie is installed (Questiefacts.lua, K1403) - the giver, the hand-in and the chain in »Geber und Reihe«, beneath a drop objective without our tally the creatures with Questie's chance, the hand-in as the next step, the rewards where the game gave none -, each block marked with LibVGA's framed chip »DATEN: QUESTIE« (K1404). One task: show the quest book. Beneath »Nächster Schritt«, in a fold card of its own »Ort« as wide as the page and 140 draft pixels high, as manual/view/vga-questlog-map.html B draws it (K1417, after A of K1414), the quest's place as LibVGA's map excerpt (K1415), the minimap's tiles alone at every depth (K1418): for a quest the log holds, the game's pictures about the middle of its area as C_QuestLog.GetQuestsOnMap names it on the player's map, the next waypoint's or a map the book met it on, the area as the excerpt's tiles with no sign in it (K0967, K0968) - Questie's places of the objective's sources, else the game's point as three by three tiles, centred on the game's area or the middle of Questie's places (K1416) -, 1000 yards of the continent across, one scale as the minimap's (K1419); done or without an area, about Questie's hand-in; the »?« at Questie's hand-in, silver until done, gold then; the player's arrow while in that zone; the zone's name.
 
--- {K1411} {K1410} {K1409} {K1408} {K1407} {K1406} {K1404} {K1403} {K1402} {K1401} {K1400} {K1399} {K1398} {K1397}
+-- {K1419} {K1418} {K1417} {K1416} {K1414} {K1411} {K1410} {K1409} {K1408} {K1407} {K1406} {K1404} {K1403} {K1402} {K1401} {K1400} {K1399} {K1398} {K1397}
 
 local _, addon = ...
 local VGA = LibVGA
 local colours = VGA.COLOURS
 local WIDTH, HEIGHT, LEFT, ROW, SIDE, GAP, CELL, SPACING = 780, 520, 330, 34, 14, 10, 30, 3
 local ROOM = { apart = 16, head = 12, under = 8 }
+local MAP_HEIGHT, MAP_YARDS = 140, 1000
 local FILTERS = { "running", "done", "away" }
-local CARDS = { "sheet", "next", "who", "life" }
+local CARDS = { "sheet", "next", "place", "who", "life" }
 local RED = { gone = true, failed = true }
 local COMMAND = "TOGGLEQUESTLOG"
 local OVER_STRATA = "FULLSCREEN"
@@ -335,6 +336,95 @@ local function update_box(box, rows, inner)
     return height
 end
 
+local function read_area(id, entry)
+    local maps = { C_Map.GetBestMapForUnit("player") }
+    if C_QuestLog.GetNextWaypoint then maps[#maps + 1] = C_QuestLog.GetNextWaypoint(id) end
+    for _, event in ipairs(entry.events or {}) do maps[#maps + 1] = event.map end
+    for _, map in ipairs(maps) do
+        for _, found in ipairs(C_QuestLog.GetQuestsOnMap(map) or {}) do
+            if found.questID == id then return map, found.x, found.y end
+        end
+    end
+    return nil
+end
+
+local function read_map_pictures(canvas)
+    return addon.read_map_pictures(canvas, questlog.map_continent, true)
+end
+
+local function read_map_marks(map, continent, taker, complete)
+    local marks, texts = {}, VGA.TEXTS
+    local across, down
+    if taker and taker.map then across, down = addon.read_map_world_point(taker.map, taker.x, taker.y, continent) end
+    if across then marks[1] = { kind = complete and "QuestTurn" or "QuestTurnOpen", across = across, down = down, card = { taker.name or texts.map_quest_turn, texts.map_quest_turn } } end
+    local here = C_Map.GetBestMapForUnit("player")
+    local spot = here == map and C_Map.GetPlayerMapPosition(here, "player")
+    local x, y
+    if spot then x, y = addon.read_map_world_point(here, spot.x, spot.y, continent) end
+    if x then marks[#marks + 1] = { kind = "Me", across = x, down = y, facing = GetPlayerFacing and GetPlayerFacing() or 0 } end
+    return marks
+end
+
+local function read_places_middle(places)
+    local map, across, down, count = places[1].map, 0, 0, 0
+    for _, place in ipairs(places) do
+        if place.map == map then across, down, count = across + place.x, down + place.y, count + 1 end
+    end
+    return map, across / count, down / count
+end
+
+local function read_map_centre(id, entry, facts, complete)
+    local places, taker = facts and facts.places or {}, facts and facts.taker
+    if not complete then
+        local map, x, y = read_area(id, entry)
+        if map then return map, x, y, true end
+        if #places > 0 then return read_places_middle(places) end
+    end
+    if taker and taker.map then return taker.map, taker.x, taker.y, false end
+    return nil
+end
+
+local function read_area_points(places, continent)
+    local points = {}
+    for _, place in ipairs(places) do
+        local across, down = addon.read_map_world_point(place.map, place.x, place.y, continent)
+        if across then points[#points + 1] = { across, down } end
+    end
+    return points
+end
+
+local function read_map_area(facts, continent, centre, complete)
+    if complete then return false end
+    local points = read_area_points(facts and facts.places or {}, continent)
+    if #points > 0 then return { points = points, spread = 0 } end
+    return centre[3] and { points = { centre }, spread = 1 } or false
+end
+
+local function read_map_plan(id, entry, facts, width)
+    local complete = C_QuestLog.IsComplete and C_QuestLog.IsComplete(id) == true
+    local map, x, y, game = read_map_centre(id, entry, facts, complete)
+    local plane = map and x and addon.read_map_plane(map)
+    if not plane then return nil end
+    local across, down = addon.read_map_world_point(map, x, y, plane.continent)
+    local zone, yards = C_Map.GetMapInfo(map), C_Map.GetMapWorldSize(plane.continent.id)
+    if (yards or 0) <= 0 then return nil end
+    questlog.map_continent = plane.continent
+    return {
+        width = width, height = VGA.Scale.read_draft_size(MAP_HEIGHT), ground = colours.group_ground, aspect = plane.aspect, across = across, down = down,
+        zoom = width * yards / (MAP_YARDS * plane.aspect), read_pictures = read_map_pictures,
+        area = read_map_area(facts, plane.continent, { across, down, game }, complete),
+        marks = read_map_marks(map, plane.continent, facts and facts.taker, complete), words = zone and zone.name or false,
+    }
+end
+
+local function read_place_rows(card, entry, facts, inner)
+    local plan = entry.held and read_map_plan(questlog.plan.chosen, entry, facts, inner)
+    card.map:SetShown(plan and true or false)
+    if not plan then return {} end
+    VGA.MapExcerpt.update(card.map, plan)
+    return { { card.map } }
+end
+
 local function read_sheet_rows(card, entry, inner, facts)
     local rows = { { read_text(card.box, { kind = "title", colour = colours.parchment_ink, words = entry.title or "", width = inner }) } }
     update_box(card.meta, { read_meta_row(card.meta, entry) }, inner)
@@ -363,6 +453,7 @@ local function read_cards(page, entry, inner, facts)
     cards[1] = update_card(page, "sheet", read_sheet_rows(page.cards.sheet, entry, body, facts), { word = false, ground = "paper", width = inner })
     local steps, went = read_step_rows(page.cards.next.box, entry, facts, body)
     cards[#cards + 1] = update_card(page, "next", steps, { word = entry.held and texts.questlog_next or texts.questlog_goals, accent = entry.held and colours.gold or false, badge = went and badge or false, width = inner })
+    cards[#cards + 1] = update_card(page, "place", read_place_rows(page.cards.place, entry, facts, body), { word = texts.questlog_place, width = inner })
     cards[#cards + 1] = update_card(page, "who", read_who_rows(page.cards.who.box, facts), { word = texts.questlog_questie_head, open = folds.who == true, badge = badge, width = inner })
     cards[#cards + 1] = update_card(page, "life", read_life_rows(page.cards.life.box, entry), { word = texts.questlog_life, open = folds.life == true, width = inner })
     return cards
@@ -373,6 +464,7 @@ local function update_cards_hidden(page)
         page.cards[key]:Hide()
         update_box(page.cards[key].box, {}, 0)
     end
+    page.cards.place.map:Hide()
 end
 
 local function read_page_rows(page, entry, inner, facts)
@@ -412,6 +504,7 @@ local function create_box(content, plan)
 end
 
 local BOXES = {
+    place = { columns = { "rest" }, row = 0 },
     next = { columns = { "rest", "auto", "auto", "auto" }, gap = 14, row = 0, row_gap = 6, x = { "left", "right", "right", "right" }, cut = { true } },
     sheet = { columns = { "rest" }, row = 0, row_gap = 8 },
     who = { columns = { "auto", "rest" }, gap = 10, row = 0, row_gap = 4, cut = { [2] = true } },
@@ -434,6 +527,7 @@ local function create_card(page, key)
     local card = VGA.FoldCard.create(page.parent, { on_toggle = render_card_toggled })
     card.key = key
     card.box = create_pool(card.body, BOXES[key])
+    if key == "place" then card.map = VGA.MapExcerpt.create(card.body) end
     if key ~= "sheet" then return card end
     card.meta = create_box(card.body, { columns = { "auto", "auto", "auto", "auto" }, gap = 6, row = 0 })
     card.more = VGA.Button.create(card.body, { kind = "ink", words = VGA.TEXTS.questlog_more, on_click = render_text_toggled })

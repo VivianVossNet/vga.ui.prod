@@ -1,10 +1,11 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: what Questie knows of a quest, read for the window »Questlog« while our own quest book has not measured it (K1403, manual/view/vga-questlog-questie.html A): the giver and the hand-in, each with its name, map and place; the chain, the quests before by name and the one after; every drop objective's item with the creatures dropping it and Questie's chance, the best first, vendors and objects left out; the experience and the money. Read from Questie's own modules as installed - QuestieDB (GetQuest, GetNPC, GetItem, QueryQuestSingle, GetItemDroprate), ZoneDB (GetUiMapIdByAreaId) and QuestXP -, only where Questie is installed and ready, at the moment the page is laid; nothing of it is kept or sent anywhere. A chance is Questie's figure in per cent, its sign dropped - the server tables mark a quest-only drop with a minus. One task: read Questie's knowledge of one quest.
+-- Scope: what Questie knows of a quest, read for the window »Questlog« while our own quest book has not measured it (K1403, manual/view/vga-questlog-questie.html A): the giver and the hand-in, each with its name, map and place; the chain, the quests before by name and the one after; every drop objective's item with the creatures dropping it and Questie's chance, the best first, vendors and objects left out; the experience and the money. Read from Questie's own modules as installed - QuestieDB (GetQuest, GetNPC, GetItem, QueryQuestSingle, GetItemDroprate), ZoneDB (GetUiMapIdByAreaId) and QuestXP -, only where Questie is installed and ready, at the moment the page is laid; nothing of it is kept or sent anywhere. A chance is Questie's figure in per cent, its sign dropped - the server tables mark a quest-only drop with a minus. One task: read Questie's knowledge of one quest. It reads too the places of the objective's sources - its creatures and objects and the creatures its items drop from, at most 300 -, the quest's area on the Questlog's map excerpt (K1416).
 
--- {K1403}
+-- {K1416} {K1403}
 
 local _, addon = ...
+local PLACES = 300
 
 local function read_modules()
     local loader = QuestieLoader
@@ -26,6 +27,35 @@ local function read_names(modules, ids)
     local names = {}
     for _, id in ipairs(ids or {}) do names[#names + 1] = modules.db.QueryQuestSingle(id, "name") end
     return #names > 0 and names or nil
+end
+
+local function write_spawns(modules, spawns, places)
+    for area, spots in pairs(spawns or {}) do
+        local map = modules.zones:GetUiMapIdByAreaId(area)
+        for _, spot in ipairs(map and spots or {}) do
+            if #places < PLACES and spot[1] >= 0 then places[#places + 1] = { map = map, x = spot[1] / 100, y = spot[2] / 100 } end
+        end
+    end
+end
+
+local function read_spawns(modules, kind, id)
+    local found = kind == "monster" and modules.db:GetNPC(id) or kind == "object" and modules.db:GetObject(id) or nil
+    return found and found.spawns
+end
+
+local function write_item_places(modules, item, places)
+    for _, source in ipairs(item and item.Sources or {}) do
+        if not source.Vendor then write_spawns(modules, read_spawns(modules, source.Type, source.Id), places) end
+    end
+end
+
+local function read_places(modules, quest)
+    local places = {}
+    for _, objective in ipairs(quest.ObjectiveData or {}) do
+        write_spawns(modules, read_spawns(modules, objective.Type, objective.Id), places)
+        if objective.Type == "item" then write_item_places(modules, modules.db:GetItem(objective.Id), places) end
+    end
+    return places
 end
 
 local function check_higher(first, second)
@@ -63,7 +93,7 @@ local function read_facts(modules, id)
     if not quest then return nil end
     local starts, finisher = quest.Starts or {}, quest.Finisher or {}
     local after = quest.nextQuestInChain and quest.nextQuestInChain ~= 0 and modules.db.QueryQuestSingle(quest.nextQuestInChain, "name") or nil
-    local facts = { giver = read_figure(modules, (starts.NPC or {})[1]), taker = read_figure(modules, (finisher.NPC or {})[1]), before = read_names(modules, quest.preQuestSingle) or read_names(modules, quest.preQuestGroup), after = after, drops = read_drops(modules, quest) }
+    local facts = { giver = read_figure(modules, (starts.NPC or {})[1]), taker = read_figure(modules, (finisher.NPC or {})[1]), before = read_names(modules, quest.preQuestSingle) or read_names(modules, quest.preQuestGroup), after = after, drops = read_drops(modules, quest), places = read_places(modules, quest) }
     read_reward(modules, id, facts)
     return facts
 end

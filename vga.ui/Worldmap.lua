@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's world map, a window of its own as the accepted draft draws it (manual/view/vga-map.html, K0804-K0811): LibVGA's dialog »Weltkarte«, fixed by the chosen size - 900 by 680 draft pixels at Mittel -, with its pin and close, a head button that centres on the player, and its status line with the pointer's coordinates in the zone in the figure face and the zone's name; over LibVGA's map canvas the controls float - zoom in and out, centre and the layers at the upper right, at the lower left a switch between the continents, LibVGA's pop-up, and the zone in view beside it -; one view per continent, Kalimdor or the Eastern Kingdoms, never the world as one map, the map cut cleanly at the view's edge, every zone's map fully revealed - its base art and every one of its overlay pieces, explored or not, from vga.ui's table of the game's WorldMapOverlay (Data/Overlays.lua, K0826) - and a city within a zone, Undercity, laid over it as its detail view at close zoom, fading in and kept above the minimap tiles (K0822); every level - continent, zone maps, cities, minimap tiles - fades in by its transparency over wide, overlapping bands of the zoom, the lower ones staying underneath (K0825), the view's rim LibVGA's notches rounding its corners in the dialog's ground with a fine ring and a faint inner shade (K0821); the layers panel holds three groups, Welt, Reisen, Ich und Gruppe, each layer kept in the settings and greyed while it has nothing to show yet. The world is the game's own: each view the plane of its continent's own map, at its art's proportions, its zones placed by the game's rectangles on the continent; far out the continent's own map art, closer in the game's minimap tiles, loaded from the game by their file IDs through vga.ui's table (Data/Minimap.lua) and only those in view (K0807, K0808). Its layers - the player, party, quests, flight masters, own pins and the waypoint, townsfolk - are the owner's signs as LibVGA's map marks (Maplayers.lua, K0815), laid anew five times a second while it shows; the hatching outside the zone (K0812) is off for now (K0821); a Ctrl-click sets an own pin. The game's map key M and its map button open this map instead of the game's, whose map the setting »Karte des Spiels« brings back (K0810).
+-- Scope: vga.ui's world map, a window of its own as the accepted draft draws it (manual/view/vga-map.html, K0804-K0811): LibVGA's dialog »Weltkarte«, fixed by the chosen size - 900 by 680 draft pixels at Mittel -, with its pin and close, a head button that centres on the player, and its status line with the pointer's coordinates in the zone in the figure face and the zone's name; over LibVGA's map canvas the controls float - zoom in and out, centre and the layers at the upper right, at the lower left a switch between the continents, LibVGA's pop-up, and the zone in view beside it -; one view per continent, Kalimdor or the Eastern Kingdoms, never the world as one map, the map cut cleanly at the view's edge, every zone's map fully revealed - its base art and every one of its overlay pieces, explored or not, from vga.ui's table of the game's WorldMapOverlay (Data/Overlays.lua, K0826) - and a city within a zone, Undercity, laid over it as its detail view at close zoom, fading in and kept above the minimap tiles (K0822); every level - continent, zone maps, cities, minimap tiles - fades in by its transparency over wide, overlapping bands of the zoom, the lower ones staying underneath (K0825), the view's rim LibVGA's notches rounding its corners in the dialog's ground with a fine ring and a faint inner shade (K0821); the layers panel holds three groups, Welt, Reisen, Ich und Gruppe, each layer kept in the settings and greyed while it has nothing to show yet. The world is the game's own: each view the plane of its continent's own map, at its art's proportions, its zones placed by the game's rectangles on the continent; far out the continent's own map art, closer in the game's minimap tiles, loaded from the game by their file IDs through vga.ui's table (Data/Minimap.lua) and only those in view (K0807, K0808). Its layers - the player, party, quests, flight masters, own pins and the waypoint, townsfolk - are the owner's signs as LibVGA's map marks (Maplayers.lua, K0815), laid anew five times a second while it shows; the hatching outside the zone (K0812) is off for now (K0821); a Ctrl-click sets an own pin. The game's map key M and its map button open this map instead of the game's, whose map the setting »Karte des Spiels« brings back (K0810). Its pictures are read for any canvas on a continent's plane by addon.read_map_pictures, and a map's continent, its rect there and the plane's aspect by addon.read_map_plane, for the Questlog's map excerpt (K1414); asked with tiles, it gives the continent's art and the minimap's tiles at full strength, no drawn zone map, whatever the depth (K1418).
 
--- {K1405} {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
+-- {K1418} {K1414} {K1405} {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -29,7 +29,8 @@ local LAYERS = {
 }
 local READY = { flight = true, party = true, quests = true, pins = true, townsfolk = true }
 local TICK = 0.2
-local window, world
+local window, world, plane_now
+local TILES_ALONE = { continent = 1, zone = 0, city = 0, tiles = 1 }
 local tile_rects = {}
 
 local function read_rect(id)
@@ -63,7 +64,7 @@ local function read_world()
 end
 
 local function read_plane_rect(map, given)
-    local plane = given or (window and window.continent)
+    local plane = given or plane_now or (window and window.continent)
     if not plane or map.id == plane.id then return { 0, 1, 0, 1 } end
     map.plane_rects = map.plane_rects or {}
     if map.plane_rects[plane.id] == nil then
@@ -204,23 +205,35 @@ end
 local function write_zones(pictures, view, alphas)
     if not world.masked then write_zone_masks() end
     for _, zone in ipairs(world.zones) do
-        local rect = zone.parent == window.continent.id and read_plane_rect(zone)
+        local rect = zone.parent == plane_now.id and read_plane_rect(zone)
         if rect and check_meets(rect, view[1], view[2], view[3], view[4]) then
             if zone.city then write_city(zone, pictures, alphas.city) else write_revealed_whole(zone, pictures, { level = 2, alpha = alphas.zone, kind = "zone", mask = zone.mask, map = zone.id }) end
         end
     end
 end
 
-local function read_pictures(canvas)
+local function read_plane_pictures(canvas, alphas)
     local pictures, view = {}, { VGA.MapCanvas.read_view(canvas) }
-    local alphas = read_alphas(VGA.MapCanvas.read_depth(canvas))
-    write_art(window.continent, pictures, { level = 1, alpha = alphas.continent, kind = "continent" })
+    write_art(plane_now, pictures, { level = 1, alpha = alphas.continent, kind = "continent" })
     write_zones(pictures, view, alphas)
     if alphas.tiles <= 0 then return pictures end
     for instance, continent in pairs(INSTANCES) do
-        if continent == window.continent.id then write_tiles(instance, pictures, view, alphas.tiles) end
+        if continent == plane_now.id then write_tiles(instance, pictures, view, alphas.tiles) end
     end
     return pictures
+end
+
+function addon.read_map_pictures(canvas, continent, tiles)
+    read_world()
+    plane_now = continent
+    local done, pictures = pcall(read_plane_pictures, canvas, tiles and TILES_ALONE or read_alphas(VGA.MapCanvas.read_depth(canvas)))
+    plane_now = nil
+    if not done then error(pictures, 0) end
+    return pictures
+end
+
+local function read_pictures(canvas)
+    return addon.read_map_pictures(canvas, window.continent)
 end
 
 local function read_place_at(across, down)
@@ -461,11 +474,22 @@ local function update_window()
     VGA.MapCanvas.update(window.canvas, { most = math.min(window.canvas:GetWidth(), window.canvas:GetHeight()) * MOST_ZOOM })
 end
 
-local function read_player_continent()
-    local map = C_Map.GetBestMapForUnit("player")
+local function read_map_continent(map)
     local entry = map and C_Map.GetMapInfo(map)
     while entry and entry.mapType and entry.mapType > 2 do entry = C_Map.GetMapInfo(entry.parentMapID) end
     return entry and read_world().by_id[entry.mapID]
+end
+
+local function read_player_continent()
+    return read_map_continent(C_Map.GetBestMapForUnit("player"))
+end
+
+function addon.read_map_plane(map)
+    local continent = read_map_continent(map)
+    local rect = continent and read_plane_rect(read_world().by_id[map] or { id = map }, continent)
+    if not rect then return nil end
+    local layer = read_art_layer(continent.id)
+    return { continent = continent, rect = rect, aspect = layer and layer.layerWidth / layer.layerHeight or 1 }
 end
 
 local function render_opened()
