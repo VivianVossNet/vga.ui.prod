@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's slider as the accepted draft draws it (manual/view/vga-probe.html, .sl): a flat dark track with rounded ends and a fine edge, a rounded gold fill, a round gold thumb ringed in black that rests on its stops - the opacities in steps of ten per cent -, a value between them shown at the nearest, the value grey beside it, in a room as wide as the widest of its words - every stop as it writes it and every word it was given in place of its value, »wie Allgemein« -, at the least the room of »75 %«, so no word runs over its row's frame (K1276). A slider may carry its own way of writing its value (render), as the quest tracker's width in pixels. Its value reaches its owner at most once a frame however fast it is dragged, and once more, through on_settle, when the mouse lets it go (K0554).
 
--- {K1276} {K1163} {K1142} {K1129} {K1128} {K1125} {K0794} {K0319} {K0322} {K0330} {K0337}
+-- {K1448} {K1276} {K1163} {K1142} {K1129} {K1128} {K1125} {K0794} {K0319} {K0322} {K0330} {K0337}
 
 local VGA = LibVGA
 VGA.Slider = {}
@@ -12,6 +12,10 @@ local DOUBLE_CLICK = 0.35
 
 function VGA.Slider.read_width()
     return math.floor((VGA.Scale.read_size(6) * 2 + VGA.Scale.read_size(-2) + VGA.Scale.read_size(4)) * 1.5 + 0.5)
+end
+
+function VGA.Slider.read_tail(slider)
+    return (slider.reach or 0) + VGA.Scale.read_size(-2) + (slider.room or VGA.Scale.read_size(4))
 end
 
 function VGA.Slider.read_reach(slider)

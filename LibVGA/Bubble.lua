@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's speech bubble, as the accepted draft draws it (manual/view/vga-npc-chat.html, K0840): words on aged parchment with its edge darkened inside, corners of sixteen draft pixels and the tail's corner of five at the side it speaks from - bottom left for the figure, bottom right for the player -; the figure's bubble the parchment itself with dark brown ink, the player's the same parchment laid over our gold. Its rim is cut by texture coordinates from Media/Bubble.tga, its middle is Media/Parchment.tga repeated, both made by tools/bubble/bubble.py from a parchment made by Gemini. The words wrap at the widest the owner allows, the bubble is as wide as its longest line and twelve draft pixels to each side, eight above and below. Its ground alone may also be laid at a size its owner gives, without a tail and in a tint of its own - the conversation's green bubble of the tick, »Quest angenommen«, across the course (VGA.Bubble.update, K0859).
 
--- {K1163} {K1152} {K1151} {K0859} {K0840}
+-- {K1422} {K1163} {K1152} {K1151} {K0859} {K0840}
 
 local VGA = LibVGA
 VGA.Bubble = {}
@@ -110,6 +110,7 @@ VGA.Bubble.PLAN = {
     { "height", "number" },
     { "tail", "string" },
     { "tint", "colour" },
+    { "paper", "string" },
 }
 
 function VGA.Bubble.read_size(bubble)
@@ -122,5 +123,6 @@ function VGA.Bubble.update(bubble, plan)
     local player, width, height = kept.side == "right", kept.width, kept.height
     if kept.words then width, height = update_said(bubble, kept.words, kept.most) end
     local tail = kept.tail or kept.side and (player and "BOTTOMRIGHT" or "BOTTOMLEFT") or nil
-    update_ground(bubble, width, height, tail, kept.tint or (player and colours.parchment_gold or WHITE))
+    local paper = kept.paper == "aged" and colours.parchment_aged or WHITE
+    update_ground(bubble, width, height, tail, kept.tint or (player and colours.parchment_gold or paper))
 end

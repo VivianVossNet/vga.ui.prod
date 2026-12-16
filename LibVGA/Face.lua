@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's faces (K0296, K0297, K0311, K1121): five faces to choose, Geologica by default, Blizzard's Friz Quadrata from the game itself in its Cyrillic file, which every client carries and which holds the Latin letters too, Exo 2, Philosopher and Fira Sans; of the chosen face one font object for every kind of text - tiny, small, body, bold, title, grand, grand_small, caption, figure, figure_dark, number, number_light -, each at its step of the scale and never smaller than 9, and the same kinds with the face's figures (figures_), and for frames standing open on the world (open_) with an outline where their ground is under a half, a step less or more (read_frame_font). The fonts are made anew whenever the scale or the face changes (update).
+-- Scope: LibVGA's faces (K0296, K0297, K0311, K1121): five faces to choose, Geologica by default, Blizzard's Friz Quadrata from the game itself in its Cyrillic file, which every client carries and which holds the Latin letters too, Exo 2, Philosopher and Fira Sans; of the chosen face one font object for every kind of text - tiny, small, body, bold, title, grand, grand_small, caption, figure, figure_dark, number, number_light, map_name and map_small - the map's names, 17 and 15.5 draft pixels (K1444) - and map_level, a zone's levels at 12.5 (K1451),, each at its step of the scale and never smaller than 9, and the same kinds with the face's figures (figures_), and for frames standing open on the world (open_) with an outline where their ground is under a half, a step less or more (read_frame_font). The fonts are made anew whenever the scale or the face changes (update).
 
--- {K1132} {K1121} {K1098} {K1047} {K1046} {K0789} {K0325} {K0311} {K0297} {K0296}
+-- {K1451} {K1444} {K1132} {K1121} {K1098} {K1047} {K1046} {K0789} {K0325} {K0311} {K0297} {K0296}
 
 local VGA = LibVGA
 VGA.Face = {}
@@ -61,6 +61,9 @@ local function read_shapes(plain, medium)
         figure_dark = { medium, -1, "", VGA.COLOURS.dark_ink },
         number = { medium, 1, "THICKOUTLINE" },
         number_light = { medium, 1, "OUTLINE" },
+        map_name = { medium, 1.12 },
+        map_small = { medium, 0.73 },
+        map_level = { medium, -0.16 },
     }
 end
 

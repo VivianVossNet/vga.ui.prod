@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the world map's layers fed by what the game gives (K0805), drawn as LibVGA's map marks in the owner's signs (K0813, K0815), on the world map or, for the minimap, on the plane of the continent the player stands on (K0925); a figure's place kept as its zone and position there, turned into the plane's only when read (K0925); a quest giver from Questie marked only for a quest Questie still holds available and the figure did not refuse - its list by figure keeps quests it has let go -, its sign by its best quest; Questie's bankers, battle masters, stable masters - a hunter's too - and its mailboxes, objects not figures, by the player's faction, as our own signs (K0957): »QuestTake« in range, »QuestTakeLow« one the game shows grey, »QuestTakeHigh« one above the player's level (K0946): the player's sign turned by the facing; the party in their class colours; the player's corpse, where the game names its place on the zone in view, as the owner's tombstone in dark grey, its cross glowing gold (K0977, K0978); the quests of the zone in view - to hand in, in progress, to take where the game names a start -; the flight masters of the continent, learnt or not, the hostile ones left out, the faction in the card; own pins in orange, set by Ctrl and a click, taken off by a right click, the game's own waypoint beside them; townsfolk - vendors, repairers, barbers, the auction house, class and profession trainers - learnt by vga.ui itself whenever the player speaks with one, kept with the player's place in the account's saved variables (K0814). Each layer obeys its switch; the hatching covers everything outside the zone in view (K0812). Where Questie is installed and ready, its quest givers - the quests it holds available, by their figures' places in the zone in view - and its townsfolk - repairers, auctioneers, barbers, innkeepers, the player's class trainers, profession trainers and its vendors - are read at runtime, guarded, nothing copied, kept five seconds per map (K0814, K0822); every place at half the size of the quests in the quest view (VGA.MapMark.read_scale, K0822). VGA's own database comes once it is released. A quest under way from the game's quest log gets no sign at all: its point is the middle of its area, never a place to hand it in (K0967, K0968). A quest that can be done again is marked in the sky blue: to take, by Questie's repeatable, daily and weekly flags, ranked after a quest in range and before a grey one; to hand in, by the game's quest log (QuestTakeRepeat, QuestTurnRepeat; manual/view/vga-quest-blue.html A, K1385).
+-- Scope: the world map's layers fed by what the game gives (K0805), drawn as LibVGA's map marks in the owner's signs (K0813, K0815), on the world map or, for the minimap, on the plane of the continent the player stands on (K0925); a figure's place kept as its zone and position there, turned into the plane's only when read (K0925); a quest giver from Questie marked only for a quest Questie still holds available and the figure did not refuse - its list by figure keeps quests it has let go -, its sign by its best quest; Questie's bankers, battle masters, stable masters - a hunter's too - and its mailboxes, objects not figures, by the player's faction, as our own signs (K0957): »QuestTake« in range, »QuestTakeLow« one the game shows grey, »QuestTakeHigh« one above the player's level (K0946): the player's sign turned by the facing; the party in their class colours; the player's corpse, where the game names its place on the zone in view, as the owner's tombstone in dark grey, its cross glowing gold (K0977, K0978); the quests of the zone in view - to hand in, in progress, to take where the game names a start -; the flight masters of the continent, learnt or not, the hostile ones left out, the faction in the card; own pins in orange, set by Ctrl and a click, taken off by a right click, the game's own waypoint beside them; townsfolk - vendors, repairers, barbers, the auction house, class and profession trainers - learnt by vga.ui itself whenever the player speaks with one, kept with the player's place in the account's saved variables (K0814). Each layer obeys its switch; the hatching covers everything outside the zone in view (K0812). Where Questie is installed and ready, its quest givers - the quests it holds available, by their figures' places in the zone in view - and its townsfolk - repairers, auctioneers, barbers, innkeepers, the player's class trainers, profession trainers and its vendors - are read at runtime, guarded, nothing copied, kept five seconds per map (K0814, K0822); every place at half the size of the quests in the quest view (VGA.MapMark.read_scale, K0822). VGA's own database comes once it is released. A quest under way from the game's quest log gets no sign at all: its point is the middle of its area, never a place to hand it in (K0967, K0968). A quest that can be done again is marked in the sky blue: to take, by Questie's repeatable, daily and weekly flags, ranked after a quest in range and before a grey one; to hand in, by the game's quest log (QuestTakeRepeat, QuestTurnRepeat; manual/view/vga-quest-blue.html A, K1385). The signs of places - Questie's figures and objects, the game's quest signs - are read for every zone of the continent in view, never for the zone in the middle alone, so they stay while the middle moves (K1431); Questie's are kept a while only once Questie is ready. Signs of one kind closer than 16 yards to each other - Questie's places and the townsfolk vga.ui learnt - are drawn once, on the plane's own yards (C_Map.GetMapWorldSize); the one sign's card names its kind and everyone standing there with what each does, Questie's subName, the same figure once (K1437). Questie's profession trainers carry their profession's sign by its profession id, its vendors their goods' - reagents, poisons, trade goods, bags - by its vendor list, and signs merge only where the picture is the same too (K1440). A townsfolk entry kept in an old form, without its full place, is passed over, never breaking the layer (K1441). On the world map the townsfolk and Questie's places are read at every depth, and every service passes the names' gathering, which keeps it from the layers while its place shows it in a row (addon.read_ungathered, K1444); since K1446 the game's quest signs pass it too, every sign of a place gathers, and far out, where the names show the zones alone, no place's layer is read at all. Since K1449 a flight master and a figure of Questie's of the other faction are read too, marked hostile: they never show, on either map, but tell the names which places belong to the other faction.
 
--- {K1390} {K1385} {K1195} {K1159} {K1154} {K0977} {K0968} {K0957} {K0946} {K0925} {K0822} {K0815} {K0814} {K0813} {K0812} {K0805}
+-- {K1452} {K1449} {K1446} {K1444} {K1441} {K1440} {K1438} {K1437} {K1431} {K1390} {K1385} {K1195} {K1159} {K1154} {K0977} {K0968} {K0957} {K0946} {K0925} {K0822} {K0815} {K0814} {K0813} {K0812} {K0805}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -12,11 +12,15 @@ local TOWNSFOLK = { vendor = "Vendor", repair = "Repair", barber = "Barber", auc
 local TOWNSFOLK_WORDS = { vendor = "map_vendor", repair = "map_repair", barber = "map_barber", auction = "map_auction", class = "map_class_trainer", profession = "map_profession_trainer" }
 local PARTY = 4
 local QUESTIE_KINDS = { Repair = "Repair", Auctioneer = "Auction", Barber = "Barber", Innkeeper = "Inn", Banker = "Bank", Battlemaster = "Battle", ["Stable Master"] = "Stable" }
+local PROFESSION_SIGNS = { [129] = "FirstAid", [164] = "Blacksmithing", [165] = "Leatherworking", [171] = "Alchemy", [182] = "Herbalism", [185] = "Cooking", [186] = "Mining", [197] = "Tailoring", [202] = "Engineering", [333] = "Enchanting", [356] = "Fishing", [393] = "Skinning", [762] = "Mount" }
+local VENDOR_SIGNS = { Reagents = "Reagents", Poisons = "Poisons", ["Trade Goods"] = "Trade", Bags = "Bags" }
 local QUESTIE_WORDS = { Bank = "map_bank", Battle = "map_battle", Stable = "map_stable", Mail = "map_mail", Repair = "map_repair", Auction = "map_auction", Barber = "map_barber", Inn = "map_inn", Vendor = "map_vendor", ClassTrainer = "map_class_trainer", ProfessionTrainer = "map_profession_trainer", QuestTake = "map_quest_take" }
 local QUESTIE_KEEP = 5
 local questie_kept = {}
-local plane
+local plane, plane_id, yards
+local plane_maps = {}
 local GREEN = 5
+local MERGE_YARDS = 16
 
 local function check_layer(key)
     return VGA.Settings.read_store("map_layers")[key] ~= false
@@ -67,15 +71,19 @@ local function read_quest_kind(found)
     return "QuestOpen", texts.map_quest_open
 end
 
-local function read_quests(map)
-    local items = {}
-    if not (map and check_layer("quests") and C_QuestLog.GetQuestsOnMap) then return items end
+local function write_quests(items, map)
     for _, found in ipairs(C_QuestLog.GetQuestsOnMap(map) or {}) do
         local across, down = addon.read_map_world_point(map, found.x, found.y, plane)
         local kind, word = read_quest_kind(found)
         local title = C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(found.questID)
-        if across and kind ~= "QuestOpen" then items[#items + 1] = { kind = kind, across = across, down = down, card = { title or word, word } } end
+        if across and kind ~= "QuestOpen" and addon.check_map_quest_shown(found.questID) then items[#items + 1] = { kind = kind, across = across, down = down, card = { title or word, word } } end
     end
+end
+
+local function read_quests(map)
+    local items = {}
+    if not (map and check_layer("quests") and C_QuestLog.GetQuestsOnMap) then return items end
+    for _, each in ipairs(plane and addon.read_plane_maps(plane) or { map }) do write_quests(items, each) end
     return items
 end
 
@@ -90,9 +98,9 @@ local function read_flight(continent)
         local spot = node.position
         local across, down
         if spot then across, down = addon.read_map_world_point(continent, spot.x, spot.y, plane) end
-        if across and not check_hostile(node) then
+        if across then
             local kind = node.isUndiscovered and "FlightUnknown" or "Flight"
-            items[#items + 1] = { kind = kind, across = across, down = down, card = { node.name, node.isUndiscovered and texts.map_unknown or texts.map_learnt } }
+            items[#items + 1] = { kind = kind, across = across, down = down, hostile = check_hostile(node), card = { node.name, node.isUndiscovered and texts.map_unknown or texts.map_learnt } }
         end
     end
     return items
@@ -135,25 +143,35 @@ local function read_questie_modules()
     return { db = loader:ImportModule("QuestieDB"), zones = loader:ImportModule("ZoneDB"), available = loader:ImportModule("AvailableQuests"), folk = loader:ImportModule("Townsfolk"), lib = loader:ImportModule("QuestieLib") }
 end
 
-local function write_questie_npc(found, modules, npc_id, kind, object)
+local function read_plane_set(id)
+    if plane_maps[id] then return plane_maps[id] end
+    local set = { [id] = true }
+    for _, map in ipairs(addon.read_plane_maps({ id = id })) do set[map] = true end
+    plane_maps[id] = set
+    return set
+end
+
+local function write_questie_npc(found, modules, npc_id, kind, object, sign)
     local npc = object and modules.db:GetObject(npc_id) or modules.db:GetNPC(npc_id)
-    if not (npc and npc.friendly ~= false and npc.spawns) then return end
+    if not (npc and npc.spawns) then return end
     for area, spots in pairs(npc.spawns) do
-        if modules.zones:GetUiMapIdByAreaId(area) == found.map then
+        local map = modules.zones:GetUiMapIdByAreaId(area)
+        if map and found.maps[map] then
             for _, spot in ipairs(spots) do
-                local across, down = addon.read_map_world_point(found.map, spot[1] / 100, spot[2] / 100, plane)
-                if across then found.items[#found.items + 1] = { kind = kind, across = across, down = down, card = { npc.name, texts[QUESTIE_WORDS[kind]] } } end
+                local across, down = addon.read_map_world_point(map, spot[1] / 100, spot[2] / 100, plane)
+                if across then found.items[#found.items + 1] = { kind = kind, sign = sign, across = across, down = down, hostile = npc.friendly == false, word = texts[QUESTIE_WORDS[kind]], folk = { { name = npc.name, task = npc.subName } } } end
             end
         end
     end
 end
 
-local function write_questie_list(found, modules, list, kind, object)
-    for _, npc_id in pairs(list or {}) do write_questie_npc(found, modules, npc_id, kind, object) end
+local function write_questie_list(found, modules, list, kind, object, sign)
+    for _, npc_id in pairs(list or {}) do write_questie_npc(found, modules, npc_id, kind, object, sign) end
 end
 
 local function write_questie_folk(found, modules)
     local folk = modules.folk
+    if not folk then return end
     for key, kind in pairs(QUESTIE_KINDS) do write_questie_list(found, modules, folk.townsfolk and folk.townsfolk[key], kind) end
     local _, class = UnitClass("player")
     local trainers = folk.classSpecificTownsfolk and folk.classSpecificTownsfolk[class]
@@ -161,8 +179,8 @@ local function write_questie_folk(found, modules)
     write_questie_list(found, modules, trainers and trainers["Stable Master"], "Stable")
     local faction = folk.factionSpecificTownsfolk and folk.factionSpecificTownsfolk[UnitFactionGroup("player") or ""]
     write_questie_list(found, modules, faction and faction.Mailbox, "Mail", true)
-    for _, list in pairs(folk.professionTrainers or {}) do write_questie_list(found, modules, list, "ProfessionTrainer") end
-    for _, list in pairs(Questie.db and Questie.db.char and Questie.db.char.vendorList or {}) do write_questie_list(found, modules, list, "Vendor") end
+    for profession, list in pairs(folk.professionTrainers or {}) do write_questie_list(found, modules, list, "ProfessionTrainer", nil, PROFESSION_SIGNS[profession]) end
+    for goods, list in pairs(Questie.db and Questie.db.char and Questie.db.char.vendorList or {}) do write_questie_list(found, modules, list, "Vendor", nil, VENDOR_SIGNS[goods]) end
 end
 
 local function read_quest_rank(modules, quest_id, player)
@@ -186,24 +204,88 @@ local function read_npc_quest_kind(modules, quests)
     return kind
 end
 
-local function write_questie_places(found)
-    local modules = read_questie_modules()
-    if not modules then return end
-    for npc_id, quests in pairs(modules.available.__availableQuestsByNpc or {}) do
+local function write_questie_places(found, modules)
+    local available = modules.available
+    for npc_id, quests in pairs(available and available.__availableQuestsByNpc or {}) do
         local kind = read_npc_quest_kind(modules, quests)
         if kind then write_questie_npc(found, modules, npc_id, kind) end
     end
     if check_layer("townsfolk") then write_questie_folk(found, modules) end
 end
 
-local function read_questie_places(map)
-    local key = map .. ":" .. tostring(plane and plane.id)
+local function read_line(who)
+    return who.task and who.task ~= "" and (who.name .. " · " .. who.task) or who.name
+end
+
+local function write_card(item)
+    local first = item.folk[1]
+    if #item.folk == 1 then
+        item.card = { first.name, first.task or item.word }
+        return
+    end
+    item.card = { item.word }
+    for _, who in ipairs(item.folk) do item.card[#item.card + 1] = read_line(who) end
+end
+
+local function read_bucket(item, size)
+    return math.floor(item.across * size[1] / MERGE_YARDS), math.floor(item.down * size[2] / MERGE_YARDS)
+end
+
+local function check_near(other, item, size)
+    local wide, tall = (other.across - item.across) * size[1], (other.down - item.down) * size[2]
+    return other.kind == item.kind and other.sign == item.sign and other.hostile == item.hostile and wide * wide + tall * tall < MERGE_YARDS * MERGE_YARDS
+end
+
+local function read_near(buckets, item, size)
+    local column, row = read_bucket(item, size)
+    for across = column - 1, column + 1 do
+        for down = row - 1, row + 1 do
+            for _, other in ipairs(buckets[across .. ":" .. down] or {}) do
+                if check_near(other, item, size) then return other end
+            end
+        end
+    end
+end
+
+local function write_joined(near, item)
+    for _, who in ipairs(near.folk) do
+        if who.name == item.folk[1].name and who.task == item.folk[1].task then return end
+    end
+    near.folk[#near.folk + 1] = item.folk[1]
+end
+
+local function write_kept(buckets, merged, item, size)
+    merged[#merged + 1] = item
+    if not (size and item.folk) then return end
+    local column, row = read_bucket(item, size)
+    local key = column .. ":" .. row
+    buckets[key] = buckets[key] or {}
+    buckets[key][#buckets[key] + 1] = item
+end
+
+local function read_merged(items)
+    local size, merged, buckets = yards, {}, {}
+    for _, item in ipairs(items) do
+        local near = size and item.folk and read_near(buckets, item, size)
+        if near then write_joined(near, item) else write_kept(buckets, merged, item, size) end
+    end
+    for _, item in ipairs(merged) do
+        if item.folk then write_card(item) end
+    end
+    return merged
+end
+
+local function read_questie_places()
+    local modules = read_questie_modules()
+    if not (modules and plane_id) then return {} end
+    local key = plane_id .. ":" .. tostring(QuestieLoader)
     local kept = questie_kept[key]
     if kept and GetTime() - kept.at < QUESTIE_KEEP then return kept.items end
-    local found = { map = map, items = {}, at = GetTime() }
-    local ok = pcall(write_questie_places, found)
+    local found = { items = {}, at = GetTime(), maps = read_plane_set(plane_id) }
+    local ok = VGA.Safely.update("map questie places", write_questie_places, found, modules)
+    found.items = ok and read_merged(found.items) or {}
     questie_kept[key] = found
-    return ok and found.items or {}
+    return found.items
 end
 
 local function read_townsfolk()
@@ -212,9 +294,9 @@ local function read_townsfolk()
     for _, figure in pairs(VGA.Account.read_store("townsfolk")) do
         local across, down = figure.across, figure.down
         if figure.x then across, down = addon.read_map_world_point(figure.map, figure.x, figure.y, plane) end
-        if across then items[#items + 1] = { kind = TOWNSFOLK[figure.kind], across = across, down = down, card = { figure.name, texts[TOWNSFOLK_WORDS[figure.kind]] } } end
+        if across and down then items[#items + 1] = { kind = TOWNSFOLK[figure.kind], across = across, down = down, word = texts[TOWNSFOLK_WORDS[figure.kind]], folk = { { name = figure.name } } } end
     end
-    return items
+    return read_merged(items)
 end
 
 local function write_townsfolk(kind)
@@ -243,19 +325,41 @@ end
 
 local HEARD = { MERCHANT_SHOW = read_merchant_kind, BARBER_SHOP_OPEN = read_barber_kind, AUCTION_HOUSE_SHOW = read_auction_kind, TRAINER_SHOW = read_trainer_kind }
 
+local function read_yards(id)
+    local wide, tall = C_Map.GetMapWorldSize(id)
+    if (wide or 0) > 0 and (tall or 0) > 0 then return { wide, tall } end
+end
+
+local function read_friendly(items)
+    local kept = {}
+    for _, item in ipairs(items) do
+        if not item.hostile then kept[#kept + 1] = item end
+    end
+    return kept
+end
+
+local function read_kept(canvas, items)
+    if not canvas.vga_names then return read_friendly(items) end
+    return addon.read_ungathered(items)
+end
+
 function addon.update_map_layers(canvas, tier, zone, given)
     plane = given
+    plane_id = given and given.id or (zone and zone.parent)
+    yards = plane_id and read_yards(plane_id)
     local size = VGA.MapMark.read_size(tier)
     local map = zone and zone.id or C_Map.GetBestMapForUnit("player")
     local continent = zone and zone.parent
     VGA.MapMarks.update(canvas, { layer = "me", items = read_me(), size = size })
     VGA.MapMarks.update(canvas, { layer = "party", items = read_party(), size = size })
     VGA.MapMarks.update(canvas, { layer = "corpse", items = tier == "zone" and read_corpse(map) or {}, size = size })
-    VGA.MapMarks.update(canvas, { layer = "quests", items = tier == "zone" and read_quests(map) or {}, size = size })
-    VGA.MapMarks.update(canvas, { layer = "flight", items = tier ~= "world" and read_flight(continent) or {}, size = size })
+    local band = canvas.vga_names and addon.read_map_band() or "near"
+    VGA.MapMarks.update(canvas, { layer = "quests", items = read_kept(canvas, tier == "zone" and band ~= "far" and read_quests(map) or {}), size = size })
+    VGA.MapMarks.update(canvas, { layer = "flight", items = read_kept(canvas, tier ~= "world" and band ~= "far" and read_flight(continent) or {}), size = size })
     VGA.MapMarks.update(canvas, { layer = "pins", items = read_pins(), size = size })
-    VGA.MapMarks.update(canvas, { layer = "townsfolk", items = tier == "zone" and read_townsfolk() or {}, size = size })
-    VGA.MapMarks.update(canvas, { layer = "questie", items = tier == "zone" and map and read_questie_places(map) or {}, size = size })
+    local named = tier == "zone" or canvas.vga_names and band ~= "far"
+    VGA.MapMarks.update(canvas, { layer = "townsfolk", items = read_kept(canvas, named and read_townsfolk() or {}), size = size })
+    VGA.MapMarks.update(canvas, { layer = "questie", items = read_kept(canvas, named and read_questie_places() or {}), size = size })
 end
 
 local events = CreateFrame("Frame")

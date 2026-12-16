@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's dialog as the accepted drafts draw it (manual/view/vga-scale.html .dlg, vga-template.css .vt): the metal frame, the head with the mark, the gold title - on one line, left, ending before the leftmost of the head's buttons, a title too long for it cut with »…« (K0907) - and the close button, further buttons of the same make with an icon to its left where a dialog asks for them; always free to move, its ground down to a floor. The dialog opened or clicked last stands in front of every other, whole, so no two dialogs interleave (K0737). A dialog may own a foot, named when it is made: a quiet note at its left, its buttons at its right - plain ones first, the gold one last -, ten draft pixels above a row of 22 and fourteen below, fourteen from the sides, eight between the buttons; its user names their words, kinds and actions and never lays them, and the dialog's frame height with or without it is read by VGA.Window.read_frame_height (K0783). A foot with buttons may carry a status line of its own beneath them - its note at the left, money at the right, under a hairline (plan.status, filled by status_note and status_money, K0836), as the merchant's gold stands under its repair row. A foot without buttons is a status line thirty draft pixels high - the bags' and the loot window's -, its note at the left and, where asked, the money at the right, where asked on a darker band under a hairline; its user fills it by note and money (K0784). A dialog shown before it was ever placed stands in the middle of the screen (placed, K0816); one that belongs beside a window of the game stands at its right (beside and gap, K0835), since the game draws no frame without a place. Every dialog carries LibVGA's pin in its head as its own part, beside the close, made by the dialog's maker (K0767): grey while free, when the dialog can be dragged, gold while pinned, when its place is fixed and it cannot; its meaning in a tooltip, with a note of the owner's where it means more; its state kept on the dialog unless its user hands another keeper (pin), so the bags remember theirs and a fixed tooltip starts free (K0764). A foot without buttons is its status line alone (K0836). A window that ends a visit of the game when it closes hears its closing only after its first hiding (on_close, K0838): a new frame stands shown, so hiding it once at its making would end the very visit that made it, the merchant's, the talk, the quest, the trainer's, the flight master's, the bank's, as the auction house's did (K0681). The figure a window speaks with stands in Figure.lua (K1136). A foot's button its user hides is passed over, the shown ones closing up at the right, so one dialog may change its pair of buttons with its moment - the talk's »Auf Wiedersehen« alone, the quest's two (K0840). The foot may carry a badge at its left, LibVGA's chip of a kind and a word, the note after it - a positive hint as the trainer's own skill rank (badge, K0938). Its note may take a colour of its own for a moment that warns, and back its quiet one with false - the trade's »… hat das Angebot geändert« in red (note_colour, K1389). Made and changed by one plan since K1136: VGA.Window.create(plan), VGA.Window.update(window, plan) - without a plan it lays the window, with one it changes what the plan names; the narrow verbs for foot, status, pin, place and closing are plan fields. The settings row, once part of this file, stands in Row.lua, the rows of a page in Rowlist.lua (K1129). A window given fade (a number, or false for none) slides to that strength while the player moves and back to whole at rest or while the mouse is over it, as the game's own world map does (PlayerMovementFrameFader): one fader of LibVGA's sets every faded window's alpha, a tenth of the way per frame at sixty frames, so no window's own OnUpdate is taken (K1405).
+-- Scope: LibVGA's dialog as the accepted drafts draw it (manual/view/vga-scale.html .dlg, vga-template.css .vt): the metal frame, the head with the mark, the gold title - on one line, left, ending before the leftmost of the head's buttons, a title too long for it cut with »…« (K0907) - and the close button, further buttons of the same make with an icon to its left where a dialog asks for them; always free to move, its ground down to a floor. The dialog opened or clicked last stands in front of every other, whole, so no two dialogs interleave (K0737). A dialog may own a foot, named when it is made: a quiet note at its left, its buttons at its right - plain ones first, the gold one last -, ten draft pixels above a row of 22 and fourteen below, fourteen from the sides, eight between the buttons; its user names their words, kinds and actions and never lays them, and the dialog's frame height with or without it is read by VGA.Window.read_frame_height (K0783). A foot with buttons may carry a status line of its own beneath them - its note at the left, money at the right, under a hairline (plan.status, filled by status_note and status_money, K0836), as the merchant's gold stands under its repair row. A foot without buttons is a status line thirty draft pixels high - the bags' and the loot window's -, its note at the left and, where asked, the money at the right, where asked on a darker band under a hairline; its user fills it by note and money (K0784). A dialog shown before it was ever placed stands in the middle of the screen (placed, K0816); one that belongs beside a window of the game stands at its right (beside and gap, K0835), since the game draws no frame without a place. Every dialog carries LibVGA's pin in its head as its own part, beside the close, made by the dialog's maker (K0767): grey while free, when the dialog can be dragged, gold while pinned, when its place is fixed and it cannot; its meaning in a tooltip, with a note of the owner's where it means more; its state kept on the dialog unless its user hands another keeper (pin), so the bags remember theirs and a fixed tooltip starts free (K0764). A foot without buttons is its status line alone (K0836). A window that ends a visit of the game when it closes hears its closing only after its first hiding (on_close, K0838): a new frame stands shown, so hiding it once at its making would end the very visit that made it, the merchant's, the talk, the quest, the trainer's, the flight master's, the bank's, as the auction house's did (K0681). The figure a window speaks with stands in Figure.lua (K1136). A foot's button its user hides is passed over, the shown ones closing up at the right, so one dialog may change its pair of buttons with its moment - the talk's »Auf Wiedersehen« alone, the quest's two (K0840). The foot may carry a badge at its left, LibVGA's chip of a kind and a word, framed where asked, the note after it - a positive hint as the trainer's own skill rank (badge, K0938), the source of a page's facts as the Questlog's »DATEN: QUESTIE« (framed, K1426). Its note may take a colour of its own for a moment that warns, and back its quiet one with false - the trade's »… hat das Angebot geändert« in red (note_colour, K1389). A status line may carry LibVGA's slider at its right, a quiet word before it, its plan given at the making (slider: stops, value, on_change) and its word and value changed by slider_word and slider_value - the world map's strength while moving (K1448). Made and changed by one plan since K1136: VGA.Window.create(plan), VGA.Window.update(window, plan) - without a plan it lays the window, with one it changes what the plan names; the narrow verbs for foot, status, pin, place and closing are plan fields. The settings row, once part of this file, stands in Row.lua, the rows of a page in Rowlist.lua (K1129). A window given fade (a number, or false for none) slides to that strength while the player moves and back to whole at rest or while the mouse is over it, as the game's own world map does (PlayerMovementFrameFader): one fader of LibVGA's sets every faded window's alpha, a tenth of the way per frame at sixty frames, so no window's own OnUpdate is taken (K1405).
 
--- {K1405} {K1389} {K1242} {K1163} {K1146} {K1138} {K1137} {K1136} {K1129} {K0938} {K0907} {K0840} {K0838} {K0681} {K0792} {K0784} {K0783} {K0767} {K0764} {K0256} {K0296} {K0299} {K0324} {K0330} {K0337} {K0415} {K0737}
+-- {K1452} {K1448} {K1426} {K1405} {K1389} {K1242} {K1163} {K1146} {K1138} {K1137} {K1136} {K1129} {K0938} {K0907} {K0840} {K0838} {K0681} {K0792} {K0784} {K0783} {K0767} {K0764} {K0256} {K0296} {K0299} {K0324} {K0330} {K0337} {K0415} {K0737}
 
 local VGA = LibVGA
 VGA.Window = {}
@@ -140,6 +140,10 @@ local function create_foot(dialog, plan)
         foot.status_note = VGA.Text.create(foot, { kind = "small", colour = FOOT_INK })
         foot.status_money = VGA.Money.create(foot, { colour = FOOT_INK, kind = "small" })
     end
+    if plan.slider then
+        foot.slider_word = VGA.Text.create(foot, { kind = "small", colour = FOOT_INK })
+        foot.slider = VGA.Slider.create(foot, plan.slider)
+    end
     foot.buttons = {}
     for index, button in ipairs(plan.buttons or {}) do
         foot.buttons[index] = VGA.Button.create(foot, { words = button.words, kind = button.kind, on_click = button.on_click })
@@ -189,7 +193,7 @@ local function update_foot_badge(foot, badge)
     local draft, middle = VGA.Scale.read_draft_size, read_foot_middle(foot)
     foot.badge:SetShown(badge ~= nil)
     if not badge then return foot.note:SetPoint("LEFT", foot, "TOPLEFT", draft(FOOT_SIDE), middle) end
-    VGA.Chip.update(foot.badge, { kind = badge.kind or "grey", arrow = false, figure = badge.word or "" })
+    VGA.Chip.update(foot.badge, { kind = badge.kind or "grey", arrow = false, framed = badge.framed == true, figure = badge.word or "" })
     foot.badge:ClearAllPoints()
     foot.badge:SetPoint("LEFT", foot, "TOPLEFT", draft(FOOT_SIDE), middle)
     foot.note:SetPoint("LEFT", foot.badge, "RIGHT", draft(FOOT_GAP), 0)
@@ -212,8 +216,27 @@ local function update_money(dialog, copper)
     if type(copper) == "number" and dialog.foot.money then VGA.Money.update(dialog.foot.money, { copper = copper or 0 }) end
 end
 
+local function update_slider_word(dialog, word)
+    dialog.foot.slider_word:SetText(word)
+end
+
+local function update_slider_value(dialog, value)
+    VGA.Slider.update(dialog.foot.slider, { value = value })
+end
+
 local function update_badge(dialog, badge)
     update_foot_badge(dialog.foot, badge or nil)
+end
+
+local function update_foot_slider(foot, middle)
+    local draft, slider = VGA.Scale.read_draft_size, foot.slider
+    VGA.Slider.update(slider, {})
+    slider:ClearAllPoints()
+    slider:SetPoint("RIGHT", foot, "TOPRIGHT", -(draft(FOOT_SIDE) + VGA.Slider.read_tail(slider)), middle)
+    foot.slider_word:SetFontObject(VGA.Face.read_font("small"))
+    foot.slider_word:ClearAllPoints()
+    foot.slider_word:SetPoint("RIGHT", slider, "LEFT", -(VGA.Slider.read_reach(slider) + draft(FOOT_GAP)), 0)
+    return foot.slider_word
 end
 
 local function update_foot(dialog, inner)
@@ -223,6 +246,7 @@ local function update_foot(dialog, inner)
     foot:SetPoint("BOTTOMRIGHT", -inner, inner)
     foot:SetHeight(VGA.Window.read_foot_height(dialog))
     local beside, middle = foot.money, read_foot_middle(foot)
+    if foot.slider then beside = update_foot_slider(foot, middle) end
     if foot.band then foot.band:SetColorTexture(FOOT_GROUND[1], FOOT_GROUND[2], FOOT_GROUND[3], VGA.Settings.read_dialog_ground()) end
     if foot.money then
         foot.money:ClearAllPoints()
@@ -267,6 +291,48 @@ function VGA.Window.read_head_button(dialog, key)
     for _, button in ipairs(dialog.head_buttons) do
         if button.key == key then return button end
     end
+end
+
+function VGA.Window.read_side_width(dialog)
+    local side = dialog.side
+    return side and side.out and VGA.Scale.read_draft_size(side.width) or 0
+end
+
+local function update_left_held(dialog)
+    local left, top = dialog:GetLeft(), dialog:GetTop()
+    if not (left and top) then return end
+    dialog:ClearAllPoints()
+    dialog:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+end
+
+local function render_side_turned(grip)
+    local dialog = grip:GetParent()
+    local side = dialog.side
+    side.out = not side.out
+    update_left_held(dialog)
+    VGA.Grip.update(side.grip, { out = side.out })
+    if side.on_turn then side.on_turn(dialog, side.out) end
+end
+
+local function create_side(dialog, plan)
+    local side = CreateFrame("Frame", nil, dialog)
+    side.width, side.on_turn, side.out = plan.width, plan.on_turn, plan.out == true
+    side.line = VGA.Hairline.create(dialog, { upright = true })
+    side.grip = VGA.Grip.create(dialog, { out = side.out, on_click = render_side_turned })
+    return side
+end
+
+local function update_side(dialog, inner, foot)
+    local side, width = dialog.side, VGA.Window.read_side_width(dialog)
+    side:SetShown(width > 0)
+    side.line:SetShown(width > 0)
+    VGA.Grip.update(side.grip)
+    side:ClearAllPoints()
+    side:SetPoint("TOPLEFT", dialog.body, "TOPRIGHT", 1, 0)
+    side:SetPoint("BOTTOMRIGHT", -inner, inner + foot)
+    side.line:ClearAllPoints()
+    side.line:SetPoint("TOPLEFT", dialog.body, "TOPRIGHT")
+    side.line:SetPoint("BOTTOMLEFT", dialog.body, "BOTTOMRIGHT")
 end
 
 function VGA.Window.read_body_width(width)
@@ -319,6 +385,10 @@ VGA.Window.PLAN = {
     { "head_buttons", "table" },
     { "band", "boolean" },
     { "status", "boolean" },
+    { "slider", "table" },
+    { "side", "table" },
+    { "slider_word", "string", update_slider_word },
+    { "slider_value", "number", update_slider_value },
     { "title", "string", update_title },
     { "note", "string", update_note },
     { "note_colour", "table|false", update_note_colour },
@@ -335,7 +405,7 @@ VGA.Window.PLAN = {
 }
 
 local function check_foot(plan)
-    return plan.foot or plan.buttons or plan.band or plan.status or plan.money or plan.note
+    return plan.foot or plan.buttons or plan.band or plan.status or plan.money or plan.note or plan.slider
 end
 
 function VGA.Window.create(plan)
@@ -366,6 +436,7 @@ function VGA.Window.create(plan)
     dialog.body = CreateFrame("Frame", nil, dialog)
     for _, button in ipairs(plan.head_buttons or {}) do create_head_button(dialog, button) end
     if check_foot(plan) then dialog.foot = create_foot(dialog, plan) end
+    if plan.side then dialog.side = create_side(dialog, plan.side) end
     tinsert(UISpecialFrames, name)
     VGA.Plan.update(dialog, plan, VGA.Window.PLAN)
     return dialog
@@ -414,7 +485,9 @@ local function update_laid(dialog)
     if dialog.foot then update_foot(dialog, inner) end
     dialog.body:ClearAllPoints()
     dialog.body:SetPoint("TOPLEFT", dialog.head, "BOTTOMLEFT", 0, -1)
-    dialog.body:SetPoint("BOTTOMRIGHT", -inner, inner + VGA.Window.read_foot_height(dialog))
+    local foot = VGA.Window.read_foot_height(dialog)
+    dialog.body:SetPoint("BOTTOMRIGHT", -inner - VGA.Window.read_side_width(dialog), inner + foot)
+    if dialog.side then update_side(dialog, inner, foot) end
     update_pin_look(dialog)
 end
 

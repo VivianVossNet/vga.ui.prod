@@ -1,23 +1,24 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's world map, a window of its own as the accepted draft draws it (manual/view/vga-map.html, K0804-K0811): LibVGA's dialog »Weltkarte«, fixed by the chosen size - 900 by 680 draft pixels at Mittel -, with its pin and close, a head button that centres on the player, and its status line with the pointer's coordinates in the zone in the figure face and the zone's name; over LibVGA's map canvas the controls float - zoom in and out, centre and the layers at the upper right, at the lower left a switch between the continents, LibVGA's pop-up, and the zone in view beside it -; one view per continent, Kalimdor or the Eastern Kingdoms, never the world as one map, the map cut cleanly at the view's edge, every zone's map fully revealed - its base art and every one of its overlay pieces, explored or not, from vga.ui's table of the game's WorldMapOverlay (Data/Overlays.lua, K0826) - and a city within a zone, Undercity, laid over it as its detail view at close zoom, fading in and kept above the minimap tiles (K0822); every level - continent, zone maps, cities, minimap tiles - fades in by its transparency over wide, overlapping bands of the zoom, the lower ones staying underneath (K0825), the view's rim LibVGA's notches rounding its corners in the dialog's ground with a fine ring and a faint inner shade (K0821); the layers panel holds three groups, Welt, Reisen, Ich und Gruppe, each layer kept in the settings and greyed while it has nothing to show yet. The world is the game's own: each view the plane of its continent's own map, at its art's proportions, its zones placed by the game's rectangles on the continent; far out the continent's own map art, closer in the game's minimap tiles, loaded from the game by their file IDs through vga.ui's table (Data/Minimap.lua) and only those in view (K0807, K0808). Its layers - the player, party, quests, flight masters, own pins and the waypoint, townsfolk - are the owner's signs as LibVGA's map marks (Maplayers.lua, K0815), laid anew five times a second while it shows; the hatching outside the zone (K0812) is off for now (K0821); a Ctrl-click sets an own pin. The game's map key M and its map button open this map instead of the game's, whose map the setting »Karte des Spiels« brings back (K0810). Its pictures are read for any canvas on a continent's plane by addon.read_map_pictures, and a map's continent, its rect there and the plane's aspect by addon.read_map_plane, for the Questlog's map excerpt (K1414); asked with tiles, it gives the continent's art and the minimap's tiles at full strength, no drawn zone map, whatever the depth (K1418).
+-- Scope: vga.ui's world map, a window of its own as the accepted draft draws it (manual/view/vga-map.html, K0804-K0811): LibVGA's dialog »Weltkarte«, fixed by the chosen size - 900 by 680 draft pixels at Mittel -, with its pin and close, a head button that centres on the player, and its status line with the pointer's coordinates in the zone in the figure face and the zone's name; over LibVGA's map canvas the controls float - zoom in and out, centre and the layers at the upper right, at the lower left a switch between the continents, LibVGA's pop-up, and the zone in view beside it -; one view per continent, Kalimdor or the Eastern Kingdoms, never the world as one map, the map cut cleanly at the view's edge, the editor's map alone - the game's minimap tiles at full strength at every depth, black sea where none lies, zoomed out no farther than twelve tiles across and nine down (K1433); the drawn map, its zone overlays and cities and the choice between the two looks (K0822, K0825, K0826, K1430) are gone (K1434); the view's rim LibVGA's notches rounding its corners in the dialog's ground with a fine ring and a faint inner shade (K0821); the layers panel holds three groups, Welt, Reisen, Ich und Gruppe, each layer kept in the settings and greyed while it has nothing to show yet. The world is the game's own: each view the plane of its continent's own map, at its art's proportions, its zones placed by the game's rectangles on the continent; the game's minimap tiles, loaded from the game by their file IDs through vga.ui's table (Data/Minimap.lua) and only those in view (K0807, K0808). Its layers - the player, party, quests, flight masters, own pins and the waypoint, townsfolk - are the owner's signs as LibVGA's map marks (Maplayers.lua, K0815), laid anew five times a second while it shows; the hatching outside the zone (K0812) is off for now (K0821); a Ctrl-click sets an own pin. The game's map key M and its map button open this map instead of the game's, whose map the setting »Karte des Spiels« brings back (K0810). Parked by K0827 and taken up again by K1431: M opens it once more; it draws the area of every quest the log holds on the continent in view by LibVGA's map area, the layer »Questgebiete« (addon.read_quest_areas, Questareas.lua), and names the zones on a continent for the layers (addon.read_plane_maps). Its pictures are read for any canvas on a continent's plane by addon.read_map_pictures, and a map's continent, its rect there and the plane's aspect by addon.read_map_plane, for the Questlog's map excerpt (K1414); it gives the minimap's tiles alone (K1418, K1434). The view cannot be drawn farther than five grid cells off the shore: its bounds are the continent's land - its zones' rectangles cut by its tiles' - widened by five game cells, the view held inside and centred where it is wider (addon.read_land_rect, K1443). It names zones, cities and places beneath the signs (Mapnames.lua, K1444), giving the world's point of a game position (addon.read_world_point) and a continent's instance (addon.read_map_instance). Since K1447 a view only moved - its zoom, size and continent the same - stands the signs and names laid anew without laying them; the layers are laid when one of them changes and at the map's tick. Its status line carries LibVGA's slider »Beim Laufen« at its right, the strength while moving from 10 to 60 per cent in steps of ten, the same setting as the tab »Karte«'s (addon.write_map_fade, K1448). Its quest bar is laid anew from outside by addon.update_world_map_bar (K1455).
 
--- {K1418} {K1414} {K1405} {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
+-- {K1455} {K1452} {K1448} {K1447} {K1444} {K1443} {K1439} {K1438} {K1436} {K1435} {K1434} {K1433} {K1431} {K1430} {K1418} {K1414} {K1405} {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
 
 local _, addon = ...
 local VGA = LibVGA
-addon.world_map_parked = true
 local colours = VGA.COLOURS
 VGA.Settings.create({ key = "map_fade", default = 0.3 })
+addon.map_fades = { 0.1, 0.2, 0.3, 0.4, 0.5, 0.6 }
 local WIDTH, HEIGHT = 900, 680
 local WORLD = 947
 local TILE = 1600 / 3
+local DEPTHS = { path = 0.2, zone = 1.6 }
 local CHUNKS = 16
-local FADES = { zone = { 0.2, 1.6 }, city = { 1.2, 2.5 }, tiles = { 1.4, 2.9 } }
-local PIECE = 256
-local SMALLEST_FILE = 16
 local MOST_ZOOM = 96
 local TILES_AT_ONCE = 160
+local TILES_ACROSS = 12
+local TILES_DOWN = 9
+local SHORE_CELLS = 5
 local CONTROL = 26
 local INSTANCES = { [0] = 1415, [1] = 1414 }
 local INSTANCES_BY_MAP = { [1415] = 0, [1414] = 1 }
@@ -25,28 +26,17 @@ local PATH_INSET = 10
 local LAYERS = {
     { heading = "map_group_world", keys = { "unexplored", "levels", "roads" } },
     { heading = "map_group_travel", keys = { "flight", "routes", "boats" } },
-    { heading = "map_group_me", keys = { "party", "quests", "pins", "townsfolk", "dungeons" } },
+    { heading = "map_group_me", keys = { "party", "quests", "areas", "pins", "townsfolk", "dungeons" } },
 }
-local READY = { flight = true, party = true, quests = true, pins = true, townsfolk = true }
+local READY = { flight = true, party = true, quests = true, areas = true, pins = true, townsfolk = true }
 local TICK = 0.2
 local window, world, plane_now
-local TILES_ALONE = { continent = 1, zone = 0, city = 0, tiles = 1 }
 local tile_rects = {}
+local lands = {}
 
 local function read_rect(id)
     local left, right, top, bottom = C_Map.GetMapRectOnMap(id, WORLD)
     if left then return { left, right, top, bottom } end
-end
-
-local function check_inside(inner, outer)
-    return inner[1] >= outer[1] and inner[2] <= outer[2] and inner[3] >= outer[3] and inner[4] <= outer[4]
-end
-
-local function check_city(zone)
-    for _, other in ipairs(world.zones) do
-        if other ~= zone and other.parent == zone.parent and check_inside(zone.rect, other.rect) then return true end
-    end
-    return false
 end
 
 local function read_world()
@@ -59,7 +49,6 @@ local function read_world()
         if entry and map.mapType == 3 then world.zones[#world.zones + 1] = entry end
         if entry then world.by_id[map.mapID] = entry end
     end
-    for _, zone in ipairs(world.zones) do zone.city = check_city(zone) end
     return world
 end
 
@@ -83,80 +72,18 @@ local function read_art_layer(id)
     return layers and layers[1]
 end
 
-local function read_smooth(fade, depth)
-    local share = math.max(0, math.min(1, (depth - fade[1]) / (fade[2] - fade[1])))
-    return share * share * (3 - 2 * share)
-end
-
-local function read_alphas(depth)
-    return { continent = 1, zone = read_smooth(FADES.zone, depth), city = read_smooth(FADES.city, depth), tiles = read_smooth(FADES.tiles, depth) }
-end
-
-local function read_crop(whole, step, index)
-    return math.min(1, (whole - index * step) / step)
-end
-
-local function write_art(map, pictures, look)
-    local layer = read_art_layer(map.id)
-    if not layer or look.alpha <= 0 then return end
-    local columns = math.ceil(layer.layerWidth / layer.tileWidth)
-    local rect = read_plane_rect(map)
-    if not rect then return end
-    local across = (rect[2] - rect[1]) * layer.tileWidth / layer.layerWidth
-    local down = (rect[4] - rect[3]) * layer.tileHeight / layer.layerHeight
-    for index, file in ipairs(C_Map.GetMapArtLayerTextures(map.id, 1) or {}) do
-        local column, row = (index - 1) % columns, math.floor((index - 1) / columns)
-        local s1, t1 = read_crop(layer.layerWidth, layer.tileWidth, column), read_crop(layer.layerHeight, layer.tileHeight, row)
-        local left, top = rect[1] + column * across, rect[3] + row * down
-        pictures[#pictures + 1] = { file = file, u0 = left, v0 = top, u1 = left + across * s1, v1 = top + down * t1, s1 = s1, t1 = t1, level = look.level, alpha = look.alpha, kind = look.kind, mask = look.mask, map = map.id }
-    end
-end
-
-local function read_file_size(pixels)
-    local size = SMALLEST_FILE
-    while size < pixels do size = size * 2 end
-    return size
-end
-
-local function write_piece(piece, place, pictures, look)
-    local layer, rect = place.layer, place.rect
-    local across, down = (rect[2] - rect[1]) / layer.layerWidth, (rect[4] - rect[3]) / layer.layerHeight
-    local wide, tall = piece[5], math.ceil(piece[4] / PIECE)
-    local width = place.column == wide and piece[3] - (wide - 1) * PIECE or PIECE
-    local height = place.row == tall and piece[4] - (tall - 1) * PIECE or PIECE
-    local file = piece[5 + (place.row - 1) * wide + place.column]
-    if not file or file == 0 then return end
-    local left = rect[1] + (piece[1] + PIECE * (place.column - 1)) * across
-    local top = rect[3] + (piece[2] + PIECE * (place.row - 1)) * down
-    pictures[#pictures + 1] = { file = file, u0 = left, v0 = top, u1 = left + width * across, v1 = top + height * down, s1 = width / read_file_size(width), t1 = height / read_file_size(height), level = look.level, alpha = look.alpha, kind = look.kind, mask = look.mask, map = look.map }
-end
-
-local function read_overlays(id)
-    local art = C_Map.GetMapArtID and C_Map.GetMapArtID(id)
-    return art and addon.map_overlays and addon.map_overlays[art] or {}
-end
-
-local function write_overlays(zone, pictures, look)
-    local layer, rect = read_art_layer(zone.id), read_plane_rect(zone)
-    if not (layer and rect and look.alpha > 0) then return end
-    for _, piece in ipairs(read_overlays(zone.id)) do
-        for row = 1, math.ceil(piece[4] / PIECE) do
-            for column = 1, piece[5] do write_piece(piece, { layer = layer, rect = rect, row = row, column = column }, pictures, look) end
-        end
-    end
-end
-
-local function write_revealed_whole(zone, pictures, look)
-    write_art(zone, pictures, look)
-    write_overlays(zone, pictures, look)
-end
-
 local function read_world_point(instance, north, west)
     local continent = read_world().by_id[INSTANCES[instance]]
     if not continent then return end
     local _, spot = C_Map.GetMapPosFromWorldPos(instance, CreateVector2D(north, west), continent.id)
     if not spot then return end
     return spot.x, spot.y
+end
+
+addon.read_world_point = read_world_point
+
+function addon.read_map_instance(continent)
+    return INSTANCES_BY_MAP[continent.id]
 end
 
 local function read_tile_rect(instance, key)
@@ -170,63 +97,92 @@ local function read_tile_rect(instance, key)
     return tile_rects[instance][key]
 end
 
-local function write_tiles(instance, pictures, view, alpha)
+local function write_tiles(instance, pictures, view)
     for key, file in pairs(addon.minimap_tiles[instance] or {}) do
         local rect = read_tile_rect(instance, key)
         if rect and check_meets(rect, view[1], view[2], view[3], view[4]) and #pictures < TILES_AT_ONCE then
-            pictures[#pictures + 1] = { file = file, u0 = rect[1], v0 = rect[3], u1 = rect[2], v1 = rect[4], level = 3, alpha = alpha, kind = "tile" }
+            pictures[#pictures + 1] = { file = file, u0 = rect[1], v0 = rect[3], u1 = rect[2], v1 = rect[4], level = 3, alpha = 1, kind = "tile" }
         end
     end
 end
 
-local function read_mask_rect(instance, mask)
-    local u0, v0 = read_world_point(instance, (32 - mask[3] / CHUNKS) * TILE, (32 - mask[2] / CHUNKS) * TILE)
-    local u1, v1 = read_world_point(instance, (32 - mask[5] / CHUNKS) * TILE, (32 - mask[4] / CHUNKS) * TILE)
-    if not (u0 and u1) then return nil end
-    return { file = mask[1], u0 = math.min(u0, u1), v0 = math.min(v0, v1), u1 = math.max(u0, u1), v1 = math.max(v0, v1) }
-end
-
-local function write_zone_masks()
-    local named = {}
-    for _, zone in ipairs(read_world().zones) do named[zone.name] = zone end
-    for instance, masks in pairs(addon.zone_masks or {}) do
-        for area, mask in pairs(masks) do
-            local zone = named[C_Map.GetAreaInfo and C_Map.GetAreaInfo(area) or ""]
-            if zone then zone.mask = read_mask_rect(instance, mask) end
-        end
-    end
-    world.masked = true
-end
-
-local function write_city(zone, pictures, alpha)
-    write_revealed_whole(zone, pictures, { level = 4, alpha = alpha, kind = "city", map = zone.id })
-end
-
-local function write_zones(pictures, view, alphas)
-    if not world.masked then write_zone_masks() end
-    for _, zone in ipairs(world.zones) do
-        local rect = zone.parent == plane_now.id and read_plane_rect(zone)
-        if rect and check_meets(rect, view[1], view[2], view[3], view[4]) then
-            if zone.city then write_city(zone, pictures, alphas.city) else write_revealed_whole(zone, pictures, { level = 2, alpha = alphas.zone, kind = "zone", mask = zone.mask, map = zone.id }) end
-        end
+local function read_one_tile(continent)
+    for instance, id in pairs(INSTANCES) do
+        local key = id == continent.id and next(addon.minimap_tiles[instance] or {})
+        local rect = key and read_tile_rect(instance, key)
+        if rect then return rect end
     end
 end
 
-local function read_plane_pictures(canvas, alphas)
+function addon.read_map_grid(continent)
+    local tile = read_one_tile(continent)
+    if not tile then return false end
+    return { tile[1], tile[3], (tile[2] - tile[1]) / CHUNKS, (tile[4] - tile[3]) / CHUNKS }
+end
+
+local function read_union(rect, other)
+    if not rect then return { other[1], other[2], other[3], other[4] } end
+    return { math.min(rect[1], other[1]), math.max(rect[2], other[2]), math.min(rect[3], other[3]), math.max(rect[4], other[4]) }
+end
+
+local function read_tiles_rect(continent)
+    local rect
+    for instance, id in pairs(INSTANCES) do
+        for key in pairs(id == continent.id and addon.minimap_tiles[instance] or {}) do
+            local tile = read_tile_rect(instance, key)
+            if tile then rect = read_union(rect, tile) end
+        end
+    end
+    return rect
+end
+
+local function read_zones_rect(continent)
+    local rect
+    for _, map in ipairs(addon.read_plane_maps(continent)) do
+        local zone = read_plane_rect(read_world().by_id[map], continent)
+        if zone then rect = read_union(rect, zone) end
+    end
+    return rect
+end
+
+function addon.read_land_rect(continent)
+    if lands[continent.id] ~= nil then return lands[continent.id] or nil end
+    local tiles, zones = read_tiles_rect(continent), read_zones_rect(continent)
+    local land = tiles or zones
+    if tiles and zones then land = { math.max(tiles[1], zones[1]), math.min(tiles[2], zones[2]), math.max(tiles[3], zones[3]), math.min(tiles[4], zones[4]) } end
+    lands[continent.id] = land or false
+    return land
+end
+
+local function read_shore_bounds(continent)
+    local land, grid = addon.read_land_rect(continent), addon.read_map_grid(continent)
+    if not (land and grid) then return { 0, 1, 0, 1 } end
+    local across, down = SHORE_CELLS * grid[3], SHORE_CELLS * grid[4]
+    return { math.max(0, land[1] - across), math.min(1, land[2] + across), math.max(0, land[3] - down), math.min(1, land[4] + down) }
+end
+
+local function read_least(canvas)
+    local tile = read_one_tile(window.continent)
+    if not tile then return 0 end
+    return math.max(canvas:GetWidth() / (TILES_ACROSS * (tile[2] - tile[1]) * canvas.aspect), canvas:GetHeight() / (TILES_DOWN * (tile[4] - tile[3])))
+end
+
+local function update_least()
+    if window.continent then VGA.MapCanvas.update(window.canvas, { least = read_least(window.canvas) }) end
+end
+
+local function read_plane_pictures(canvas)
     local pictures, view = {}, { VGA.MapCanvas.read_view(canvas) }
-    write_art(plane_now, pictures, { level = 1, alpha = alphas.continent, kind = "continent" })
-    write_zones(pictures, view, alphas)
-    if alphas.tiles <= 0 then return pictures end
     for instance, continent in pairs(INSTANCES) do
-        if continent == plane_now.id then write_tiles(instance, pictures, view, alphas.tiles) end
+        if continent == plane_now.id then write_tiles(instance, pictures, view) end
     end
     return pictures
 end
 
-function addon.read_map_pictures(canvas, continent, tiles)
+function addon.read_map_pictures(canvas, continent)
     read_world()
     plane_now = continent
-    local done, pictures = pcall(read_plane_pictures, canvas, tiles and TILES_ALONE or read_alphas(VGA.MapCanvas.read_depth(canvas)))
+    local done, pictures = pcall(read_plane_pictures, canvas)
     plane_now = nil
     if not done then error(pictures, 0) end
     return pictures
@@ -261,7 +217,7 @@ end
 local function read_path(canvas)
     local words, maps = {}, {}
     local zone = read_place_at(canvas.u, canvas.v)
-    if zone and VGA.MapCanvas.read_depth(canvas) >= FADES.zone[1] then words[1], maps[1] = zone.name, zone end
+    if zone and VGA.MapCanvas.read_depth(canvas) >= DEPTHS.path then words[1], maps[1] = zone.name, zone end
     return words, maps
 end
 
@@ -280,7 +236,7 @@ local function read_player_point()
 end
 
 local function read_tier(canvas)
-    return VGA.MapCanvas.read_depth(canvas) >= FADES.zone[2] and "zone" or "continent"
+    return VGA.MapCanvas.read_depth(canvas) >= DEPTHS.zone and "zone" or "continent"
 end
 
 local function update_path(canvas)
@@ -295,21 +251,41 @@ local function update_path(canvas)
     window.path:SetSize(math.max(size, #words > 0 and VGA.Crumbs.read_size(window.crumbs) or switch_width + 2 * VGA.Scale.read_draft_size(PATH_INSET)), math.max(size, height))
 end
 
+local function read_laid(canvas)
+    return table.concat({ canvas.zoom, canvas:GetWidth(), canvas:GetHeight(), tostring(window.continent and window.continent.id) }, ":")
+end
+
 local function update_layers(canvas)
+    window.laid = read_laid(canvas)
     local tier = read_tier(canvas)
     local zone = read_place_at(canvas.u, canvas.v)
     VGA.MapFog.update(window.fog, { rect = false })
-    addon.update_map_layers(canvas, tier, tier == "zone" and zone or nil)
+    addon.update_map_gathering(canvas, window.continent)
+    addon.update_map_layers(canvas, tier, tier == "zone" and zone or nil, window.continent)
+    addon.update_map_names(window, canvas, window.continent)
+end
+
+local function read_areas()
+    if VGA.Settings.read_store("map_layers").areas == false then return {} end
+    return addon.read_quest_areas(window.continent)
 end
 
 local function render_view(canvas)
     VGA.MapCanvas.update_pictures(canvas, read_pictures(canvas))
-    update_layers(canvas)
+    VGA.MapArea.update(window.areas, { areas = read_areas(), grid = addon.read_map_grid(window.continent) })
+    if window.laid == read_laid(canvas) then
+        VGA.MapMarks.update_placed(canvas)
+        addon.update_map_names_placed(window, canvas)
+    else
+        update_layers(canvas)
+    end
     update_path(canvas)
 end
 
 function addon.render_map_layers()
-    if window and window:IsShown() then update_layers(window.canvas) end
+    if not (window and window:IsShown()) then return end
+    VGA.MapArea.update(window.areas, { areas = read_areas(), grid = addon.read_map_grid(window.continent) })
+    update_layers(window.canvas)
 end
 
 local function render_canvas_click(_, button, across, down)
@@ -330,7 +306,8 @@ local function render_continent(continent)
     window.switch.value = continent.id
     local layer = read_art_layer(continent.id)
     VGA.MapCanvas.update(window.canvas, { aspect = layer and layer.layerWidth / layer.layerHeight or 1 })
-    VGA.MapCanvas.update(window.canvas, { bounds = { 0, 1, 0, 1 } })
+    VGA.MapCanvas.update(window.canvas, { bounds = read_shore_bounds(continent) })
+    update_least()
 end
 
 local function render_fit(map)
@@ -346,11 +323,15 @@ local function render_path_chosen(_, index)
     if map then render_fit(map) end
 end
 
+local function render_point(across, down)
+    local zone = read_place_at(across, down)
+    if zone then render_fit(zone) end
+    VGA.MapCanvas.update(window.canvas, { across = across, down = down })
+end
+
 local function render_centre()
     local across, down = read_player_point()
-    local zone = across and read_place_at(across, down)
-    if zone then render_fit(zone) end
-    if across then VGA.MapCanvas.update(window.canvas, { across = across, down = down }) end
+    if across then render_point(across, down) end
 end
 
 local function render_zoom_in()
@@ -432,11 +413,19 @@ local function update_rim()
     VGA.Ring.update(rim.shade, { thickness = VGA.Scale.read_draft_size(4), colour = { 0, 0, 0 }, alpha = 0.25, rounding = false })
 end
 
+local render_bar_turned
+
 local function create_window()
     local texts = VGA.TEXTS
-    window = VGA.Window.create({ name = "VGAWorldMap", title = texts.world_map, foot = true, head_buttons = { { key = "centre", picture = "Centre", on_click = render_centre } } })
+    window = VGA.Window.create({ name = "VGAWorldMap", title = texts.world_map, foot = true, head_buttons = { { key = "centre", picture = "Centre", on_click = render_centre } }, slider = { stops = addon.map_fades, value = VGA.Settings.read("map_fade"), on_change = addon.write_map_fade }, slider_word = texts.map_fade_moving, side = { width = addon.map_bar_width, out = VGA.Settings.read("map_quest_bar"), on_turn = render_bar_turned } })
     window.centre = VGA.Window.read_head_button(window, "centre")
     window.canvas = VGA.MapCanvas.create(window.body, { on_view = render_view, on_pointer = render_pointer, on_click = render_canvas_click })
+    window.canvas.vga_names, window.canvas.bare = true, true
+    window.names = CreateFrame("Frame", nil, window.canvas)
+    window.names:SetAllPoints()
+    window.names:SetFrameLevel(window.canvas.marks:GetFrameLevel() - 1)
+    VGA.MapCanvas.update(window.canvas, { sea = colours.map_sea })
+    window.areas = VGA.MapArea.create(window.canvas)
     window.canvas:SetAllPoints(window.body)
     window.fog = VGA.MapFog.create(window.canvas)
     window.rim = create_rim()
@@ -446,6 +435,7 @@ local function create_window()
     window.layers = VGA.SwitchList.create(window.canvas, { groups = read_layer_groups(), on_change = write_layer })
     window.layers:SetFrameLevel(window.canvas:GetFrameLevel() + 6)
     window.layers:Hide()
+    addon.create_map_quest_bar(window)
     window:Hide()
 end
 
@@ -468,10 +458,18 @@ end
 
 local function update_window()
     VGA.Window.update(window)
-    window:SetSize(VGA.Scale.read_draft_size(WIDTH), VGA.Scale.read_draft_size(HEIGHT))
+    window:SetSize(VGA.Scale.read_draft_size(WIDTH) + VGA.Window.read_side_width(window), VGA.Scale.read_draft_size(HEIGHT))
     VGA.Window.update(window)
+    addon.update_map_quest_bar(window)
     update_floating()
     VGA.MapCanvas.update(window.canvas, { most = math.min(window.canvas:GetWidth(), window.canvas:GetHeight()) * MOST_ZOOM })
+    update_least()
+end
+
+function render_bar_turned(_, out)
+    addon.write_map_quest_bar(out)
+    update_window()
+    update_layers(window.canvas)
 end
 
 local function read_map_continent(map)
@@ -484,6 +482,14 @@ local function read_player_continent()
     return read_map_continent(C_Map.GetBestMapForUnit("player"))
 end
 
+function addon.read_plane_maps(continent)
+    local maps = {}
+    for _, zone in ipairs(read_world().zones) do
+        if zone.parent == continent.id then maps[#maps + 1] = zone.id end
+    end
+    return maps
+end
+
 function addon.read_map_plane(map)
     local continent = read_map_continent(map)
     local rect = continent and read_plane_rect(read_world().by_id[map] or { id = map }, continent)
@@ -492,14 +498,50 @@ function addon.read_map_plane(map)
     return { continent = continent, rect = rect, aspect = layer and layer.layerWidth / layer.layerHeight or 1 }
 end
 
+local function read_minimap_zoom(continent)
+    local _, tall = C_Map.GetMapWorldSize(continent.id)
+    local radius = C_Minimap.GetViewRadius()
+    if (tall or 0) <= 0 or (radius or 0) <= 0 then return end
+    return window.canvas:GetHeight() * tall / (2 * radius)
+end
+
 local function render_opened()
+    addon.update_map_quest_zone(window)
     update_window()
     local continent = read_player_continent() or read_world().by_id[INSTANCES[0]] or read_world().continents[1]
-    if continent then render_fit(continent) end
+    if not continent then return end
+    render_continent(continent)
+    local across, down = read_player_point()
+    local zoom = across and read_minimap_zoom(continent)
+    if not zoom then return render_fit(continent) end
+    VGA.MapCanvas.update(window.canvas, { across = across, down = down, zoom = zoom })
+end
+
+local function render_place(continent, across, down)
+    update_window()
+    render_continent(continent)
+    render_point(across, down)
+end
+
+function addon.render_world_map_at(continent, across, down)
+    if not window then create_window() end
+    VGA.Window.update(window, { placed = true, fade = VGA.Settings.read("map_fade") })
+    window:Show()
+    VGA.Safely.update("world map at a place", render_place, continent, across, down)
 end
 
 function addon.update_world_map_fade()
-    if window then VGA.Window.update(window, { fade = VGA.Settings.read("map_fade") }) end
+    local strength = VGA.Settings.read("map_fade")
+    if window then VGA.Window.update(window, { fade = strength, slider_value = strength }) end
+end
+
+function addon.update_world_map_bar()
+    if window and window:IsShown() then addon.update_map_quest_bar(window) end
+end
+
+function addon.write_map_fade(_, strength)
+    VGA.Settings.write("map_fade", strength)
+    addon.update_world_map_fade()
 end
 
 function addon.render_world_map()

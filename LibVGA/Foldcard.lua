@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: BSD-3-Clause
 -- Scope: LibVGA's fold card (K1407), a meta-object as the quest log's second round draws its cards (manual/view/vga-questlog-round2.html, K1406): LibVGA's group as the card, its accent where its owner names one (»Nächster Schritt« in gold); a head of fourteen draft pixels, twelve in from the top and fourteen from the sides, carrying LibVGA's open-or-closed arrow, the caption word in small capitals in the quiet colour and, where given, a framed chip as the badge of a data source (»DATEN: QUESTIE«, K1404); beneath it, eight draft pixels down, a body its owner fills. Given whether it stands open, a click on its head is handed to its owner, the arrow pointing down open and right closed, the body shown only open; given no open, it has no arrow and its body always shows. Its height is read for its owner's layout (VGA.FoldCard.read_height). On ground »paper« it lies on the speech bubble's parchment, laid without a tail (VGA.Bubble, K0859), in place of the group - the quest on parchment (manual/view/vga-questlog-paper.html, K1408) -; given no word it has no head, its body held from the top margin (K1409). One task: frame one block of a page, folding or not.
 
--- {K1409} {K1408} {K1407} {K1406} {K1404}
+-- {K1422} {K1409} {K1408} {K1407} {K1406} {K1404}
 
 local VGA = LibVGA
 VGA.FoldCard = {}
@@ -15,6 +15,7 @@ VGA.FoldCard.PLAN = {
     { "badge", "string|false" },
     { "accent", "colour|false" },
     { "ground", "string" },
+    { "paper", "string" },
     { "width", "number" },
     { "height", "number" },
     { "on_toggle", "function" },
@@ -52,7 +53,7 @@ local function update_ground(card, kept, height)
     local paper = kept.ground == "paper"
     card.group:SetShown(not paper)
     card.paper:SetShown(paper)
-    if paper then return VGA.Bubble.update(card.paper, { width = kept.width, height = height }) end
+    if paper then return VGA.Bubble.update(card.paper, { width = kept.width, height = height, paper = kept.paper or "fresh" }) end
     VGA.Group.update(card.group, { accent = kept.accent or false })
 end
 

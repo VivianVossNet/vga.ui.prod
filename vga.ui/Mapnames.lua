@@ -1,0 +1,332 @@
+-- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
+-- SPDX-License-Identifier: BSD-3-Clause
+-- Scope: the world map's names (K1444; manual/view/vga-map-names-poi.html): every zone's name in the middle of its land, its levels beneath - from vga.cartographer's table, read from warcraft.wiki.gg, as Forever's game tables hold none (K1446), else from the game (C_Map.GetMapLevels); every city's in gold capitals; every named area's - from vga.cartographer's table of hearts (Data/Places.lua), its name from the game in the player's language - in gold where services gather there, a main place, else in three quarters white, a minor place. Every sign of a place - inn, merchant, repair, trainers, barber, auction house, bank, mailbox, stable, battle master, flight master, ship, quest to take or hand in - joins the nearest place within 300 yards (K1446). Three bands by the wheel's steps (K1445): far out, the farther half of the way, only the zones with their levels; in the middle the cities and the main places, each place's signs all in its one row on its box, LibVGA's map place, its card naming every figure, no sign of a place anywhere else (K1446); far out none is read at all; within the last three steps, the nearest and two before it, every service stands free at its own place, no box, and every place has its name. Names and places lie beneath the signs. Since K1449 the map counts its zoom in levels, one per wheel step, 1 the farthest (addon.read_map_level): from 1 the zones with their levels and the capitals in gold capitals, the other faction's in red; from 3 the villages and outposts too - a place where services gather -, without a box; from 5 the minor places and the boxes; from 12 every sign alone at its place, no box - and at the nearest view always, should a small window count fewer levels. A place whose services all belong to the other faction - its inn, its flight master - is named in red and has no box; its figures never show. Since K1447 a place's box carries no card - near, every sign stands alone with its own -; places are found by a grid of 300 yards, only what lies in view or within 24 draft pixels of it is laid, and moving the view only stands what is laid anew (addon.update_map_names_placed), the full laying left to the map's tick. Since K1453 a box holds only the services that stand together at the place itself: services gather by links of 40 yards into spots; a spot joins a place only where one of its services stands within 100 yards of the place's heart, and the place's name and box then stand in the middle of its services, never at the heart alone; a spot near no place stands at its own middle as a box without a name - so a vendor in the neighbouring valley is never drawn at the farm.
+
+-- {K1453} {K1449} {K1447} {K1444} {K1445} {K1446}
+
+local _, addon = ...
+local VGA = LibVGA
+local LEVELS = { towns = 3, middle = 5, near = 12 }
+local CAPITALS = { [1453] = "Alliance", [1455] = "Alliance", [1457] = "Alliance", [1454] = "Horde", [1456] = "Horde", [1458] = "Horde" }
+local SHOWN = {
+    far = { city = true, hostile_city = true },
+    towns = { city = true, hostile_city = true, main = true, hostile = true },
+    middle = { city = true, hostile_city = true, main = true, hostile = true, minor = true },
+    near = { city = true, hostile_city = true, main = true, hostile = true, minor = true },
+}
+local MARGIN = 24
+local GATHER_YARDS = 300
+local LINK_YARDS = 40
+local REACH_YARDS = 100
+local GROUPS = { FlightUnknown = "Flight", QuestTakeLow = "QuestTake", QuestTakeHigh = "QuestTake", QuestTakeRepeat = "QuestTake", QuestTurnOpen = "QuestTurn", QuestTurnRepeat = "QuestTurn", QuestOpen = "QuestTurn" }
+local ORDER = { "Inn", "Vendor", "Repair", "ProfessionTrainer", "ClassTrainer", "Barber", "Auction", "Bank", "Mail", "Stable", "Battle", "Flight", "Zeppelin", "Boat", "Dungeon", "Raid", "QuestTake", "QuestTurn" }
+local hearts, gathering = {}, { places = {}, band = "far" }
+
+local function read_cell(yards, across, down)
+    return math.floor(across * yards[1] / GATHER_YARDS) .. ":" .. math.floor(down * yards[2] / GATHER_YARDS)
+end
+
+local function write_cells(found, yards)
+    for _, place in ipairs(found.places) do
+        local key = read_cell(yards, place.across, place.down)
+        found.cells[key] = found.cells[key] or {}
+        table.insert(found.cells[key], place)
+    end
+end
+
+local function read_hearts(continent, instance)
+    if hearts[continent.id] then return hearts[continent.id] end
+    local table_of = addon.map_places and addon.map_places[instance] or {}
+    local found = { zones = {}, places = {}, cells = {} }
+    for _, zone in ipairs(table_of.zones or {}) do
+        local across, down = addon.read_world_point(instance, zone[3], zone[4])
+        if across then found.zones[#found.zones + 1] = { map = zone[1], across = across, down = down, low = zone[5], high = zone[6] } end
+    end
+    for _, city in ipairs(table_of.cities or {}) do
+        local across, down = addon.read_world_point(instance, city[3], city[4])
+        if across then found.places[#found.places + 1] = { map = city[1], kind = "city", across = across, down = down } end
+    end
+    for _, place in ipairs(table_of.places or {}) do
+        local across, down = addon.read_world_point(instance, place[2], place[3])
+        if across then found.places[#found.places + 1] = { area = place[1], kind = "minor", across = across, down = down } end
+    end
+    write_cells(found, { C_Map.GetMapWorldSize(continent.id) })
+    hearts[continent.id] = found
+    return found
+end
+
+local function read_name(entry)
+    if entry.map then
+        local map = C_Map.GetMapInfo(entry.map)
+        return map and map.name
+    end
+    return C_Map.GetAreaInfo(entry.area)
+end
+
+local function read_game_levels(map)
+    if not C_Map.GetMapLevels then return end
+    return C_Map.GetMapLevels(map)
+end
+
+local function read_levels(zone)
+    local low, high = zone.low, zone.high
+    if not (low and low > 0) then low, high = read_game_levels(zone.map) end
+    if not (low and high and low > 0 and high > 0) then return false end
+    return low == high and tostring(high) or string.format("%d–%d", low, high)
+end
+
+local function read_level(canvas)
+    local short, whole = VGA.MapCanvas.read_steps(canvas)
+    return math.floor(whole - short + 1e-6) + 1, short
+end
+
+local function read_band(level, short)
+    if level >= LEVELS.near or short < 1 then return "near" end
+    if level >= LEVELS.middle then return "middle" end
+    return level >= LEVELS.towns and "towns" or "far"
+end
+
+function addon.update_map_gathering(canvas, continent)
+    local instance = addon.read_map_instance(continent)
+    local level, short = read_level(canvas)
+    gathering = { places = {}, items = {}, spots = {}, level = level, band = read_band(level, short), yards = { C_Map.GetMapWorldSize(continent.id) }, hearts = instance and read_hearts(continent, instance) }
+end
+
+function addon.read_map_hearts()
+    return gathering.hearts
+end
+
+function addon.read_map_level()
+    return gathering.level or 1
+end
+
+function addon.read_map_band()
+    return gathering.hearts and gathering.band or "near"
+end
+
+local function read_distance(first, second)
+    local yards = gathering.yards
+    local wide, tall = (first.across - second.across) * yards[1], (first.down - second.down) * yards[2]
+    return wide * wide + tall * tall
+end
+
+local function read_cell_of(item, size)
+    local yards = gathering.yards
+    return math.floor(item.across * yards[1] / size), math.floor(item.down * yards[2] / size)
+end
+
+local function read_nearest(item, reach)
+    local best, column, row = nil, read_cell_of(item, GATHER_YARDS)
+    for across = column - 1, column + 1 do
+        for down = row - 1, row + 1 do
+            for _, place in ipairs(gathering.hearts.cells[across .. ":" .. down] or {}) do
+                local distance = read_distance(place, item)
+                if distance < reach then best, reach = place, distance end
+            end
+        end
+    end
+    return best, reach
+end
+
+local function read_root(roots, index)
+    while roots[index] ~= index do
+        roots[index] = roots[roots[index]]
+        index = roots[index]
+    end
+    return index
+end
+
+local function write_linked(roots, items, index, others)
+    for _, other in ipairs(others or {}) do
+        if read_distance(items[index], items[other]) <= LINK_YARDS * LINK_YARDS then roots[read_root(roots, other)] = read_root(roots, index) end
+    end
+end
+
+local function write_links(roots, items, cells, index)
+    local column, row = read_cell_of(items[index], LINK_YARDS)
+    for across = column - 1, column + 1 do
+        for down = row - 1, row + 1 do write_linked(roots, items, index, cells[across .. ":" .. down]) end
+    end
+    local key = column .. ":" .. row
+    cells[key] = cells[key] or {}
+    table.insert(cells[key], index)
+end
+
+local function read_spots(items)
+    local roots, cells, spots, by_root = {}, {}, {}, {}
+    for index in ipairs(items) do
+        roots[index] = index
+        write_links(roots, items, cells, index)
+    end
+    for index, item in ipairs(items) do
+        local root = read_root(roots, index)
+        by_root[root] = by_root[root] or { members = {} }
+        if #by_root[root].members == 0 then spots[#spots + 1] = by_root[root] end
+        table.insert(by_root[root].members, item)
+    end
+    return spots
+end
+
+local function write_gathered(gathered, item)
+    if item.hostile then
+        gathered.hostile = true
+        return
+    end
+    local group = GROUPS[item.kind] or item.kind
+    gathered.friendly = true
+    gathered.count, gathered.across, gathered.down = (gathered.count or 0) + 1, (gathered.across or 0) + item.across, (gathered.down or 0) + item.down
+    gathered[group] = gathered[group] or {}
+    table.insert(gathered[group], item)
+end
+
+local function read_spot_place(spot)
+    local best, reach = nil, REACH_YARDS * REACH_YARDS
+    for _, item in ipairs(spot.members) do
+        local place, distance = read_nearest(item, reach)
+        if place then best, reach = place, distance end
+    end
+    return best
+end
+
+local function write_spot(spot)
+    local place = read_spot_place(spot)
+    local gathered = place and (gathering.places[place] or {}) or {}
+    if place then gathering.places[place] = gathered end
+    for _, item in ipairs(spot.members) do write_gathered(gathered, item) end
+    if not place and gathered.friendly then gathering.spots[#gathering.spots + 1] = gathered end
+end
+
+local function write_gathering()
+    for _, spot in ipairs(read_spots(gathering.items)) do write_spot(spot) end
+    gathering.items = {}
+end
+
+local function read_standing(gathered, place)
+    if not (gathered and gathered.friendly) then return place.across, place.down end
+    return gathered.across / gathered.count, gathered.down / gathered.count
+end
+
+function addon.read_ungathered(items)
+    if not gathering.hearts then return items end
+    local kept = {}
+    for _, item in ipairs(items) do
+        if gathering.band ~= "far" then gathering.items[#gathering.items + 1] = item end
+        if gathering.band == "near" and not item.hostile then kept[#kept + 1] = item end
+    end
+    return kept
+end
+
+local function read_row(gathered)
+    local signs = {}
+    for _, group in ipairs(ORDER) do
+        if gathered[group] then signs[#signs + 1] = VGA.MapMark.read_sign(group) end
+    end
+    return signs
+end
+
+local function check_inside(canvas, across, down)
+    local x, y = VGA.MapCanvas.read_mark_point(canvas, across, down)
+    local margin = VGA.Scale.read_draft_size(MARGIN)
+    return x >= -margin and y >= -margin and x <= canvas:GetWidth() + margin and y <= canvas:GetHeight() + margin
+end
+
+local function update_spot(frame, canvas, across, down, standing)
+    local x, y = VGA.MapCanvas.read_mark_point(canvas, across, down)
+    frame.canvas, frame.vga_spot = canvas, { across, down, standing }
+    VGA.MapMark.update_at(frame, x, standing and y - frame:GetHeight() / 2 or y)
+    frame:SetShown(check_inside(canvas, across, down))
+end
+
+local function read_pooled(window, pool, index, make)
+    window[pool] = window[pool] or {}
+    window[pool][index] = window[pool][index] or make(window.names)
+    return window[pool][index]
+end
+
+local function create_label(parent)
+    return VGA.MapLabel.create(parent, { kind = "minor", name = "", sub = false })
+end
+
+local function create_place(parent)
+    return VGA.MapPlace.create(parent, { kind = "main", name = "", signs = {}, card = false })
+end
+
+local function update_zones(window, canvas, found)
+    local count = 0
+    for _, zone in ipairs(found.zones) do
+        if check_inside(canvas, zone.across, zone.down) then
+            count = count + 1
+            local label = read_pooled(window, "labels", count, create_label)
+            VGA.MapLabel.update(label, { kind = "zone", name = read_name(zone) or "", sub = read_levels(zone) })
+            update_spot(label, canvas, zone.across, zone.down, false)
+        end
+    end
+    return count
+end
+
+local function read_place_kind(place, gathered)
+    if place.kind == "city" then
+        local side = CAPITALS[place.map]
+        return side and side ~= UnitFactionGroup("player") and "hostile_city" or "city"
+    end
+    if not gathered then return "minor" end
+    return gathered.friendly and "main" or "hostile"
+end
+
+local function update_place(window, canvas, place, counts)
+    local gathered = gathering.places[place]
+    local across, down = read_standing(gathered, place)
+    if not check_inside(canvas, across, down) then return end
+    local kind = read_place_kind(place, gathered)
+    if not SHOWN[gathering.band][kind] then return end
+    local name = read_name(place) or ""
+    if gathered and gathered.friendly and gathering.band == "middle" and (kind == "main" or kind == "city") then
+        counts.rows = counts.rows + 1
+        local row = read_pooled(window, "rows", counts.rows, create_place)
+        VGA.MapPlace.update(row, { kind = kind, name = name, signs = read_row(gathered), card = false })
+        update_spot(row, canvas, across, down, true)
+        return
+    end
+    counts.labels = counts.labels + 1
+    local label = read_pooled(window, "labels", counts.labels, create_label)
+    VGA.MapLabel.update(label, { kind = kind, name = name, sub = false })
+    update_spot(label, canvas, across, down, true)
+end
+
+local function update_lone(window, canvas, gathered, counts)
+    local across, down = gathered.across / gathered.count, gathered.down / gathered.count
+    if not check_inside(canvas, across, down) then return end
+    counts.rows = counts.rows + 1
+    local row = read_pooled(window, "rows", counts.rows, create_place)
+    VGA.MapPlace.update(row, { kind = "main", name = "", signs = read_row(gathered), card = false })
+    update_spot(row, canvas, across, down, false)
+end
+
+local function update_placed(pool, canvas)
+    for _, frame in ipairs(pool or {}) do
+        local spot = frame.vga_spot
+        if spot and frame:IsShown() then update_spot(frame, canvas, spot[1], spot[2], spot[3]) end
+    end
+end
+
+function addon.update_map_names_placed(window, canvas)
+    update_placed(window.labels, canvas)
+    update_placed(window.rows, canvas)
+end
+
+local function update_hidden(pool, from)
+    for index = from, #(pool or {}) do pool[index]:Hide() end
+end
+
+function addon.update_map_names(window, canvas, continent)
+    local found = gathering.hearts
+    if not (found and continent) then return end
+    write_gathering()
+    local counts = { labels = update_zones(window, canvas, found), rows = 0 }
+    for _, place in ipairs(found.places) do update_place(window, canvas, place, counts) end
+    if gathering.band == "middle" then
+        for _, gathered in ipairs(gathering.spots) do update_lone(window, canvas, gathered, counts) end
+    end
+    update_hidden(window.labels, counts.labels + 1)
+    update_hidden(window.rows, counts.rows + 1)
+end

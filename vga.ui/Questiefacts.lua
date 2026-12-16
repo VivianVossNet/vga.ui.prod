@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: what Questie knows of a quest, read for the window »Questlog« while our own quest book has not measured it (K1403, manual/view/vga-questlog-questie.html A): the giver and the hand-in, each with its name, map and place; the chain, the quests before by name and the one after; every drop objective's item with the creatures dropping it and Questie's chance, the best first, vendors and objects left out; the experience and the money. Read from Questie's own modules as installed - QuestieDB (GetQuest, GetNPC, GetItem, QueryQuestSingle, GetItemDroprate), ZoneDB (GetUiMapIdByAreaId) and QuestXP -, only where Questie is installed and ready, at the moment the page is laid; nothing of it is kept or sent anywhere. A chance is Questie's figure in per cent, its sign dropped - the server tables mark a quest-only drop with a minus. One task: read Questie's knowledge of one quest. It reads too the places of the objective's sources - its creatures and objects and the creatures its items drop from, at most 300 -, the quest's area on the Questlog's map excerpt (K1416).
+-- Scope: what Questie knows of a quest, read for the window »Questlog« while our own quest book has not measured it (K1403, manual/view/vga-questlog-questie.html A): the giver and the hand-in, each with its name, map and place; the chain, the quests before and the one after, each by its ID and name, to be clicked (K1429); a quest never taken as the Questlog shows it - its name, level and zone - (addon.read_questie_entry); every drop objective's item with the creatures dropping it and Questie's chance, the best first, vendors and objects left out; the experience and the money. Read from Questie's own modules as installed - QuestieDB (GetQuest, GetNPC, GetItem, QueryQuestSingle, GetItemDroprate), ZoneDB (GetUiMapIdByAreaId) and QuestXP -, only where Questie is installed and ready, at the moment the page is laid; nothing of it is kept or sent anywhere. A chance is Questie's figure in per cent, its sign dropped - the server tables mark a quest-only drop with a minus. One task: read Questie's knowledge of one quest. It reads too the places of the objective's sources - its creatures and objects and the creatures its items drop from, at most 300 -, the quest's area on the Questlog's map excerpt (K1416).
 
--- {K1416} {K1403}
+-- {K1429} {K1416} {K1403}
 
 local _, addon = ...
 local PLACES = 300
@@ -23,10 +23,15 @@ local function read_figure(modules, id)
     return { name = npc.name }
 end
 
-local function read_names(modules, ids)
-    local names = {}
-    for _, id in ipairs(ids or {}) do names[#names + 1] = modules.db.QueryQuestSingle(id, "name") end
-    return #names > 0 and names or nil
+local function read_link(modules, id)
+    local name = id and id ~= 0 and modules.db.QueryQuestSingle(id, "name")
+    return name and { id = id, name = name } or nil
+end
+
+local function read_links(modules, ids)
+    local links = {}
+    for _, id in ipairs(ids or {}) do links[#links + 1] = read_link(modules, id) end
+    return #links > 0 and links or nil
 end
 
 local function write_spawns(modules, spawns, places)
@@ -92,10 +97,24 @@ local function read_facts(modules, id)
     local quest = modules.db.GetQuest(id)
     if not quest then return nil end
     local starts, finisher = quest.Starts or {}, quest.Finisher or {}
-    local after = quest.nextQuestInChain and quest.nextQuestInChain ~= 0 and modules.db.QueryQuestSingle(quest.nextQuestInChain, "name") or nil
-    local facts = { giver = read_figure(modules, (starts.NPC or {})[1]), taker = read_figure(modules, (finisher.NPC or {})[1]), before = read_names(modules, quest.preQuestSingle) or read_names(modules, quest.preQuestGroup), after = after, drops = read_drops(modules, quest), places = read_places(modules, quest) }
+    local facts = { giver = read_figure(modules, (starts.NPC or {})[1]), taker = read_figure(modules, (finisher.NPC or {})[1]), before = read_links(modules, quest.preQuestSingle) or read_links(modules, quest.preQuestGroup), after = read_link(modules, quest.nextQuestInChain), drops = read_drops(modules, quest), places = read_places(modules, quest) }
     read_reward(modules, id, facts)
     return facts
+end
+
+local function read_entry(modules, id)
+    local name = modules.db.QueryQuestSingle(id, "name")
+    if not name then return nil end
+    local area = modules.db.QueryQuestSingle(id, "zoneOrSort")
+    local zone = area and area > 0 and C_Map.GetAreaInfo and C_Map.GetAreaInfo(area) or nil
+    return { title = name, level = modules.db.QueryQuestSingle(id, "questLevel"), zone = zone, held = false, state = "never", objectives = {}, events = {} }
+end
+
+function addon.read_questie_entry(id)
+    local modules = id and read_modules()
+    if not modules then return nil end
+    local done, entry = pcall(read_entry, modules, id)
+    return done and entry or nil
 end
 
 function addon.read_questie_quest(id)
