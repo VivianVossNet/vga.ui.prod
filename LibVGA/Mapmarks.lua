@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's layers of map marks (K1154; before in Mapmark.lua): every sign of one layer on a canvas - the player, the party, the corpse, the quests, the flight points, the pins, the townsfolk - made on need from a pool, each LibVGA's map mark, sized by its kind, raised by its layer and stood at its place on the map, hidden where it would leave the canvas. VGA.MapMarks.update lays one layer by its plan - layer, items, size -, update_placed stands every mark anew after the view moved; VGA.MapMarks.create makes a surface of signs for a map that is not LibVGA's canvas, the minimap, which says itself where a point lies, how large a sign is and which kinds show. A mark is told its item's own sign each time, false for its kind's (K1440). A surface may name card_left, the gap at which its signs' cards stand to its left (K1442). The signs lie in three tiers: the quests on top, the inn, flight masters, zeppelins and boats beneath them, the rest at the bottom - the player, the party and the corpse above all (K1443).
+-- Scope: LibVGA's layers of map marks (K1154; before in Mapmark.lua): every sign of one layer on a canvas - the player, the party, the corpse, the quests, the flight points, the pins, the townsfolk - made on need from a pool, each LibVGA's map mark, sized by its kind, raised by its layer and stood at its place on the map, hidden where it would leave the canvas. VGA.MapMarks.update lays one layer by its plan - layer, items, size -, update_placed stands every mark anew after the view moved; VGA.MapMarks.create makes a surface of signs for a map that is not LibVGA's canvas, the minimap, which says itself where a point lies, how large a sign is and which kinds show. A mark is told its item's own sign each time, false for its kind's (K1440). A surface may name card_left, the gap at which its signs' cards stand to its left (K1442). The signs lie in three tiers: the quests on top, the inn, flight masters, zeppelins and boats beneath them, the rest at the bottom - the player, the party and the corpse above all (K1443). A surface may name bare, its signs standing free on their dark glow instead of the box - the minimap (K1456). A sign's size on a canvas is its kind's for the layer's (VGA.MapMark.read_kind_size, K1457).
 
--- {K1443} {K1442} {K1440} {K1198} {K1155} {K1154}
+-- {K1457} {K1456} {K1443} {K1442} {K1440} {K1198} {K1155} {K1154}
 
 local VGA = LibVGA
 VGA.MapMarks = {}
@@ -34,7 +34,7 @@ function VGA.MapMarks.create(parent, plan)
     surface.marks = CreateFrame("Frame", nil, surface)
     surface.marks:SetAllPoints()
     surface.read_mark_point, surface.read_mark_size, surface.read_kind_shown = plan.read_point, plan.read_size, plan.read_kind_shown
-    surface.card_left = plan.card_left
+    surface.card_left, surface.bare = plan.card_left, plan.bare
     return surface
 end
 
@@ -57,7 +57,7 @@ local function update_items(canvas, given)
         pool[index] = pool[index] or VGA.MapMark.create(canvas, { kind = item.kind })
         local mark = pool[index]
         mark.item = item
-        local sized = canvas.read_mark_size and canvas.read_mark_size(layer, item.kind) or size * VGA.MapMark.read_scale(item.kind)
+        local sized = canvas.read_mark_size and canvas.read_mark_size(layer, item.kind) or VGA.MapMark.read_kind_size(size, item.kind)
         VGA.MapMark.update(mark, { kind = item.kind, sign = item.sign or false })
         VGA.MapMark.update_turned(mark, sized, item.facing)
         mark:SetFrameLevel(canvas.marks:GetFrameLevel() + (KIND_LEVELS[item.kind] or LEVELS[layer] or REST))
@@ -75,6 +75,7 @@ VGA.MapMarks.PLAN = {
     { "read_size", "function" },
     { "read_kind_shown", "function" },
     { "card_left", "number" },
+    { "bare", "boolean" },
     { "layer", "string" },
     { "size", "number" },
     { "items", "table", update_items },
