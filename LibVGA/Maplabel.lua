@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's map label (K1444; manual/view/vga-map-names-poi.html): a name on a map, one line or two, white on a soft dark halo after Apple Maps on its satellite map. Four kinds: a zone in white capitals at 17 draft pixels with its levels beneath - bare figures at 12.5 in three quarters white and the face's figures, in a pill of the map's box, rounded to half its height, 8 draft pixels of room at its sides and 1 above and below, 4 beneath the name (K1451) -; a city in gold capitals at 17; a main place in gold at 15.5; a minor place - tower, farm, mine - in three quarters white at 15.5; a city or a place of the other faction in red, the city in capitals (K1449). Its user stands it by its foot's middle on the point it names; its size follows its words.
+-- Scope: LibVGA's map label (K1444; manual/view/vga-map-names-poi.html): a name on a map, one line or two, white on a soft dark halo after Apple Maps on its satellite map. Four kinds: a zone in white capitals at 17 draft pixels with its levels beneath - bare figures at 12.5 in three quarters white and the face's figures, in a pill of the map's box, rounded to half its height, 8 draft pixels of room at its sides and 1 above and below, 4 beneath the name (K1451) -; a city in gold capitals at 17; a main place in gold at 15.5; a minor place - tower, farm, mine - in three quarters white at 15.5; a city or a place of the other faction in red, the city in capitals (K1449); since K1483 in white like every other, the city in full white, the place in three quarters. Its user stands it by its foot's middle on the point it names; its size follows its words.
 
--- {K1451} {K1449} {K1444}
+-- {K1483} {K1451} {K1449} {K1444}
 
 local VGA = LibVGA
 VGA.MapLabel = {}
@@ -14,8 +14,8 @@ local LOOKS = {
     city = { face = "map_name", colour = colours.gold, capitals = true },
     main = { face = "map_small", colour = colours.gold },
     minor = { face = "map_small", colour = SECONDARY },
-    hostile_city = { face = "map_name", colour = colours.red, capitals = true },
-    hostile = { face = "map_small", colour = colours.red },
+    hostile_city = { face = "map_name", colour = WHITE, capitals = true },
+    hostile = { face = "map_small", colour = SECONDARY },
 }
 local HALO = 0.6
 local HALO_REACH = 10

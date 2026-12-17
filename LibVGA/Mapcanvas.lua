@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's map canvas, the object the accepted world map draws (manual/view/vga-map.html, K0806, K0811): a clipped area showing a plane of map units - its pictures on a frame of their own that cuts them at the view's edge, and a part of the plane, its bounds, as the view: a continent of the world map, one view per continent (VGA.MapCanvas.update_bounds, K0821) - - for the world map the game's world map 947, zero to one across and down -, its view a centre and a zoom in pixels per unit, kept between the least, where the whole plane fits, and the most its owner names; the mouse wheel zooms about the pointer, a double click zooms in twice as far there, a drag pans; its pictures - files of the game, each with the plane's rectangle it covers - are laid by the canvas from a pool of textures, only those given, the rest hidden and released, so the owner gives only what is in view (VGA.MapCanvas.read_view); its marks, regions of the owner's, are set at a plane point by VGA.update_map_mark. The plane keeps its own proportions: a unit across is the plane's aspect times a unit down (VGA.MapCanvas.update_aspect - the world map 947 is 1002 by 668), so the game's art is never squeezed, and the plane fits the canvas whole by its narrower side; a picture may be cropped (its texture coordinates up to s1, t1), carry an alpha, and be cut out by a mask - a picture of the game's laid over its own rectangle as a MaskTexture -; VGA.MapCanvas.read_depth gives how many doublings the view is in from the whole plane, from which an owner fades its levels softly into each other (K0819). The owner hears when the view changed, where the pointer stands in plane units, and of a click that did not drag, with its plane point (K0815). Given still, neither the mouse, the wheel nor a drag moves it, so a small map lies on a page that scrolls (VGA.MapExcerpt, K1415). VGA.MapCanvas.read_steps gives how many wheel steps the view stands short of its nearest, and how many lie between its farthest and its nearest (K1445).
+-- Scope: LibVGA's map canvas, the object the accepted world map draws (manual/view/vga-map.html, K0806, K0811): a clipped area showing a plane of map units - its pictures on a frame of their own that cuts them at the view's edge, and a part of the plane, its bounds, as the view: a continent of the world map, one view per continent (VGA.MapCanvas.update_bounds, K0821) - - for the world map the game's world map 947, zero to one across and down -, its view a centre and a zoom in pixels per unit, kept between the least, where the whole plane fits, and the most its owner names; the mouse wheel zooms about the pointer, a double click zooms in twice as far there, a drag pans; its pictures - files of the game, each with the plane's rectangle it covers - are laid by the canvas from a pool of textures, only those given, the rest hidden and released, so the owner gives only what is in view (VGA.MapCanvas.read_view); its marks, regions of the owner's, are set at a plane point by VGA.update_map_mark. The plane keeps its own proportions: a unit across is the plane's aspect times a unit down (VGA.MapCanvas.update_aspect - the world map 947 is 1002 by 668), so the game's art is never squeezed, and the plane fits the canvas whole by its narrower side; a picture may be cropped (its texture coordinates up to s1, t1), carry an alpha, be turned about its middle (turn, in radians; set once, then only turned - R5.4) on a draw layer of its own (layer, BACKGROUND by default; K1468), and be cut out by a mask - a picture of the game's laid over its own rectangle as a MaskTexture -; VGA.MapCanvas.read_depth gives how many doublings the view is in from the whole plane, from which an owner fades its levels softly into each other (K0819). The owner hears when the view changed, where the pointer stands in plane units, and of a click that did not drag, with its plane point (K0815). Given still, neither the mouse, the wheel nor a drag moves it, so a small map lies on a page that scrolls (VGA.MapExcerpt, K1415). VGA.MapCanvas.read_steps gives how many wheel steps the view stands short of its nearest, and how many lie between its farthest and its nearest (K1445).
 
--- {K1445} {K1439} {K1433} {K1415} {K1198} {K1163} {K1155} {K1154} {K0821} {K0820} {K0819} {K0815} {K0811} {K0806}
+-- {K1468} {K1445} {K1439} {K1433} {K1415} {K1198} {K1163} {K1155} {K1154} {K0821} {K0820} {K0819} {K0815} {K0811} {K0806}
 
 local VGA = LibVGA
 VGA.MapCanvas = {}
@@ -76,12 +76,14 @@ local function update_picture_mask(canvas, texture, picture, left, top)
 end
 
 local function update_picture(canvas, texture, picture, left, top)
-    texture:SetTexture(picture.file)
+    if texture.vga_file ~= picture.file then texture:SetTexture(picture.file) end
+    texture.vga_file = picture.file
     texture:SetTexCoord(0, picture.s1 or 1, 0, picture.t1 or 1)
     texture:ClearAllPoints()
     texture:SetPoint("TOPLEFT", canvas, "TOPLEFT", (picture.u0 - left) * read_across(canvas), -(picture.v0 - top) * canvas.zoom)
     texture:SetSize((picture.u1 - picture.u0) * read_across(canvas), (picture.v1 - picture.v0) * canvas.zoom)
-    texture:SetDrawLayer("BACKGROUND", picture.level or 0)
+    texture:SetDrawLayer(picture.layer or "BACKGROUND", picture.level or 0)
+    texture:SetRotation(picture.turn or 0)
     texture:SetAlpha(picture.alpha or 1)
     update_picture_mask(canvas, texture, picture, left, top)
     texture:Show()
@@ -96,6 +98,7 @@ function VGA.MapCanvas.update_pictures(canvas, pictures)
     for index = #pictures + 1, #canvas.pool do
         canvas.pool[index]:Hide()
         canvas.pool[index]:SetTexture(nil)
+        canvas.pool[index].vga_file = nil
     end
     canvas.pictures = pictures
 end

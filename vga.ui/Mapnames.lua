@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the world map's names (K1444; manual/view/vga-map-names-poi.html): every zone's name in the middle of its land, its levels beneath - from vga.cartographer's table, read from warcraft.wiki.gg, as Forever's game tables hold none (K1446), else from the game (C_Map.GetMapLevels); every city's in gold capitals; every named area's - from vga.cartographer's table of hearts (Data/Places.lua), its name from the game in the player's language - in gold where services gather there, a main place, else in three quarters white, a minor place. Every sign of a place - inn, merchant, repair, trainers, barber, auction house, bank, mailbox, stable, battle master, flight master, ship, quest to take or hand in - joins the nearest place within 300 yards (K1446). Three bands by the wheel's steps (K1445): far out, the farther half of the way, only the zones with their levels; in the middle the cities and the main places, each place's signs all in its one row on its box, LibVGA's map place, its card naming every figure, no sign of a place anywhere else (K1446); far out none is read at all; within the last three steps, the nearest and two before it, every service stands free at its own place, no box, and every place has its name. Names and places lie beneath the signs. Since K1449 the map counts its zoom in levels, one per wheel step, 1 the farthest (addon.read_map_level): from 1 the zones with their levels and the capitals in gold capitals, the other faction's in red; from 3 the villages and outposts too - a place where services gather -, without a box; from 5 the minor places and the boxes; from 12 every sign alone at its place, no box - and at the nearest view always, should a small window count fewer levels. A place whose services all belong to the other faction - its inn, its flight master - is named in red and has no box; its figures never show. Since K1447 a place's box carries no card - near, every sign stands alone with its own -; places are found by a grid of 300 yards, only what lies in view or within 24 draft pixels of it is laid, and moving the view only stands what is laid anew (addon.update_map_names_placed), the full laying left to the map's tick. Since K1453 a box holds only the services that stand together at the place itself: services gather by links of 40 yards into spots; a spot joins a place only where one of its services stands within 100 yards of the place's heart, and the place's name and box then stand in the middle of its services, never at the heart alone; a spot near no place stands at its own middle as a box without a name - so a vendor in the neighbouring valley is never drawn at the farm.
+-- Scope: the world map's names (K1444; manual/view/vga-map-names-poi.html): every zone's name in the middle of its land, its levels beneath - from vga.cartographer's table, read from warcraft.wiki.gg, as Forever's game tables hold none (K1446), else from the game (C_Map.GetMapLevels); every city's in gold capitals; every named area's - from vga.cartographer's table of hearts (Data/Places.lua), its name from the game in the player's language - in gold where services gather there, a main place, else in three quarters white, a minor place. Every sign of a place - inn, merchant, repair, trainers, barber, auction house, bank, mailbox, stable, battle master, flight master, ship, quest to take or hand in - joins the nearest place within 300 yards (K1446). Three bands by the wheel's steps (K1445): far out, the farther half of the way, only the zones with their levels; in the middle the cities and the main places, each place's signs all in its one row on its box, LibVGA's map place, its card naming every figure, no sign of a place anywhere else (K1446); far out none is read at all; within the last three steps, the nearest and two before it, every service stands free at its own place, no box, and every place has its name. Names and places lie beneath the signs. Since K1449 the map counts its zoom in levels, one per wheel step, 1 the farthest (addon.read_map_level): from 1 the zones with their levels and the capitals in gold capitals, the other faction's in red; from 3 the villages and outposts too - a place where services gather -, without a box; from 5 the minor places and the boxes; from 12 every sign alone at its place, no box - and at the nearest view always, should a small window count fewer levels. A place whose services all belong to the other faction - its inn, its flight master - is named in red and has no box; its figures never show - since K1483 in white like every other place. Since K1447 a place's box carries no card - near, every sign stands alone with its own -; places are found by a grid of 300 yards, only what lies in view or within 24 draft pixels of it is laid, and moving the view only stands what is laid anew (addon.update_map_names_placed), the full laying left to the map's tick. Since K1453 a box holds only the services that stand together at the place itself: services gather by links of 40 yards into spots; a spot joins a place only where one of its services stands within 100 yards of the place's heart, and the place's name and box then stand in the middle of its services, never at the heart alone; a spot near no place stands at its own middle as a box without a name - so a vendor in the neighbouring valley is never drawn at the farm. Since K1472 a capital gathers every service standing inside its map's region into its one box beneath its name at its heart, however wide the city; Ironforge and Undercity, built wholly inside their buildings, are named at the middle of their map's region. Since K1470 and K1473 a capital's and a village's name stand on LibVGA's map ribbon - a capital's crimson or blue by its side, a village's yellow, engraved by its side -, a place's box hanging beneath its ribbon. Since K1476 a village is only a place of the owner's list, its side the fourth field of its place in Data/Places.lua (H, A or N); every other place keeps its label or its box. Since K1483 every ribbon lies above every sign of the map; since K1485 every name and box does, in the owner's order: the capitals' ribbons on top, the villages' yellow ones beneath, the other names and boxes beneath them, the signs and entrances beneath all; Refuge Pointe (Alliance) and Hammerfall (Horde) are villages of the owner's list. Since K1478 a capital built beneath a named place, its seventh field that place's area, hangs its ribbon centred beneath the place's name and its box beneath the ribbon.
 
--- {K1453} {K1449} {K1447} {K1444} {K1445} {K1446}
+-- {K1485} {K1483} {K1478} {K1476} {K1473} {K1470} {K1472} {K1453} {K1449} {K1447} {K1444} {K1445} {K1446}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -14,6 +14,8 @@ local SHOWN = {
     middle = { city = true, hostile_city = true, main = true, hostile = true, minor = true },
     near = { city = true, hostile_city = true, main = true, hostile = true, minor = true },
 }
+local SIDES = { H = "Horde", A = "Alliance", N = "Neutral" }
+local RIBBON_RISE = { village = 13, capital = 14 }
 local MARGIN = 24
 local GATHER_YARDS = 300
 local LINK_YARDS = 40
@@ -34,21 +36,31 @@ local function write_cells(found, yards)
     end
 end
 
+local function read_city_rect(map, continent)
+    local left, right, top, bottom = C_Map.GetMapRectOnMap(map, continent.id)
+    return left and { left, right, top, bottom } or nil
+end
+
+local function write_city(found, instance, continent, city)
+    local across, down = addon.read_world_point(instance, city[3], city[4])
+    if not across then return end
+    local place = { map = city[1], kind = "city", across = across, down = down, rect = read_city_rect(city[1], continent), under = city[7] ~= nil }
+    found.places[#found.places + 1] = place
+    if place.rect then found.capitals[#found.capitals + 1] = place end
+end
+
 local function read_hearts(continent, instance)
     if hearts[continent.id] then return hearts[continent.id] end
     local table_of = addon.map_places and addon.map_places[instance] or {}
-    local found = { zones = {}, places = {}, cells = {} }
+    local found = { zones = {}, places = {}, cells = {}, capitals = {} }
     for _, zone in ipairs(table_of.zones or {}) do
         local across, down = addon.read_world_point(instance, zone[3], zone[4])
         if across then found.zones[#found.zones + 1] = { map = zone[1], across = across, down = down, low = zone[5], high = zone[6] } end
     end
-    for _, city in ipairs(table_of.cities or {}) do
-        local across, down = addon.read_world_point(instance, city[3], city[4])
-        if across then found.places[#found.places + 1] = { map = city[1], kind = "city", across = across, down = down } end
-    end
+    for _, city in ipairs(table_of.cities or {}) do write_city(found, instance, continent, city) end
     for _, place in ipairs(table_of.places or {}) do
         local across, down = addon.read_world_point(instance, place[2], place[3])
-        if across then found.places[#found.places + 1] = { area = place[1], kind = "minor", across = across, down = down } end
+        if across then found.places[#found.places + 1] = { area = place[1], kind = "minor", across = across, down = down, side = SIDES[place[4]] } end
     end
     write_cells(found, { C_Map.GetMapWorldSize(continent.id) })
     hearts[continent.id] = found
@@ -179,7 +191,18 @@ local function write_gathered(gathered, item)
     table.insert(gathered[group], item)
 end
 
+local function read_capital(item)
+    for _, city in ipairs(gathering.hearts.capitals) do
+        local rect = city.rect
+        if item.across >= rect[1] and item.across <= rect[2] and item.down >= rect[3] and item.down <= rect[4] then return city end
+    end
+end
+
 local function read_spot_place(spot)
+    for _, item in ipairs(spot.members) do
+        local capital = read_capital(item)
+        if capital then return capital end
+    end
     local best, reach = nil, REACH_YARDS * REACH_YARDS
     for _, item in ipairs(spot.members) do
         local place, distance = read_nearest(item, reach)
@@ -202,7 +225,7 @@ local function write_gathering()
 end
 
 local function read_standing(gathered, place)
-    if not (gathered and gathered.friendly) then return place.across, place.down end
+    if place.kind == "city" or not (gathered and gathered.friendly) then return place.across, place.down end
     return gathered.across / gathered.count, gathered.down / gathered.count
 end
 
@@ -230,10 +253,16 @@ local function check_inside(canvas, across, down)
     return x >= -margin and y >= -margin and x <= canvas:GetWidth() + margin and y <= canvas:GetHeight() + margin
 end
 
+local function read_lift(frame, standing)
+    if type(standing) == "number" then return standing + frame:GetHeight() / 2 end
+    if standing == "below" then return frame:GetHeight() / 2 end
+    return standing and -frame:GetHeight() / 2 or 0
+end
+
 local function update_spot(frame, canvas, across, down, standing)
     local x, y = VGA.MapCanvas.read_mark_point(canvas, across, down)
     frame.canvas, frame.vga_spot = canvas, { across, down, standing }
-    VGA.MapMark.update_at(frame, x, standing and y - frame:GetHeight() / 2 or y)
+    VGA.MapMark.update_at(frame, x, y + read_lift(frame, standing))
     frame:SetShown(check_inside(canvas, across, down))
 end
 
@@ -245,6 +274,10 @@ end
 
 local function create_label(parent)
     return VGA.MapLabel.create(parent, { kind = "minor", name = "", sub = false })
+end
+
+local function create_ribbon(parent)
+    return VGA.MapRibbon.create(parent, { kind = "village", side = "Alliance", name = "" })
 end
 
 local function create_place(parent)
@@ -273,6 +306,29 @@ local function read_place_kind(place, gathered)
     return gathered.friendly and "main" or "hostile"
 end
 
+local function read_side(place)
+    return place.kind == "city" and CAPITALS[place.map] or place.side
+end
+
+local function update_box(window, canvas, gathered, spot, counts)
+    counts.rows = counts.rows + 1
+    local row = read_pooled(window, "rows", counts.rows, create_place)
+    VGA.MapPlace.update(row, { kind = "main", name = "", signs = read_row(gathered), card = false })
+    update_spot(row, canvas, spot[1], spot[2], spot[3] or "below")
+end
+
+local function update_ribboned(window, canvas, place, kind, spot, counts)
+    counts.ribbons = counts.ribbons + 1
+    local ribbon = read_pooled(window, "ribbons", counts.ribbons, create_ribbon)
+    local ribbon_kind = place.kind == "city" and "capital" or "village"
+    VGA.MapRibbon.update(ribbon, { kind = ribbon_kind, side = read_side(place), name = read_name(place) or "" })
+    ribbon:SetFrameLevel(canvas.marks:GetFrameLevel() + RIBBON_RISE[ribbon_kind])
+    update_spot(ribbon, canvas, spot[1], spot[2], place.under and "below" or true)
+    spot[3] = place.under and ribbon:GetHeight() or nil
+    local gathered = gathering.places[place]
+    if gathered and gathered.friendly and gathering.band == "middle" and (kind == "main" or kind == "city") then update_box(window, canvas, gathered, spot, counts) end
+end
+
 local function update_place(window, canvas, place, counts)
     local gathered = gathering.places[place]
     local across, down = read_standing(gathered, place)
@@ -280,7 +336,8 @@ local function update_place(window, canvas, place, counts)
     local kind = read_place_kind(place, gathered)
     if not SHOWN[gathering.band][kind] then return end
     local name = read_name(place) or ""
-    if gathered and gathered.friendly and gathering.band == "middle" and (kind == "main" or kind == "city") then
+    if read_side(place) then return update_ribboned(window, canvas, place, kind, { across, down }, counts) end
+    if gathered and gathered.friendly and gathering.band == "middle" and kind == "main" then
         counts.rows = counts.rows + 1
         local row = read_pooled(window, "rows", counts.rows, create_place)
         VGA.MapPlace.update(row, { kind = kind, name = name, signs = read_row(gathered), card = false })
@@ -311,6 +368,7 @@ end
 
 function addon.update_map_names_placed(window, canvas)
     update_placed(window.labels, canvas)
+    update_placed(window.ribbons, canvas)
     update_placed(window.rows, canvas)
 end
 
@@ -322,11 +380,12 @@ function addon.update_map_names(window, canvas, continent)
     local found = gathering.hearts
     if not (found and continent) then return end
     write_gathering()
-    local counts = { labels = update_zones(window, canvas, found), rows = 0 }
+    local counts = { labels = update_zones(window, canvas, found), rows = 0, ribbons = 0 }
     for _, place in ipairs(found.places) do update_place(window, canvas, place, counts) end
     if gathering.band == "middle" then
         for _, gathered in ipairs(gathering.spots) do update_lone(window, canvas, gathered, counts) end
     end
     update_hidden(window.labels, counts.labels + 1)
     update_hidden(window.rows, counts.rows + 1)
+    update_hidden(window.ribbons, counts.ribbons + 1)
 end

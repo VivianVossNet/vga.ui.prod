@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.ui's world map, a window of its own as the accepted draft draws it (manual/view/vga-map.html, K0804-K0811): LibVGA's dialog »Weltkarte«, fixed by the chosen size - 900 by 680 draft pixels at Mittel -, with its pin and close, a head button that centres on the player, and its status line with the pointer's coordinates in the zone in the figure face and the zone's name; over LibVGA's map canvas the controls float - zoom in and out, centre and the layers at the upper right, at the lower left a switch between the continents, LibVGA's pop-up, and the zone in view beside it -; one view per continent, Kalimdor or the Eastern Kingdoms, never the world as one map, the map cut cleanly at the view's edge, the editor's map alone - the game's minimap tiles at full strength at every depth, black sea where none lies, zoomed out no farther than twelve tiles across and nine down (K1433); the drawn map, its zone overlays and cities and the choice between the two looks (K0822, K0825, K0826, K1430) are gone (K1434); the view's rim LibVGA's notches rounding its corners in the dialog's ground with a fine ring and a faint inner shade (K0821); the layers panel holds three groups, Welt, Reisen, Ich und Gruppe, each layer kept in the settings and greyed while it has nothing to show yet. The world is the game's own: each view the plane of its continent's own map, at its art's proportions, its zones placed by the game's rectangles on the continent; the game's minimap tiles, loaded from the game by their file IDs through vga.ui's table (Data/Minimap.lua) and only those in view (K0807, K0808). Its layers - the player, party, quests, flight masters, own pins and the waypoint, townsfolk - are the owner's signs as LibVGA's map marks (Maplayers.lua, K0815), laid anew five times a second while it shows; the hatching outside the zone (K0812) is off for now (K0821); a Ctrl-click sets an own pin. The game's map key M and its map button open this map instead of the game's, whose map the setting »Karte des Spiels« brings back (K0810). Parked by K0827 and taken up again by K1431: M opens it once more; it draws the area of every quest the log holds on the continent in view by LibVGA's map area, the layer »Questgebiete« (addon.read_quest_areas, Questareas.lua), and names the zones on a continent for the layers (addon.read_plane_maps). Its pictures are read for any canvas on a continent's plane by addon.read_map_pictures, and a map's continent, its rect there and the plane's aspect by addon.read_map_plane, for the Questlog's map excerpt (K1414); it gives the minimap's tiles alone (K1418, K1434). The view cannot be drawn farther than five grid cells off the shore: its bounds are the continent's land - its zones' rectangles cut by its tiles' - widened by five game cells, the view held inside and centred where it is wider (addon.read_land_rect, K1443). It names zones, cities and places beneath the signs (Mapnames.lua, K1444), giving the world's point of a game position (addon.read_world_point) and a continent's instance (addon.read_map_instance). Since K1447 a view only moved - its zoom, size and continent the same - stands the signs and names laid anew without laying them; the layers are laid when one of them changes and at the map's tick. Its status line carries LibVGA's slider »Beim Laufen« at its right, the strength while moving from 10 to 60 per cent in steps of ten, the same setting as the tab »Karte«'s (addon.write_map_fade, K1448). Its quest bar is laid anew from outside by addon.update_world_map_bar (K1455).
+-- Scope: vga.ui's world map, a window of its own as the accepted draft draws it (manual/view/vga-map.html, K0804-K0811): LibVGA's dialog »Weltkarte«, fixed by the chosen size - 900 by 680 draft pixels at Mittel -, with its pin and close, a head button that centres on the player, and its status line with the pointer's coordinates in the zone in the figure face and the zone's name; over LibVGA's map canvas the controls float - zoom in and out, centre and the layers at the upper right, at the lower left a switch between the continents, LibVGA's pop-up, and the zone in view beside it -; one view per continent, Kalimdor or the Eastern Kingdoms, never the world as one map, the map cut cleanly at the view's edge, the editor's map alone - the game's minimap tiles at full strength at every depth, black sea where none lies, zoomed out no farther than twelve tiles across and nine down (K1433); the drawn map, its zone overlays and cities and the choice between the two looks (K0822, K0825, K0826, K1430) are gone (K1434); the view's rim LibVGA's notches rounding its corners in the dialog's ground with a fine ring and a faint inner shade (K0821); the layers panel holds its groups, each layer kept in the settings and greyed while it has nothing to show yet; the dungeons' since K1481. The world is the game's own: each view the plane of its continent's own map, at its art's proportions, its zones placed by the game's rectangles on the continent; the game's minimap tiles, loaded from the game by their file IDs through vga.ui's table (Data/Minimap.lua) and only those in view (K0807, K0808). Its layers - the player, party, quests, flight masters, own pins and the waypoint, townsfolk - are the owner's signs as LibVGA's map marks (Maplayers.lua, K0815), laid anew five times a second while it shows; the hatching outside the zone (K0812) is off for now (K0821); a Ctrl-click sets an own pin. The game's map key M and its map button open this map instead of the game's, whose map the setting »Karte des Spiels« brings back (K0810). Parked by K0827 and taken up again by K1431: M opens it once more; it draws the area of every quest the log holds on the continent in view by LibVGA's map area, the layer »Questgebiete« (addon.read_quest_areas, Questareas.lua), and names the zones on a continent for the layers (addon.read_plane_maps). Its pictures are read for any canvas on a continent's plane by addon.read_map_pictures, and a map's continent, its rect there and the plane's aspect by addon.read_map_plane, for the Questlog's map excerpt (K1414); it gives the minimap's tiles alone (K1418, K1434). The view cannot be drawn farther than five grid cells off the shore: its bounds are the continent's land - its zones' rectangles cut by its tiles' - widened by five game cells, the view held inside and centred where it is wider (addon.read_land_rect, K1443). It names zones, cities and places beneath the signs (Mapnames.lua, K1444), giving the world's point of a game position (addon.read_world_point) and a continent's instance (addon.read_map_instance). Since K1447 a view only moved - its zoom, size and continent the same - stands the signs and names laid anew without laying them; the layers are laid when one of them changes and at the map's tick. Its status line carries LibVGA's slider »Beim Laufen« at its right, the strength while moving from 10 to 60 per cent in steps of ten, the same setting as the tab »Karte«'s (addon.write_map_fade, K1448). Its quest bar is laid anew from outside by addon.update_world_map_bar (K1455). No drawn picture lies on it, a city's own drawn map neither (K1462, taking back K1461): the editor's map alone. At every zoom level (K1469) Ironforge and Undercity show the game's own building minimap tiles where the buildings stand, each turned as its city stands, higher floors above the lower they cover, over a soft dark seam of LibVGA's (Map/Seam<City>, K1468), from vga.ui/Data/Cities.lua (K1467). Since K1477 the layers panel holds two groups, Reisen and Ich und Gruppe: the switches to darken the unexplored, for zone levels and for roads are gone, a zone's levels standing under its name always. Since K1483 the place names' ribbons lie above every sign; since K1485 every name does - the names' frame eleven above the signs' (the player's sign ten), Mapnames setting the villages' ribbons two and the capitals' three above it, over the names and boxes its children stand on -, the switches, the controls and the path sixteen above the signs' frame.
 
--- {K1455} {K1452} {K1448} {K1447} {K1444} {K1443} {K1439} {K1438} {K1436} {K1435} {K1434} {K1433} {K1431} {K1430} {K1418} {K1414} {K1405} {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
+-- {K1485} {K1483} {K1481} {K1477} {K1469} {K1468} {K1467} {K1462} {K1455} {K1452} {K1448} {K1447} {K1444} {K1443} {K1439} {K1438} {K1436} {K1435} {K1434} {K1433} {K1431} {K1430} {K1418} {K1414} {K1405} {K1163} {K1159} {K1155} {K1154} {K1136} {K1130} {K0826} {K0825} {K0824} {K0823} {K0822} {K0821} {K0819} {K0816} {K0815} {K0811} {K0804} {K0805} {K0806} {K0807} {K0808} {K0809} {K0810}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -14,6 +14,8 @@ local WORLD = 947
 local TILE = 1600 / 3
 local DEPTHS = { path = 0.2, zone = 1.6 }
 local CHUNKS = 16
+local NAMES_LEVEL = 11
+local CONTROLS_LEVEL = 16
 local MOST_ZOOM = 96
 local TILES_AT_ONCE = 160
 local TILES_ACROSS = 12
@@ -23,15 +25,17 @@ local CONTROL = 26
 local INSTANCES = { [0] = 1415, [1] = 1414 }
 local INSTANCES_BY_MAP = { [1415] = 0, [1414] = 1 }
 local PATH_INSET = 10
+local SEAM_LEVEL = 4
+local CITY_LOW_ORDERS = 3
 local LAYERS = {
-    { heading = "map_group_world", keys = { "unexplored", "levels", "roads" } },
     { heading = "map_group_travel", keys = { "flight", "routes", "boats" } },
     { heading = "map_group_me", keys = { "party", "quests", "areas", "pins", "townsfolk", "dungeons" } },
 }
-local READY = { flight = true, party = true, quests = true, areas = true, pins = true, townsfolk = true }
+local READY = { flight = true, party = true, quests = true, areas = true, pins = true, townsfolk = true, dungeons = true }
 local TICK = 0.2
 local window, world, plane_now
 local tile_rects = {}
+local city_rects = {}
 local lands = {}
 
 local function read_rect(id)
@@ -106,6 +110,54 @@ local function write_tiles(instance, pictures, view)
     end
 end
 
+local function read_city_layer(order)
+    if order < CITY_LOW_ORDERS then return "BACKGROUND", SEAM_LEVEL + 1 + order end
+    return "BORDER", order - CITY_LOW_ORDERS - 8
+end
+
+local function read_city_rect(instance, north, west, across, down)
+    local middle_across, middle_down = read_world_point(instance, north, west)
+    local side = read_world_point(instance, north, west - across / 2)
+    local _, foot = read_world_point(instance, north - down / 2, west)
+    if not (middle_across and side and foot) then return end
+    local wide, tall = math.abs(side - middle_across), math.abs(foot - middle_down)
+    return { middle_across - wide, middle_across + wide, middle_down - tall, middle_down + tall }
+end
+
+local function read_city_place(instance, item, north, west, across, down)
+    city_rects[item] = city_rects[item] or read_city_rect(instance, north, west, across, down) or false
+    return city_rects[item]
+end
+
+local function read_city_picture(rect, file, layer, level, turn, kind)
+    return rect and { file = file, u0 = rect[1], v0 = rect[3], u1 = rect[2], v1 = rect[4], turn = turn, layer = layer, level = level, alpha = 1, kind = kind }
+end
+
+local function read_seam_picture(instance, city)
+    local seam = city.seam
+    local rect = read_city_place(instance, seam, seam[1], seam[2], seam[3], seam[4])
+    return read_city_picture(rect, VGA.MEDIA .. "Map\\Seam" .. city.name, "BACKGROUND", SEAM_LEVEL, city.turn, "seam")
+end
+
+local function read_building_picture(instance, city, tile)
+    local rect = read_city_place(instance, tile, tile[2], tile[3], tile[4], tile[5])
+    local layer, level = read_city_layer(tile[6])
+    return read_city_picture(rect, tile[1], layer, level, city.turn, "building")
+end
+
+local function write_city_picture(pictures, picture, view)
+    if not picture then return end
+    local grown = math.max(picture.u1 - picture.u0, picture.v1 - picture.v0) / 2
+    if check_meets({ picture.u0 - grown, picture.u1 + grown, picture.v0 - grown, picture.v1 + grown }, view[1], view[2], view[3], view[4]) then pictures[#pictures + 1] = picture end
+end
+
+local function write_cities(instance, pictures, view)
+    for _, city in ipairs(addon.city_maps[instance] or {}) do
+        write_city_picture(pictures, read_seam_picture(instance, city), view)
+        for _, tile in ipairs(city.tiles) do write_city_picture(pictures, read_building_picture(instance, city, tile), view) end
+    end
+end
+
 local function read_one_tile(continent)
     for instance, id in pairs(INSTANCES) do
         local key = id == continent.id and next(addon.minimap_tiles[instance] or {})
@@ -174,7 +226,10 @@ end
 local function read_plane_pictures(canvas)
     local pictures, view = {}, { VGA.MapCanvas.read_view(canvas) }
     for instance, continent in pairs(INSTANCES) do
-        if continent == plane_now.id then write_tiles(instance, pictures, view) end
+        if continent == plane_now.id then
+            write_tiles(instance, pictures, view)
+            write_cities(instance, pictures, view)
+        end
     end
     return pictures
 end
@@ -364,7 +419,7 @@ end
 
 local function create_controls()
     local controls = CreateFrame("Frame", nil, window.canvas)
-    controls:SetFrameLevel(window.canvas:GetFrameLevel() + 4)
+    controls:SetFrameLevel(window.canvas.marks:GetFrameLevel() + CONTROLS_LEVEL)
     controls.buttons = {}
     for _, made in ipairs({ { "Plus", render_zoom_in }, { "Minus", render_zoom_out }, { "Centre", render_centre }, { "Layers", render_layers_shown } }) do
         controls.buttons[#controls.buttons + 1] = { VGA.IconButton.create(controls, { picture = made[1], on_click = made[2], kind = "head" }) }
@@ -388,7 +443,7 @@ end
 
 local function create_path()
     local area = CreateFrame("Frame", nil, window.canvas)
-    area:SetFrameLevel(window.canvas:GetFrameLevel() + 4)
+    area:SetFrameLevel(window.canvas.marks:GetFrameLevel() + CONTROLS_LEVEL)
     area.ground = VGA.Surface.create(area, { layer = "BACKGROUND", level = 0 })
     window.switch = VGA.Popup.create(area, { sections = read_continent_sections(), on_choose = render_continent_chosen })
     area.grid = VGA.Grid.create(area, { columns = { "auto" }, padding = { 0, PATH_INSET, 0, PATH_INSET }, row = CONTROL })
@@ -423,7 +478,7 @@ local function create_window()
     window.canvas.vga_names, window.canvas.bare = true, true
     window.names = CreateFrame("Frame", nil, window.canvas)
     window.names:SetAllPoints()
-    window.names:SetFrameLevel(window.canvas.marks:GetFrameLevel() - 1)
+    window.names:SetFrameLevel(window.canvas.marks:GetFrameLevel() + NAMES_LEVEL)
     VGA.MapCanvas.update(window.canvas, { sea = colours.map_sea })
     window.areas = VGA.MapArea.create(window.canvas)
     window.canvas:SetAllPoints(window.body)
@@ -433,7 +488,7 @@ local function create_window()
     window.controls = create_controls()
     window.path = create_path()
     window.layers = VGA.SwitchList.create(window.canvas, { groups = read_layer_groups(), on_change = write_layer })
-    window.layers:SetFrameLevel(window.canvas:GetFrameLevel() + 6)
+    window.layers:SetFrameLevel(window.canvas.marks:GetFrameLevel() + CONTROLS_LEVEL)
     window.layers:Hide()
     addon.create_map_quest_bar(window)
     window:Hide()

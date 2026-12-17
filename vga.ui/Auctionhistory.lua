@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' page Verlauf as the accepted draft draws it (manual/view/vga-auctions.html, page »Verlauf«, K0684): in one of LibVGA's groups four figures - sold in thirty days, bought in thirty days, the gain of the sales against the cost of their bought pieces, and that gain against the cost as a chip -; beneath, in a group of its own, LibVGA's day bars, one for each of the thirty days, the day's gain after the cut; then LibVGA's segmented choice - all, sales, purchases, expired - in place of the draft's pills, as everywhere since K0634; then the ledger's events of thirty days in LibVGA's list under sortable heads, the newest first - when, the item's picture and name in its quality's colour, the way, how many, the money or »zurück« for an expired auction, and for a sale its result against the cost as a chip, »Fund« where every piece was found -; the item's tooltip on hover; a note beneath as the draft's. The page fills LibVGA's ledger page (VGA.LedgerPage.create, K0870): its figure strip (K0869) with the four figures, its item table (K0862) with the events, its note; the day bars and the choice stand between the strip and the table.
+-- Scope: vga.auctions' page Verlauf as the accepted draft draws it (manual/view/vga-auctions.html, page »Verlauf«, K0684): in one of LibVGA's groups four figures - sold in thirty days, bought in thirty days, the gain of the sales against the cost of their bought pieces, and that gain against the cost as a chip -; beneath, in a group of its own, LibVGA's day bars, one for each of the thirty days, the day's gain after the cut; then LibVGA's segmented choice - all, sales, purchases, expired - in place of the draft's pills, as everywhere since K0634; then the ledger's events of thirty days in LibVGA's list under sortable heads, the newest first - when, the item's picture and name in its quality's colour, the way, how many, the money or »zurück« for an expired auction, and for a sale its result against the cost as a chip, »Fund« where every piece was found -; the item's tooltip on hover; a note beneath as the draft's. The page fills LibVGA's ledger page (VGA.LedgerPage.create, K0870): its figure strip (K0869) with the four figures, its item table (K0862) with the events, its note; the day bars and the choice stand between the strip and the table. A sale whose amount is unknown - kept before its bid was kept and not yet repaired from its mail - shows »unbekannt« in place of its amount and no result, sorts last by amount, and counts in no sum (K1465).
 
--- {K1163} {K1147} {K1146} {K0870} {K0869} {K0862} {K0802} {K0798} {K0789} {K0785} {K0684} {K0686}
+-- {K1465} {K1163} {K1147} {K1146} {K0870} {K0869} {K0862} {K0802} {K0798} {K0789} {K0785} {K0684} {K0686}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -93,12 +93,13 @@ local function update_history_row(line, row)
     local kind = event.way == "sale" and colours.ink or colours.quiet
     line.kind:SetTextColor(kind[1], kind[2], kind[3], 1)
     line.count:SetText(event.count or 1)
-    local expired = event.way == "expired"
-    line.money:SetShown(not expired)
-    line.back:SetShown(expired)
+    local expired, unknown = event.way == "expired", event.unknown == true
+    line.money:SetShown(not (expired or unknown))
+    line.back:SetShown(expired or unknown)
+    line.back:SetText(unknown and VGA.TEXTS.amount_unknown or VGA.TEXTS.back)
     VGA.Money.update(line.money, { copper = math.floor((event.money or 0) + 0.5) })
     local share = read_share(event)
-    line.chip:SetShown(event.way == "sale")
+    line.chip:SetShown(event.way == "sale" and not unknown)
     update_result_chip(line.chip, share)
     VGA.Grid.update_columns(line, columns, x, { { line.when, 1 }, { line.kind, 3 }, { line.count, 4 }, { line.money, 5, "right" }, { line.back, 5, "right" }, { line.chip, 6 } })
 end
@@ -114,7 +115,6 @@ local function create_history_row(parent)
     line.count = VGA.Text.create(line, { kind = "figures_small", colour = colours.ink })
     line.money = VGA.Money.create(line, { colour = colours.ink, kind = "small" })
     line.back = VGA.Text.create(line, { kind = "small", colour = colours.quiet })
-    line.back:SetText(VGA.TEXTS.back)
     line.chip = VGA.Chip.create(line)
     return line
 end
@@ -123,7 +123,10 @@ local function read_sort_when(row) return row.event.at end
 local function read_sort_name(row) return row.name end
 local function read_sort_kind(row) return read_way_word(row.event.way) end
 local function read_sort_count(row) return row.event.count or 1 end
-local function read_sort_amount(row) return row.event.money or 0 end
+local function read_sort_amount(row)
+    if row.event.unknown then return nil end
+    return row.event.money or 0
+end
 local function read_sort_result(row) return read_share(row.event) end
 
 local function render_history()
@@ -158,7 +161,7 @@ local function read_kind_room(sheet)
 end
 
 local function read_amount_room(sheet)
-    return math.max(VGA.Money.read_widest("small"), VGA.ItemTable.read_text_width(sheet, VGA.TEXTS.back))
+    return math.max(VGA.Money.read_widest("small"), VGA.ItemTable.read_text_width(sheet, VGA.TEXTS.back), VGA.ItemTable.read_text_width(sheet, VGA.TEXTS.amount_unknown))
 end
 
 local function read_log_plan(texts)
