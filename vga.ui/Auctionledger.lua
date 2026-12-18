@@ -1,11 +1,12 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' ledger, the second step (K0608, K0611): what each item the player holds has cost, per realm - loot at nothing, marked as found; a merchant's piece at his price over his stack; an auction bought outright at its bid; a bulk purchase at the total the game named for it -; the cost the weighted average of the bought pieces still held; a sale read from the mail's invoice, its proceeds the bid plus deposit less the cut as the game's mail frame counts them (K1463), the bid, deposit and cut kept with the event so the proceeds can be checked, its gain against that average, kept by day for thirty days; a mail is known again by its subject - for a sale with the invoice's bid and count - and the moment it expires, read from its header's days left within two seconds, so a mail read again later, its gold taken, counts once and two equal sales count twice (K1464); a sale kept before its bid was kept is taken out of its day's sums once and marked unknown, and repaired from its mail - the same item and count, read within thirty-one days of the mail's end - while that still lies in the mailbox, counting again in its day (K1465); pieces gone otherwise - used, sold to a merchant, destroyed - taken out when bags and bank hold fewer than at the last look, bought pieces before found ones; pieces posted to the auction house are not counted as gone, and a rise - a purchase fetched from the mail - changes nothing. Every purchase, sale and expired auction is kept besides as one event of thirty days - when, the item, the way, how many, the money, and for a sale the cost of its bought pieces and how many were found -, the expired ones read from the mail whose subject - the header's fourth answer, after the sender (K1464) - is the game's AUCTION_EXPIRED_MAIL_SUBJECT, its item from the mail's first attachment (addon.read_ledger_events, K0684). The holdings are counted by the game's C_Item.GetItemCount, the global GetItemCount only where it is missing, as Forever has no global one (K0913).
+-- Scope: vga.auctions' ledger, the second step (K0608, K0611): what each item the player holds has cost, per realm - loot at nothing, marked as found; a merchant's piece at his price over his stack; an auction bought outright at its bid; a bulk purchase at the total the game named for it -; the cost the weighted average of the bought pieces still held; a sale read from the mail's invoice, its proceeds the bid plus deposit less the cut as the game's mail frame counts them (K1463), the bid, deposit and cut kept with the event so the proceeds can be checked, its gain against that average, kept by day for thirty days; a mail is known again by its subject - for a sale with the invoice's bid and count - and the moment it expires, read from its header's days left within two seconds, so a mail read again later, its gold taken, counts once and two equal sales count twice (K1464); a sale kept before its bid was kept is taken out of its day's sums once and marked unknown, and repaired from its mail - the same item and count, read within thirty-one days of the mail's end - while that still lies in the mailbox, counting again in its day (K1465); pieces gone otherwise - used, sold to a merchant, destroyed - taken out when bags and bank hold fewer than at the last look, bought pieces before found ones; pieces posted to the auction house are not counted as gone, and a rise - a purchase fetched from the mail - changes nothing. Every purchase, sale and expired auction is kept besides as one event of thirty days - when, the item, the way, how many, the money, and for a sale the cost of its bought pieces and how many were found -, the expired ones read from the mail whose subject - the header's fourth answer, after the sender (K1464) - is the game's AUCTION_EXPIRED_MAIL_SUBJECT, its item from the mail's first attachment (addon.read_ledger_events, K0684). The holdings are counted by the game's C_Item.GetItemCount, the global GetItemCount only where it is missing, as Forever has no global one (K0913). Since K1501 an auction bought outright is written when the game tells AUCTION_HOUSE_PURCHASE_COMPLETED - Forever's own buyout waits for it - or ITEM_PURCHASED, whichever comes first; where the game gives no auction by its number, the buy page names the item it is buying (addon.read_bid_item).
 
--- {K1465} {K1464} {K1463} {K0913} {K0758} {K0608} {K0611} {K0684}
+-- {K1501} {K1465} {K1464} {K1463} {K0913} {K0758} {K0608} {K0611} {K0684}
 
 local _, addon = ...
 local VGA = LibVGA
+local BOUGHT = { ITEM_PURCHASED = true, AUCTION_HOUSE_PURCHASE_COMPLETED = true }
 local KEEP_DAYS = 30
 local DAY_SECONDS = 86400
 local MAIL_SLACK = 2
@@ -210,6 +211,8 @@ local function update_bid(auction_id, amount)
     local offer = C_AuctionHouse.GetAuctionInfoByID and C_AuctionHouse.GetAuctionInfoByID(auction_id)
     if offer and offer.buyoutAmount and amount >= offer.buyoutAmount then
         pending.item = { offer.itemKey and offer.itemKey.itemID, offer.quantity or 1, amount }
+    elseif not (offer and offer.buyoutAmount) and addon.read_bid_item and addon.read_bid_item(auction_id) then
+        pending.item = { addon.read_bid_item(auction_id), 1, amount }
     end
 end
 
@@ -223,8 +226,8 @@ local function update_event(event, first, second)
     elseif event == "COMMODITY_PURCHASE_SUCCEEDED" and pending.commodity and pending.commodity[3] then
         addon.write_bought(pending.commodity[1], pending.commodity[2], pending.commodity[3], "commodity")
         pending.commodity = nil
-    elseif event == "ITEM_PURCHASED" and pending.item then
-        addon.write_bought(pending.item[1] or first, pending.item[2], pending.item[3], "auction")
+    elseif BOUGHT[event] and pending.item then
+        addon.write_bought(pending.item[1], pending.item[2], pending.item[3], "auction")
         pending.item = nil
     elseif event == "CHAT_MSG_LOOT" then
         update_loot(first or "")
@@ -244,7 +247,7 @@ local function create_hooks()
 end
 
 local events = CreateFrame("Frame")
-for _, name in ipairs({ "PLAYER_LOGIN", "COMMODITY_PRICE_UPDATED", "COMMODITY_PURCHASE_SUCCEEDED", "ITEM_PURCHASED", "CHAT_MSG_LOOT", "MAIL_INBOX_UPDATE", "BAG_UPDATE_DELAYED" }) do
+for _, name in ipairs({ "PLAYER_LOGIN", "COMMODITY_PRICE_UPDATED", "COMMODITY_PURCHASE_SUCCEEDED", "ITEM_PURCHASED", "AUCTION_HOUSE_PURCHASE_COMPLETED", "CHAT_MSG_LOOT", "MAIL_INBOX_UPDATE", "BAG_UPDATE_DELAYED" }) do
     pcall(events.RegisterEvent, events, name)
 end
 events:SetScript("OnEvent", function(_, event, first, second)
