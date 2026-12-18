@@ -409,7 +409,7 @@ end
 local function update_placed(pool, canvas)
     for _, frame in ipairs(pool or {}) do
         local spot = frame.vga_spot
-        if spot and frame:IsShown() then update_spot(frame, canvas, spot[1], spot[2], spot[3]) end
+        if spot then update_spot(frame, canvas, spot[1], spot[2], spot[3]) end
     end
 end
 
@@ -420,7 +420,10 @@ function addon.update_map_names_placed(window, canvas)
 end
 
 local function update_hidden(pool, from)
-    for index = from, #(pool or {}) do pool[index]:Hide() end
+    for index = from, #(pool or {}) do
+        pool[index].vga_spot = nil
+        pool[index]:Hide()
+    end
 end
 
 function addon.update_map_names(window, canvas, continent)
