@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's map ribbon (K1470, K1473; manual/view/vga-map-capitals.html): a place's name on a heraldic ribbon drawn by Nano Banana 3, sagging downward, each letter its own text set on the ribbon's arch and turned with it. Two kinds: a capital, the ribbon 44 draft pixels high, crimson for the Horde and midnight blue for the Alliance, its name in gold capitals; a village, a smaller and flatter golden yellow ribbon of 29, its name as written, engraved in red for the Horde and blue for the Alliance, a neutral one in black (K1480). The ribbon is stretched across when the name needs more room than it gives; the arch is measured on each picture (its middle, its depth, both shares of its height). Made by tools/ribbons from the drawn sources.
+-- Scope: LibVGA's map ribbon (K1470, K1473; manual/view/vga-map-capitals.html): a place's name on a heraldic ribbon drawn by Nano Banana 3, sagging downward, each letter its own text set on the ribbon's arch and turned with it. Two kinds: a capital, the ribbon 44 draft pixels high, crimson for the Horde and midnight blue for the Alliance, its name in gold capitals; a village, a smaller and flatter golden yellow ribbon of 29, its name as written, engraved in red for the Horde and blue for the Alliance, a neutral one in black (K1480). A capital of both factions, the side Both, lies on the crimson ribbon's left half and the blue ribbon's right half, cut cleanly in the middle, Horde left (K1493). The ribbon is stretched across when the name needs more room than it gives; the arch is measured on each picture (its middle, its depth, both shares of its height). Made by tools/ribbons from the drawn sources.
 
--- {K1480} {K1476} {K1473} {K1470}
+-- {K1493} {K1480} {K1476} {K1473} {K1470}
 
 local VGA = LibVGA
 VGA.MapRibbon = {}
@@ -21,6 +21,10 @@ function VGA.MapRibbon.create(parent, plan)
     local ribbon = CreateFrame("Frame", nil, parent)
     ribbon.band = ribbon:CreateTexture(nil, "ARTWORK")
     ribbon.band:SetAllPoints()
+    ribbon.half = ribbon:CreateTexture(nil, "ARTWORK")
+    ribbon.half:SetPoint("TOPLEFT", ribbon, "TOP")
+    ribbon.half:SetPoint("BOTTOMRIGHT")
+    ribbon.half:SetTexCoord(0.5, 1, 0, 1)
     ribbon.letters = {}
     VGA.MapRibbon.update(ribbon, plan)
     return ribbon
@@ -55,9 +59,19 @@ local function update_arch(ribbon, laid, total, look)
     ribbon:SetSize(width, height)
 end
 
+local function update_band(ribbon, look)
+    local both = not look.band and ribbon.plan.side == "Both"
+    local band = look.band or CAPITAL_BANDS[both and "Horde" or ribbon.plan.side] or CAPITAL_BANDS.Alliance
+    ribbon.band:SetTexture(VGA.MEDIA .. "Map\\" .. band)
+    ribbon.band:SetTexCoord(0, both and 0.5 or 1, 0, 1)
+    ribbon.band:SetPoint("BOTTOMRIGHT", ribbon, both and "BOTTOM" or "BOTTOMRIGHT")
+    ribbon.half:SetTexture(VGA.MEDIA .. "Map\\" .. CAPITAL_BANDS.Alliance)
+    ribbon.half:SetShown(both)
+end
+
 local function update_laid(ribbon)
     local look = LOOKS[ribbon.plan.kind] or LOOKS.village
-    ribbon.band:SetTexture(VGA.MEDIA .. "Map\\" .. (look.band or CAPITAL_BANDS[ribbon.plan.side] or CAPITAL_BANDS.Alliance))
+    update_band(ribbon, look)
     local laid, total = {}, 0
     for index, letter in ipairs(read_letters(look, ribbon.plan.name or "")) do
         local text, width = update_letter(ribbon, index, letter, look)
@@ -69,7 +83,7 @@ end
 
 VGA.MapRibbon.PLAN = {
     { "kind", "capital|village" },
-    { "side", "Horde|Alliance|Neutral" },
+    { "side", "Horde|Alliance|Neutral|Both" },
     { "name", "string" },
 }
 
