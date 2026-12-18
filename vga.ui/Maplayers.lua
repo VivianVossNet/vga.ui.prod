@@ -255,11 +255,16 @@ local function read_npc_quest_kind(modules, quests)
     return kind
 end
 
+local function check_giver_friendly(modules, npc_id)
+    local npc = modules.db:GetNPC(npc_id)
+    return npc and npc.friendly ~= false
+end
+
 local function write_questie_quests(found, modules)
     local available = modules.available
     for npc_id, quests in pairs(available and available.__availableQuestsByNpc or {}) do
         local kind = read_npc_quest_kind(modules, quests)
-        if kind then write_questie_npc(found, modules, npc_id, kind) end
+        if kind and check_giver_friendly(modules, npc_id) then write_questie_npc(found, modules, npc_id, kind) end
     end
 end
 

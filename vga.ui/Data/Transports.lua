@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the world map's harbours and zeppelin towers (K1488, K1489), per continent as the owner marked them, and Zephras Isle's two at Valanaar Skydocks (K1497): kind - Boat or Zeppelin -, side - H, A or N -, north and west in world yards. Written by vga.cartographer learn/transports.py from tables/transports.csv, never edited by hand.
+-- Scope: the world map's harbours and zeppelin towers (K1488, K1489), per continent as the owner marked them, and Zephras Isle's two at Valanaar Skydocks (K1497, K1504): kind - Boat or Zeppelin -, side - H, A or N -, north and west in world yards. Written by vga.cartographer learn/transports.py from tables/transports.csv, never edited by hand.
 
--- {K1497} {K1489} {K1488}
+-- {K1504} {K1497} {K1489} {K1488}
 
 local _, addon = ...
 addon.map_transports = {
@@ -28,7 +28,7 @@ addon.map_transports = {
         { "Boat", "N", -6928.0, -4978.2 },
     },
     [2991] = {
-        { "Zeppelin", "H", 1816.7, 736.7 },
-        { "Zeppelin", "A", 1816.7, 696.7 },
+        { "Zeppelin", "H", 1941.7, 1019.8 },
+        { "Zeppelin", "A", 1850.0, 563.6 },
     },
 }
