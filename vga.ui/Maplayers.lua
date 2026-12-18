@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: the world map's layers fed by what the game gives (K0805), drawn as LibVGA's map marks in the owner's signs (K0813, K0815), on the world map or, for the minimap, on the plane of the continent the player stands on (K0925); a figure's place kept as its zone and position there, turned into the plane's only when read (K0925); a quest giver from Questie marked only for a quest Questie still holds available and the figure did not refuse - its list by figure keeps quests it has let go -, its sign by its best quest; Questie's bankers, battle masters, stable masters - a hunter's too - and its mailboxes, objects not figures, by the player's faction, as our own signs (K0957): »QuestTake« in range, »QuestTakeLow« one the game shows grey, »QuestTakeHigh« one above the player's level (K0946): the player's sign turned by the facing; the party in their class colours; the player's corpse, where the game names its place on the zone in view, as the owner's tombstone in dark grey, its cross glowing gold (K0977, K0978); the quests of the zone in view - to hand in, in progress, to take where the game names a start -; the flight masters of the continent, learnt or not, the hostile ones left out, the faction in the card; own pins in orange, set by Ctrl and a click, taken off by a right click, the game's own waypoint beside them; townsfolk - vendors, repairers, barbers, the auction house, class and profession trainers - learnt by vga.ui itself whenever the player speaks with one, kept with the player's place in the account's saved variables (K0814). Each layer obeys its switch; the hatching covers everything outside the zone in view (K0812). Where Questie is installed and ready, its quest givers - the quests it holds available, by their figures' places in the zone in view - and its townsfolk - repairers, auctioneers, barbers, innkeepers, the player's class trainers, profession trainers and its vendors - are read at runtime, guarded, nothing copied, kept five seconds per map (K0814, K0822); every place at half the size of the quests in the quest view (VGA.MapMark.read_scale, K0822). VGA's own database comes once it is released. A quest under way from the game's quest log gets no sign at all: its point is the middle of its area, never a place to hand it in (K0967, K0968). A quest that can be done again is marked in the sky blue: to take, by Questie's repeatable, daily and weekly flags, ranked after a quest in range and before a grey one; to hand in, by the game's quest log (QuestTakeRepeat, QuestTurnRepeat; manual/view/vga-quest-blue.html A, K1385). The signs of places - Questie's figures and objects, the game's quest signs - are read for every zone of the continent in view, never for the zone in the middle alone, so they stay while the middle moves (K1431); Questie's are kept a while only once Questie is ready. Signs of one kind closer than 16 yards to each other - Questie's places and the townsfolk vga.ui learnt - are drawn once, on the plane's own yards (C_Map.GetMapWorldSize); the one sign's card names its kind and everyone standing there with what each does, Questie's subName, the same figure once (K1437). Questie's profession trainers carry their profession's sign by its profession id, its vendors their goods' - reagents, poisons, trade goods, bags - by its vendor list, and signs merge only where the picture is the same too (K1440). A townsfolk entry kept in an old form, without its full place, is passed over, never breaking the layer (K1441). On the world map the townsfolk and Questie's places are read at every depth, and every service passes the names' gathering, which keeps it from the layers while its place shows it in a row (addon.read_ungathered, K1444); since K1446 the game's quest signs pass it too, every sign of a place gathers, and far out, where the names show the zones alone, no place's layer is read at all. Since K1449 a flight master and a figure of Questie's of the other faction are read too, marked hostile: they never show, on either map, but tell the names which places belong to the other faction. Since K1459 the entrances of dungeons and raids, as Forever's own world map reads them (C_EncounterJournal.GetDungeonEntrancesForMap for every zone of the plane, a raid by EJ_GetInstanceInfo's twelfth answer), stand on both maps at every level, never gathered into a place's box, the blue ring a dungeon, the green a raid, kept per plane once read. Since K1481 the entrances come from Questie, read at runtime and nothing copied - its ZoneDB's dungeons, each entrance on its zone's map -, kept per plane once read; where Questie is not there, from the few entrances the game itself marks on its maps (Data/Entrances.lua); a raid by the game's Map table (addon.map_entrances.raids). Forever has no encounter journal in its data: C_EncounterJournal gave nothing (K1475, superseded). Since K1482 every entrance is the owner's own mark on the continents' pictures (Data/Entrances.lua, written by vga.cartographer from tables/entrances.csv), Questie's dungeons no longer read - the blue ring a dungeon, the green a raid, the red a battleground, the white a portal, Darkmoon Island's; named by its area in the game's words, else by LibVGA's text, the wing or gate after a colon; every announced instance drawn as an open one. addon.read_map_entrances gives the names the entrances shown and their signs' size, so a box moves off a ring (K1486). Since K1484 a battleground's every entrance is shown to every player, its faction named after a colon as its part. Since K1488 the entrances obey the dungeons' switch. Since K1489 the owner's harbours and zeppelin towers (Data/Transports.lua) stand under the switch for boats, each in its faction's sign, its card naming what it is and its faction. Since K1491 every flight master shows, whichever faction it serves, in its faction's collar, none marked hostile; learnt or unknown its card says. Since K1492 the dungeons' entrances and the harbours and zeppelin towers stand on the world map alone, never on the minimap. Since K1496 a vendor of trade goods shows the crate with goods and coins (Goods), and every figure of the townsfolk one sign only: the first list naming it decides - services, class trainer, stable master, mailbox, profession trainer, then the vendors, trade goods, reagents, poisons and bags before any other.
+-- Scope: the world map's layers fed by what the game gives (K0805), drawn as LibVGA's map marks in the owner's signs (K0813, K0815), on the world map or, for the minimap, on the plane of the continent the player stands on (K0925); a figure's place kept as its zone and position there, turned into the plane's only when read (K0925); a quest giver from Questie marked only for a quest Questie still holds available and the figure did not refuse - its list by figure keeps quests it has let go -, its sign by its best quest; Questie's bankers, battle masters, stable masters - a hunter's too - and its mailboxes, objects not figures, by the player's faction, as our own signs (K0957): »QuestTake« in range, »QuestTakeLow« one the game shows grey, »QuestTakeHigh« one above the player's level (K0946): the player's sign turned by the facing; the party in their class colours; the player's corpse, where the game names its place on the zone in view, as the owner's tombstone in dark grey, its cross glowing gold (K0977, K0978); the quests of the zone in view - to hand in, in progress, to take where the game names a start -; the flight masters of the continent, learnt or not, the hostile ones left out, the faction in the card; own pins in orange, set by Ctrl and a click, taken off by a right click, the game's own waypoint beside them; townsfolk - vendors, repairers, barbers, the auction house, class and profession trainers - learnt by vga.ui itself whenever the player speaks with one, kept with the player's place in the account's saved variables (K0814). Each layer obeys its switch; the hatching covers everything outside the zone in view (K0812). Where Questie is installed and ready, its quest givers - the quests it holds available, by their figures' places in the zone in view - and its townsfolk - repairers, auctioneers, barbers, innkeepers, the player's class trainers, profession trainers and its vendors - are read at runtime, guarded, nothing copied, kept five seconds per map (K0814, K0822); every place at half the size of the quests in the quest view (VGA.MapMark.read_scale, K0822). VGA's own database comes once it is released. A quest under way from the game's quest log gets no sign at all: its point is the middle of its area, never a place to hand it in (K0967, K0968). A quest that can be done again is marked in the sky blue: to take, by Questie's repeatable, daily and weekly flags, ranked after a quest in range and before a grey one; to hand in, by the game's quest log (QuestTakeRepeat, QuestTurnRepeat; manual/view/vga-quest-blue.html A, K1385). The signs of places - Questie's figures and objects, the game's quest signs - are read for every zone of the continent in view, never for the zone in the middle alone, so they stay while the middle moves (K1431); Questie's are kept a while only once Questie is ready. Signs of one kind closer than 16 yards to each other - Questie's places and the townsfolk vga.ui learnt - are drawn once, on the plane's own yards (C_Map.GetMapWorldSize); the one sign's card names its kind and everyone standing there with what each does, Questie's subName, the same figure once (K1437). Questie's profession trainers carry their profession's sign by its profession id, its vendors their goods' - reagents, poisons, trade goods, bags - by its vendor list, and signs merge only where the picture is the same too (K1440). A townsfolk entry kept in an old form, without its full place, is passed over, never breaking the layer (K1441). On the world map the townsfolk and Questie's places are read at every depth, and every service passes the names' gathering, which keeps it from the layers while its place shows it in a row (addon.read_ungathered, K1444); since K1446 the game's quest signs pass it too, every sign of a place gathers, and far out, where the names show the zones alone, no place's layer is read at all. Since K1449 a flight master and a figure of Questie's of the other faction are read too, marked hostile: they never show, on either map, but tell the names which places belong to the other faction. Since K1459 the entrances of dungeons and raids, as Forever's own world map reads them (C_EncounterJournal.GetDungeonEntrancesForMap for every zone of the plane, a raid by EJ_GetInstanceInfo's twelfth answer), stand on both maps at every level, never gathered into a place's box, the blue ring a dungeon, the green a raid, kept per plane once read. Since K1481 the entrances come from Questie, read at runtime and nothing copied - its ZoneDB's dungeons, each entrance on its zone's map -, kept per plane once read; where Questie is not there, from the few entrances the game itself marks on its maps (Data/Entrances.lua); a raid by the game's Map table (addon.map_entrances.raids). Forever has no encounter journal in its data: C_EncounterJournal gave nothing (K1475, superseded). Since K1482 every entrance is the owner's own mark on the continents' pictures (Data/Entrances.lua, written by vga.cartographer from tables/entrances.csv), Questie's dungeons no longer read - the blue ring a dungeon, the green a raid, the red a battleground, the white a portal, Darkmoon Island's; named by its area in the game's words, else by LibVGA's text, the wing or gate after a colon; every announced instance drawn as an open one. addon.read_map_entrances gives the names the entrances shown and their signs' size, so a box moves off a ring (K1486). Since K1484 a battleground's every entrance is shown to every player, its faction named after a colon as its part. Since K1488 the entrances obey the dungeons' switch. Since K1489 the owner's harbours and zeppelin towers (Data/Transports.lua) stand under the switch for boats, each in its faction's sign, its card naming what it is and its faction. Since K1491 every flight master shows, whichever faction it serves, in its faction's collar, none marked hostile; learnt or unknown its card says. Since K1492 the dungeons' entrances and the harbours and zeppelin towers stand on the world map alone, never on the minimap. Since K1496 a vendor of trade goods shows the crate with goods and coins (Goods), and every figure of the townsfolk one sign only: the first list naming it decides - services, class trainer, stable master, mailbox, profession trainer, then the vendors, trade goods, reagents, poisons and bags before any other. Since K1502 the moving signs - player, party, corpse - are laid alone by addon.update_map_moving; the list of the game's changes that call for a full laying is addon.MAP_CHANGES, shared with the minimap; Questie's townsfolk are kept for the session per map, its quest givers until such a change.
 
--- {K1496} {K1492} {K1491} {K1489} {K1488} {K1486} {K1484} {K1482} {K1481} {K1475} {K1459} {K1452} {K1449} {K1446} {K1444} {K1441} {K1440} {K1438} {K1437} {K1431} {K1390} {K1385} {K1195} {K1159} {K1154} {K0977} {K0968} {K0957} {K0946} {K0925} {K0822} {K0815} {K0814} {K0813} {K0812} {K0805}
+-- {K1502} {K1496} {K1492} {K1491} {K1489} {K1488} {K1486} {K1484} {K1482} {K1481} {K1475} {K1459} {K1452} {K1449} {K1446} {K1444} {K1441} {K1440} {K1438} {K1437} {K1431} {K1390} {K1385} {K1195} {K1159} {K1154} {K0977} {K0968} {K0957} {K0946} {K0925} {K0822} {K0815} {K0814} {K0813} {K0812} {K0805}
 
 local _, addon = ...
 local VGA = LibVGA
@@ -15,8 +15,8 @@ local PROFESSION_SIGNS = { [129] = "FirstAid", [164] = "Blacksmithing", [165] = 
 local VENDOR_SIGNS = { Reagents = "Reagents", Poisons = "Poisons", ["Trade Goods"] = "Goods", Bags = "Bags" }
 local VENDOR_ORDER = { "Trade Goods", "Reagents", "Poisons", "Bags" }
 local QUESTIE_WORDS = { Bank = "map_bank", Battle = "map_battle", Stable = "map_stable", Mail = "map_mail", Repair = "map_repair", Auction = "map_auction", Barber = "map_barber", Inn = "map_inn", Vendor = "map_vendor", ClassTrainer = "map_class_trainer", ProfessionTrainer = "map_profession_trainer", QuestTake = "map_quest_take" }
-local QUESTIE_KEEP = 5
 local questie_kept = {}
+addon.MAP_CHANGES = { "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED", "QUEST_LOG_UPDATE", "TAXIMAP_OPENED", "MERCHANT_SHOW", "TRAINER_SHOW", "AUCTION_HOUSE_SHOW", "BARBER_SHOP_OPEN", "PLAYER_LEVEL_UP", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST" }
 local plane, plane_id, yards
 local plane_maps = {}
 local GREEN = 5
@@ -255,13 +255,12 @@ local function read_npc_quest_kind(modules, quests)
     return kind
 end
 
-local function write_questie_places(found, modules)
+local function write_questie_quests(found, modules)
     local available = modules.available
     for npc_id, quests in pairs(available and available.__availableQuestsByNpc or {}) do
         local kind = read_npc_quest_kind(modules, quests)
         if kind then write_questie_npc(found, modules, npc_id, kind) end
     end
-    if check_layer("townsfolk") then write_questie_folk(found, modules) end
 end
 
 local function read_line(who)
@@ -326,17 +325,30 @@ local function read_merged(items)
     return merged
 end
 
-local function read_questie_places()
+local function read_questie_kept(kind, write)
     local modules = read_questie_modules()
     if not (modules and plane_id) then return {} end
-    local key = plane_id .. ":" .. tostring(QuestieLoader)
-    local kept = questie_kept[key]
-    if kept and GetTime() - kept.at < QUESTIE_KEEP then return kept.items end
-    local found = { items = {}, at = GetTime(), maps = read_plane_set(plane_id) }
-    local ok = VGA.Safely.update("map questie places", write_questie_places, found, modules)
-    found.items = ok and read_merged(found.items) or {}
-    questie_kept[key] = found
-    return found.items
+    local key = kind .. ":" .. plane_id .. ":" .. tostring(QuestieLoader)
+    if questie_kept[key] then return questie_kept[key] end
+    local found = { items = {}, maps = read_plane_set(plane_id) }
+    local ok = VGA.Safely.update("map questie " .. kind, write, found, modules)
+    questie_kept[key] = ok and found.items or {}
+    return questie_kept[key]
+end
+
+local function read_questie_places()
+    local items = {}
+    for _, item in ipairs(read_questie_kept("quests", write_questie_quests)) do items[#items + 1] = item end
+    if check_layer("townsfolk") then
+        for _, item in ipairs(read_questie_kept("folk", write_questie_folk)) do items[#items + 1] = item end
+    end
+    return read_merged(items)
+end
+
+function addon.update_questie_quests_stale()
+    for key in pairs(questie_kept) do
+        if key:sub(1, 7) == "quests:" then questie_kept[key] = nil end
+    end
 end
 
 local function read_townsfolk()
@@ -394,16 +406,26 @@ local function read_kept(canvas, items)
     return addon.read_ungathered(items)
 end
 
-function addon.update_map_layers(canvas, tier, zone, given)
+local function write_plane(zone, given)
     plane = given
     plane_id = given and given.id or (zone and zone.parent)
     yards = plane_id and read_yards(plane_id)
+end
+
+function addon.update_map_moving(canvas, tier, zone, given)
+    write_plane(zone, given)
     local size = VGA.MapMark.read_size(tier)
     local map = zone and zone.id or C_Map.GetBestMapForUnit("player")
-    local continent = zone and zone.parent
     VGA.MapMarks.update(canvas, { layer = "me", items = read_me(), size = size })
     VGA.MapMarks.update(canvas, { layer = "party", items = read_party(), size = size })
     VGA.MapMarks.update(canvas, { layer = "corpse", items = tier == "zone" and read_corpse(map) or {}, size = size })
+end
+
+function addon.update_map_layers(canvas, tier, zone, given)
+    addon.update_map_moving(canvas, tier, zone, given)
+    local size = VGA.MapMark.read_size(tier)
+    local map = zone and zone.id or C_Map.GetBestMapForUnit("player")
+    local continent = zone and zone.parent
     local band = canvas.vga_names and addon.read_map_band() or "near"
     VGA.MapMarks.update(canvas, { layer = "quests", items = read_kept(canvas, tier == "zone" and band ~= "far" and read_quests(map) or {}), size = size })
     VGA.MapMarks.update(canvas, { layer = "flight", items = read_kept(canvas, tier ~= "world" and band ~= "far" and read_flight(continent) or {}), size = size })
@@ -415,6 +437,10 @@ function addon.update_map_layers(canvas, tier, zone, given)
     VGA.MapMarks.update(canvas, { layer = "townsfolk", items = read_kept(canvas, named and read_townsfolk() or {}), size = size })
     VGA.MapMarks.update(canvas, { layer = "questie", items = read_kept(canvas, named and read_questie_places() or {}), size = size })
 end
+
+local changes = CreateFrame("Frame")
+for _, event in ipairs(addon.MAP_CHANGES) do changes:RegisterEvent(event) end
+changes:SetScript("OnEvent", function() addon.update_questie_quests_stale() end)
 
 local events = CreateFrame("Frame")
 for event in pairs(HEARD) do events:RegisterEvent(event) end
