@@ -523,6 +523,23 @@ local function read_fold_button(page)
     return { words = page.confirming and VGA.TEXTS.confirm or VGA.TEXTS.buy_now, enabled = ready, confirm = page.confirming or false }
 end
 
+local function read_chosen_history(days)
+    local chosen = buy_page and buy_page.chosen
+    if not chosen then return {}, {}, {} end
+    return addon.read_days(chosen.known.itemID, days)
+end
+
+local function render_history_open(open)
+    VGAAuctions = VGAAuctions or {}
+    VGAAuctions.history_open = open or nil
+    update_results(buy_page)
+end
+
+local function render_history_range(range)
+    VGAAuctions = VGAAuctions or {}
+    VGAAuctions.history_range = range
+end
+
 local function update_fold(page)
     local fold = page.fold
     if not page.chosen then return VGA.OfferFold.update(fold, { open = false }) end
@@ -530,7 +547,8 @@ local function update_fold(page)
     update_result_row(fold, page.chosen)
     VGA.OfferFold.update(fold, { open = true, width = page.table:GetWidth(), row_height = page.list.row_height or VGA.Scale.read_draft_size(40), heads = read_fold_heads(page), lines = read_fold_lines(page),
         loading = page.loading or false, words = read_fold_words(page), done = page.done ~= nil, stepper = (check_commodity(page) or page.line ~= nil) and (page.quantity or 1) or false,
-        button = read_fold_button(page), message = message, alarm = alarm })
+        button = read_fold_button(page), message = message, alarm = alarm, read_history = read_chosen_history, history_open = (VGAAuctions and VGAAuctions.history_open) == true,
+        history_copper = addon.read_market(page.chosen.known.itemID) or false, on_history = render_history_open, history_range = VGAAuctions and VGAAuctions.history_range or 2, on_range = render_history_range })
 end
 
 local function check_open(item)

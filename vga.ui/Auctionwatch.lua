@@ -1,13 +1,15 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' page Beobachtet (K0655): every item watched by the eye on Kaufen in LibVGA's list in one of LibVGA's groups under sortable heads - picture, name in its quality's colour, required level, today's lowest, the market value, the lowest against it as a chip, and the eye, whose click lets the item go -; a quiet line where nothing is watched. Beside each its buy threshold in LibVGA's money field, »Kaufen unter« - the market value less 10 % until the player types one of his own, kept per realm (addon.read_threshold, addon.write_threshold) -, today's lowest or a quiet »keins«, and the lowest against the threshold as a chip, »Zur Schwelle«: gold at 15 % below and more, green below, grey above; the market value's columns gave way to it, as the accepted draft draws the page (manual/view/vga-auctions.html »Seite Beobachtet und der Hinweis«, K1221). The notice is Watchtoast.lua's.
+-- Scope: vga.auctions' page Beobachtet (K0655): every item watched by the eye on Kaufen in LibVGA's list in one of LibVGA's groups under sortable heads - picture, name in its quality's colour, required level, today's lowest, the market value, the lowest against it as a chip, and the eye, whose click lets the item go -; a quiet line where nothing is watched. Beside each its buy threshold in LibVGA's money field, »Kaufen unter« - the market value less 10 % until the player types one of his own, kept per realm (addon.read_threshold, addon.write_threshold) -, today's lowest or a quiet »keins«, and the lowest against the threshold as a chip, »Zur Schwelle«: gold at 15 % below and more, green below, grey above; the market value's columns gave way to it, as the accepted draft draws the page (manual/view/vga-auctions.html »Seite Beobachtet und der Hinweis«, K1221). A click on a row opens it in place, through LibVGA's list's open slot: the same row, and LibVGA's price history (VGA.PriceHistory) beneath it, 120 draft pixels high, its range the one Kaufen remembers; a second click closes it, a click on another row moves it - no offers, no buying (K1524). The notice is Watchtoast.lua's.
 
--- {K1221} {K1146} {K0798} {K0789} {K0785} {K0655} {K0686}
+-- {K1524} {K1221} {K1146} {K0798} {K0789} {K0785} {K0655} {K0686}
 
 local _, addon = ...
 local VGA = LibVGA
 local colours = VGA.COLOURS
 local BARGAIN = -0.15
+local HISTORY = 120
+local HISTORY_AFTER = 8
 local watch_page
 
 local function read_name(row) return row.name end
@@ -89,8 +91,25 @@ local function render_row_tip(line)
     if line.row then addon.render_item_tip(line, { id = line.row.item }) end
 end
 
+local function render_row_clicked(line)
+    local page = watch_page
+    if not line.row then return end
+    page.opened = page.opened ~= line.row.item and line.row.item or nil
+    addon.update_watch_page(page, page.full_width)
+end
+
+local function render_history_range(range)
+    VGAAuctions = VGAAuctions or {}
+    VGAAuctions.history_range = range
+end
+
+local function read_open_days(days)
+    if not watch_page.opened then return {}, {}, {} end
+    return addon.read_days(watch_page.opened, days)
+end
+
 local function create_watch_row(parent)
-    local line = VGA.ItemRow.create(parent, { on_enter = render_row_tip, on_leave = addon.update_item_tip_hidden })
+    local line = VGA.ItemRow.create(parent, { on_click = render_row_clicked, on_enter = render_row_tip, on_leave = addon.update_item_tip_hidden })
     line.level = VGA.Text.create(line, { kind = "figures_small", colour = colours.label })
     line.threshold = VGA.MoneyField.create(line, { on_change = render_threshold_changed })
     line.lowest = VGA.Money.create(line, { colour = colours.ink })
@@ -100,6 +119,39 @@ local function create_watch_row(parent)
     local function render_eye_turned() render_unwatched(line) end
     line.eye = VGA.Eye.create(line, { on_change = render_eye_turned, tips = { VGA.TEXTS.watch_on, VGA.TEXTS.watch_off } })
     return line
+end
+
+local function create_watch_open(page)
+    local open = { frame = CreateFrame("Frame", nil, page) }
+    open.line = create_watch_row(open.frame)
+    open.history = VGA.PriceHistory.create(open.frame, { read = read_open_days })
+    open.grid = VGA.Grid.create(open.frame, { row = 0, y = "top" })
+    open.frame:Hide()
+    return open
+end
+
+local function check_open(row)
+    return row.item == watch_page.opened
+end
+
+local function read_open_row(rows, item)
+    for _, row in ipairs(rows) do
+        if row.item == item then return row end
+    end
+end
+
+local function update_watch_open(page, rows, width)
+    local row = read_open_row(rows, page.opened)
+    page.opened = row and row.item or nil
+    if not row then return false end
+    local open, pad = page.open, page.table.pad
+    local line_height = page.list.row_height or VGA.Scale.read_draft_size(40)
+    local height = VGA.Scale.read_draft_size(HISTORY)
+    open.line:SetSize(width, line_height)
+    update_watch_row(open.line, row)
+    VGA.PriceHistory.update(open.history, { width = width - 2 * pad, height = height, range = VGAAuctions and VGAAuctions.history_range or 2, on_range = render_history_range })
+    VGA.Grid.update(open.grid, { columns = { { pixels = pad }, "rest" }, rows = { { open.line }, { [2] = open.history.frame } }, width = width, start = 0 })
+    return { check = check_open, frame = open.frame, height = line_height + height + VGA.Scale.read_draft_size(HISTORY_AFTER) }
 end
 
 local function render_watch_sorted()
@@ -122,6 +174,7 @@ function addon.create_watch_page(page)
     page.table = VGA.ItemTable.create(page, { columns = columns, create_row = create_watch_row, update_row = update_watch_row, empty = texts.watched_empty, on_sort = render_watch_sorted })
     page.list, page.heads, page.empty, page.group = page.table.list, page.table.heads, page.table.empty, page.table
     page.lines = page.list.rows
+    page.open = create_watch_open(page)
 end
 
 function addon.update_watch_page(page, width)
@@ -129,5 +182,7 @@ function addon.update_watch_page(page, width)
     page.table:ClearAllPoints()
     page.table:SetPoint("TOPLEFT", page, "TOPLEFT")
     local least = VGA.Scale.read_draft_size(28) + 3 * VGA.Scale.read_draft_size(40)
-    VGA.ItemTable.update(page.table, { items = read_rows(), width = width, height = math.max(page:GetHeight(), least) })
+    local rows = read_rows()
+    local open = update_watch_open(page, rows, width)
+    VGA.ItemTable.update(page.table, { items = rows, width = width, height = math.max(page:GetHeight(), least), open = open })
 end

@@ -11,10 +11,6 @@ local colours = VGA.COLOURS
 local CUT = 0.05
 local DURATIONS = { 12, 24, 48 }
 local DURATION_NAMES = { "AUCTION_DURATION_ONE", "AUCTION_DURATION_TWO", "AUCTION_DURATION_THREE" }
-local RANGES = { 7, 30, 90 }
-local BAND = { 0.894, 0.718, 0.314, 0.16 }
-local BARS = { 0.227, 0.243, 0.275, 1 }
-local MEAN = { 0.604, 0.588, 0.549, 1 }
 local OFFERS = 4
 local OFFER_HEAD = 28
 local OFFER_ROW = 30
@@ -83,24 +79,6 @@ local function update_posted(page, way)
     page.said = { words = string.format(VGA.TEXTS.sell_posted, posting.quantity, posting.name, VGA.Money.read_words(posting.unit)), done = true, way = way }
 end
 
-
-local function read_known_days(values)
-    local count = 0
-    for _ in pairs(values) do count = count + 1 end
-    return count
-end
-
-local function read_mean(values, count)
-    local means = {}
-    for index = 1, count do
-        local sum, seen = 0, 0
-        for back = math.max(1, index - 6), index do
-            if values[back] then sum, seen = sum + values[back], seen + 1 end
-        end
-        if seen > 0 then means[index] = sum / seen end
-    end
-    return means
-end
 
 local function read_commodity(entry)
     return Enum.ItemCommodityStatus and C_AuctionHouse.GetItemCommodityStatus(entry.location) == Enum.ItemCommodityStatus.Commodity
@@ -201,18 +179,11 @@ local function update_figures(page, entry)
 end
 
 function addon.read_history_graph(item, days)
-    local least, median, quantity = addon.read_days(item, days)
-    return {
-        count = days,
-        bars = { values = quantity, colour = BARS },
-        band = { low = least, high = median, colour = BAND },
-        series = { { values = median, colour = colours.gold, thickness = 2 }, { values = read_mean(median, days), colour = MEAN, dashed = true } },
-        note = read_known_days(median) < 2 and VGA.TEXTS.graph_from_two_days or nil,
-    }
+    return VGA.PriceHistory.read_data(days, addon.read_days(item, days))
 end
 
-local function update_graph(page, entry)
-    VGA.Graph.update(page.graph, { data = addon.read_history_graph(entry.item, RANGES[page.range or 2]), width = page.graph_width, height = page.graph_height })
+local function update_graph(page)
+    VGA.PriceHistory.update(page.history)
 end
 
 local function write_proposal(page, copper)
@@ -225,7 +196,7 @@ local function update_detail(page)
     page.detail:SetShown(entry ~= nil)
     if not entry then return end
     local lowest = update_figures(page, entry)
-    update_graph(page, entry)
+    update_graph(page)
     if page.laid_for ~= entry.item then
         local kept = read_kept(entry.item)
         page.laid_for, page.quantity, page.duration = entry.item, kept and kept.quantity, kept and kept.duration or 2
@@ -494,25 +465,9 @@ local function create_figures(page, texts)
     page.facts = VGA.FigureStrip.create(page.detail, { figures = figures })
 end
 
-local function render_range(_, index)
-    sell_page.range = index
-    if sell_page.chosen then update_graph(sell_page, sell_page.chosen) end
-end
-
-local function create_chart(page, texts)
-    page.chart = VGA.Group.create(page.detail)
-    page.legend = {}
-    for index, entry in ipairs({ { "median", colours.gold }, { "mean_7", MEAN }, { "low_to_median", BAND }, { "offered", BARS } }) do
-        local item = { mark = page.chart:CreateTexture(nil, "ARTWORK"), word = VGA.Text.create(page.chart, { kind = "small", colour = colours.quiet }) }
-        item.mark:SetColorTexture(entry[2][1], entry[2][2], entry[2][3], index == 3 and 0.5 or 1)
-        item.word:SetText(texts[entry[1]])
-        page.legend[index] = item
-    end
-    local labels = {}
-    for index, days in ipairs(RANGES) do labels[index] = string.format(texts.days_short, days) end
-    page.range = 2
-    page.ranges = VGA.Choice.create(page.chart, { labels = labels, chosen = 2, on_choose = render_range })
-    page.graph = VGA.Graph.create(page.chart)
+local function read_chosen_days(days)
+    if not (sell_page and sell_page.chosen) then return {}, {}, {} end
+    return addon.read_days(sell_page.chosen.item, days)
 end
 
 local function read_offer_share(offer) return sell_page.market and sell_page.market > 0 and offer.unit / sell_page.market or nil end
@@ -600,7 +555,7 @@ function addon.create_sell_page(page)
     page.detail = CreateFrame("Frame", nil, page)
     page.detail_grid = VGA.Grid.create(page.detail, { columns = { "rest" }, row = 0, row_gap = 14, y = "top" })
     create_figures(page, texts)
-    create_chart(page, texts)
+    page.history = VGA.PriceHistory.create(page.detail, { read = read_chosen_days })
     create_offers(page, texts)
     create_post_row(page, texts)
     create_said_line(page)
@@ -612,27 +567,7 @@ local function update_facts_layout(page, top, gap)
 end
 
 local function update_chart_layout(page, top, gap, height)
-    local pad = VGA.Scale.read_draft_size(12)
-    page.chart:SetSize(page.detail_width, height)
-    VGA.Group.update(page.chart)
-    VGA.Choice.update(page.ranges)
-    page.ranges:ClearAllPoints()
-    page.ranges:SetPoint("TOPRIGHT", page.chart, "TOPRIGHT", -pad, -VGA.Scale.read_draft_size(8))
-    local row, columns, gaps = {}, {}, {}
-    for index, item in ipairs(page.legend) do
-        item.mark:SetSize(VGA.Scale.read_draft_size(14), index <= 2 and 2 or VGA.Scale.read_draft_size(7))
-        item.word:SetFontObject(VGA.Face.read_font("small"))
-        row[#row + 1], row[#row + 2] = item.mark, item.word
-        columns[#columns + 1], columns[#columns + 2] = 14, "auto"
-        gaps[#gaps + 1], gaps[#gaps + 2] = 5, 14
-    end
-    page.legend_grid = page.legend_grid or VGA.Grid.create(page.chart, {})
-    page.legend_grid.plan = { columns = columns, gaps = gaps, padding = { 8, 0, 0, { pixels = pad } }, row = { pixels = page.ranges:GetHeight() } }
-    VGA.Grid.update(page.legend_grid, { rows = { row }, width = false, start = 0 })
-    local graph_top = VGA.Scale.read_draft_size(16) + page.ranges:GetHeight()
-    page.graph_width, page.graph_height = page.detail_width - 2 * pad, height - graph_top - VGA.Scale.read_draft_size(6)
-    page.graph:ClearAllPoints()
-    page.graph:SetPoint("TOPLEFT", page.chart, "TOPLEFT", pad, -graph_top)
+    VGA.PriceHistory.update(page.history, { width = page.detail_width, height = height })
     return top + height + gap
 end
 
@@ -685,7 +620,7 @@ local function update_detail_layout(page)
     top = update_offers_layout(page, top, gap)
     top = update_post_layout(page, top, gap)
     update_result_layout(page, top, gap)
-    VGA.Grid.update(page.detail_grid, { rows = { { page.facts }, { page.chart }, { page.offers_group }, { page.post_group }, { page.result_group } }, width = page.detail_width or false, start = 0 })
+    VGA.Grid.update(page.detail_grid, { rows = { { page.facts }, { page.history.frame }, { page.offers_group }, { page.post_group }, { page.result_group } }, width = page.detail_width or false, start = 0 })
 end
 
 local function read_listed(page)
