@@ -22,7 +22,7 @@ end
 function addon.read_threshold_chip(lowest, threshold)
     if not (lowest and threshold and threshold > 0) then return nil end
     local share = (lowest - threshold) / threshold
-    local figure = math.floor(math.abs(share) * 100 + 0.5) .. " %"
+    local figure = VGA.Chip.read_share(share)
     if share <= BARGAIN then return { kind = "gold", arrow = "▼", figure = figure } end
     if share < 0 then return { kind = "green", arrow = "▼", figure = figure } end
     return { kind = "grey", arrow = "▲", figure = figure }

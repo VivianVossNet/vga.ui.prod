@@ -73,8 +73,7 @@ end
 local function update_result_chip(chip, share)
     if share == math.huge then return VGA.Chip.update(chip, { kind = "gold", arrow = "◆", figure = VGA.TEXTS.found or "" }) end
     if not share then return VGA.Chip.update(chip, { kind = "grey", arrow = "≈", figure = "–" }) end
-    local percent = math.floor(math.abs(share) * 100 + 0.5)
-    VGA.Chip.update(chip, { kind = share >= 0 and "green" or "red", arrow = share >= 0 and "▲" or "▼", figure = percent .. " %" })
+    VGA.Chip.update(chip, { kind = share >= 0 and "green" or "red", arrow = share >= 0 and "▲" or "▼", figure = VGA.Chip.read_share(share) })
 end
 
 local function read_way_word(way)

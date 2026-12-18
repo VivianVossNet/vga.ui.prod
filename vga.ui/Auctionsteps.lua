@@ -11,7 +11,7 @@ local DEAR = 0.25
 function addon.read_step_chip(unit, first)
     local share = first > 0 and unit / first - 1 or 0
     if share <= 0 then return { kind = "grey", arrow = "≈", figure = VGA.TEXTS.cheapest_step } end
-    return { kind = share >= DEAR and "red" or "grey", arrow = "▲", figure = math.floor(share * 100 + 0.5) .. " %" }
+    return { kind = share >= DEAR and "red" or "grey", arrow = "▲", figure = VGA.Chip.read_share(share) }
 end
 
 function addon.read_commodity_lines(item)

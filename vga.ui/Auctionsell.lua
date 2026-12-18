@@ -1,6 +1,6 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: vga.auctions' page Verkaufen as the accepted draft draws it (manual/view/vga-auctions.html »Seite Verkaufen«, K0603, K0617, K0619, K0632), every part in LibVGA's groups: at the left the bags' items the auction house takes in LibVGA's list (K0631) - picture, name in its quality's colour with the count and the required level beneath it (K0647), the market value at the right -, the chosen one ringed in gold on a faint gold ground; at the right the figures in LibVGA's figure strip (VGA.FigureStrip.create, K0869) - market value, lowest now, the seven days as a chip, the quantity on offer -, the graph in its group with its legend - median, seven-day mean, lowest to median, on offer - and the range 7, 30 or 90 days, the item's current offers in LibVGA's list under their heads, each sorting them (K0655) - the rating against the market as a chip, the quantity, the price each, the player's own marked -, the posting row - the price each in LibVGA's money field, the quantity in its stepper, the game's three durations in the hours its own texts name - 12, 24 or 48 only where it names none (K0973) -, the gold »Einstellen« -, the player's average cost and the result after the cut as a chip, and the note how the price is proposed and what the deposit is: one copper under the cheapest offer neither the player's own nor a bargain. Offers asked for as the game's own window asks (K0629), anew on every visit (K0625). The bags read for it are every bag the player carries, the reagent bag too, and the profession bags in the bag slots (K0738). Each bag item stands as LibVGA's item row in the bags' cell, a fixed item of the bags with their two blue corners and at the end of the list, never chosen first, as at the merchant (item.pinned, K0975). The offers' list is LibVGA's item table (K0862), each offer LibVGA's offer row (VGA.OfferRow, K1221); the bags' list stays LibVGA's plain list, having no sortable heads. »Einstellen« posts at once unless the price is suspect (K1221): where the price after the house's cut brings less than the vendor pays, or lies more than half below the market value, LibVGA's confirm dialog asks first - the item, its quantity and duration, the reason in red ahead, the price each as its amount, »Abbrechen« and »Trotzdem einstellen«, Enter cancelling (plan.safe) - and only its gold button posts; the vendor named alone where both hold (manual/view/vga-auction-guard.html). The selling flow, function 6 of K1221 as manual/view/vga-auction-sellflow.html draws it, the owner's choices of 6 December 2026 all as recommended: once an item is wholly out of the bags the choice moves to the row that took its place, or the one before where it was the last; posted in part, the choice stays on it (B, B2). The duration and the quantity each posted are remembered per item for the whole account (VGAAuctions.sell, the one store of them), taken again when the item is chosen, fewer where fewer are in the bags, and said quietly as »gemerkt: …« beside the quantity; the first time the whole stack and 24 hours, without the note; no price is remembered (C). The line under the posting row says what came of a post: in green with LibVGA's tick what was posted, in red in the game's own words what it refused - nothing moves on and nothing is remembered then -, and a deposit the player cannot pay is said so before anything is sent, as the game's own window does (I); the line goes back to the proposal at the player's next choice, step, price or duration. A post counts as done at the game's AUCTION_HOUSE_AUCTION_CREATED or once the bags hold fewer of it, refused at AUCTION_HOUSE_POST_ERROR with the last UI_ERROR_MESSAGE's words; which of these Forever sends is kept in measures.auction_post, not yet seen in the game. While the next item's offers are asked for, the offers' list says »Angebote werden geladen …«. Each row carries LibVGA's row actions (VGA.RowActions, a meta-object on the owner's word of 6 December 2026): the star makes the item a favourite, the eye hides it from this list, both unseen at rest and shown while the mouse is over the row, a full star staying shown in the ink, never gold (D, E). Favourites stand first in the bags' order under »Favoriten«, the rest under »Weitere«, the headings only where there is a favourite; on every visit the first item is chosen, the first favourite where there is one (E). Hidden items leave the list, its foot saying how many with »Zeigen«, which brings them back faded with »Ausgeblendete verbergen«; the side menu counts only what is listed; hiding touches neither the bags nor the tooltip nor the depot (F). Both are remembered per item for the whole account in VGAAuctions.sell, beside the duration and quantity. An empty list says why things may be missing, a list wholly hidden says so and offers »Ausgeblendete zeigen«, and while nothing is chosen the right side says what will stand there (G, H). The headings stand in rows of the list's one height, taller than the draft's. The bag click, function 7 of K1221 as manual/view/vga-auction-bagclick.html draws it, the owner's choices of 6 December 2026 as recommended: a right-click on an item in the bags while the house is open is the game's own gesture - its bags hand the item to its auction window by AuctionHouseFrame:SetPostItem, neither using nor equipping it -, and vga.ui follows that hand-over (hooksecurefunc, R1.3): an item the house takes is chosen on Verkaufen, the window turning there from any page, Kaufen keeping its search, the list rolled so the item shows (B); an item hidden there stands faded in its place, chosen, until another is chosen (C); what the house does not take the game itself refuses, and nothing turns (E). Measured in the game on 6 December 2026 with a probe since removed: the right-click reaches SetPostItem for a commodity, a piece of equipment and a soulbound piece alike, the last invalid; the game's own window, unseen, turns to its sell view; AUCTION_HOUSE_AUCTION_CREATED arrives on every post. Beneath the post line a quiet sentence says so: »Rechtsklick auf einen Gegenstand in den Taschen wählt ihn hier.« While the page stands, the pulse asks the chosen item's offers anew three seconds after their last answer (addon.update_sell_pulse, Auctionpulse.lua, K1351), never while an answer is outstanding or a posting runs; the proposed price, once made, is not written again. »Einstellen« is off where the game's own window would be - a price of nothing, too little money for the deposit -, the game's own words for the reason in red on the line beneath it (K1353); the house knows no price too low or too high, so the warnings warn and never bar.
+-- Scope: vga.auctions' page Verkaufen as the accepted draft draws it (manual/view/vga-auctions.html »Seite Verkaufen«, K0603, K0617, K0619, K0632), every part in LibVGA's groups: at the left the bags' items the auction house takes in LibVGA's list (K0631) - picture, name in its quality's colour with the count and the required level beneath it (K0647), the market value at the right -, the chosen one ringed in gold on a faint gold ground; at the right the figures in LibVGA's figure strip (VGA.FigureStrip.create, K0869) - market value, lowest now, the seven days as a chip, the quantity on offer -, the graph in its group with its legend - median, seven-day mean, lowest to median, on offer - and the range 7, 30 or 90 days, the item's current offers in LibVGA's list under their heads, each sorting them (K0655) - the rating against the market as a chip, the quantity, the price each, the player's own marked -, the posting row - the price each in LibVGA's money field, the quantity in its stepper, the game's three durations in the hours its own texts name - 12, 24 or 48 only where it names none (K0973) -, the gold »Einstellen« -, the player's average cost and the result after the cut as a chip, and the note how the price is proposed and what the deposit is: one copper under the cheapest offer neither the player's own nor a bargain. Offers asked for as the game's own window asks (K0629), anew on every visit (K0625). The bags read for it are every bag the player carries, the reagent bag too, and the profession bags in the bag slots (K0738). Each bag item stands as LibVGA's item row in the bags' cell, a fixed item of the bags with their two blue corners and at the end of the list, never chosen first, as at the merchant (item.pinned, K0975). The offers' list is LibVGA's item table (K0862), each offer LibVGA's offer row (VGA.OfferRow, K1221); the bags' list stays LibVGA's plain list, having no sortable heads. »Einstellen« posts at once unless the price is suspect (K1221): where the price after the house's cut brings less than the vendor pays, or lies more than half below the market value, LibVGA's confirm dialog asks first - the item, its quantity and duration, the reason in red ahead, the price each as its amount, »Abbrechen« and »Trotzdem einstellen«, Enter cancelling (plan.safe) - and only its gold button posts; the vendor named alone where both hold (manual/view/vga-auction-guard.html). The selling flow, function 6 of K1221 as manual/view/vga-auction-sellflow.html draws it, the owner's choices of 6 December 2026 all as recommended: once an item is wholly out of the bags the choice moves to the row that took its place, or the one before where it was the last; posted in part, the choice stays on it (B, B2). The duration and the quantity each posted are remembered per item for the whole account (VGAAuctions.sell, the one store of them), taken again when the item is chosen, fewer where fewer are in the bags, and said quietly as »gemerkt: …« beside the quantity; the first time the whole stack and 24 hours, without the note; no price is remembered (C). The line under the posting row says what came of a post: in green with LibVGA's tick what was posted, in red in the game's own words what it refused - nothing moves on and nothing is remembered then -, and a deposit the player cannot pay is said so before anything is sent, as the game's own window does (I); the line goes back to the proposal at the player's next choice, step, price or duration. A post counts as done at the game's AUCTION_HOUSE_AUCTION_CREATED or once the bags hold fewer of it, refused at AUCTION_HOUSE_POST_ERROR with the last UI_ERROR_MESSAGE's words; which of these Forever sends is kept in measures.auction_post, not yet seen in the game. While the next item's offers are asked for, the offers' list says »Angebote werden geladen …«. The bags read anew keep the chosen item's search key, so its offers and the pulse stand, and a post asks its offers anew at once (K1514). Each row carries LibVGA's row actions (VGA.RowActions, a meta-object on the owner's word of 6 December 2026): the star makes the item a favourite, the eye hides it from this list, both unseen at rest and shown while the mouse is over the row, a full star staying shown in the ink, never gold (D, E). Favourites stand first in the bags' order under »Favoriten«, the rest under »Weitere«, the headings only where there is a favourite; on every visit the first item is chosen, the first favourite where there is one (E). Hidden items leave the list, its foot saying how many with »Zeigen«, which brings them back faded with »Ausgeblendete verbergen«; the side menu counts only what is listed; hiding touches neither the bags nor the tooltip nor the depot (F). Both are remembered per item for the whole account in VGAAuctions.sell, beside the duration and quantity. An empty list says why things may be missing, a list wholly hidden says so and offers »Ausgeblendete zeigen«, and while nothing is chosen the right side says what will stand there (G, H). The headings stand in rows of the list's one height, taller than the draft's. The bag click, function 7 of K1221 as manual/view/vga-auction-bagclick.html draws it, the owner's choices of 6 December 2026 as recommended: a right-click on an item in the bags while the house is open is the game's own gesture - its bags hand the item to its auction window by AuctionHouseFrame:SetPostItem, neither using nor equipping it -, and vga.ui follows that hand-over (hooksecurefunc, R1.3): an item the house takes is chosen on Verkaufen, the window turning there from any page, Kaufen keeping its search, the list rolled so the item shows (B); an item hidden there stands faded in its place, chosen, until another is chosen (C); what the house does not take the game itself refuses, and nothing turns (E). Measured in the game on 6 December 2026 with a probe since removed: the right-click reaches SetPostItem for a commodity, a piece of equipment and a soulbound piece alike, the last invalid; the game's own window, unseen, turns to its sell view; AUCTION_HOUSE_AUCTION_CREATED arrives on every post. Beneath the post line a quiet sentence says so: »Rechtsklick auf einen Gegenstand in den Taschen wählt ihn hier.« While the page stands, the pulse asks the chosen item's offers anew three seconds after their last answer (addon.update_sell_pulse, Auctionpulse.lua, K1351), never while an answer is outstanding or a posting runs; the proposed price follows every answer while the field still holds the proposal, a price the player gave standing (K1512). »Einstellen« is off where the game's own window would be - a price of nothing, too little money for the deposit -, the game's own words for the reason in red on the line beneath it (K1353); the house knows no price too low or too high, so the warnings warn and never bar.
 
 -- {K1353} {K1351} {K1221} {K1146} {K1136} {K0975} {K0973} {K0869} {K0862} {K0802} {K0800} {K0798} {K0789} {K0785} {K0617} {K0619} {K0625} {K0628} {K0693} {K0629} {K0631} {K0632} {K0647} {K0648} {K0655} {K0738}
 
@@ -78,7 +78,7 @@ end
 local function update_posted(page, way)
     local posting = page.posting
     if not posting then return end
-    page.posting, page.refusal = nil, nil
+    page.posting, page.refusal, page.searched = nil, nil, nil
     write_kept(posting.item, { duration = posting.duration, quantity = posting.quantity })
     page.said = { words = string.format(VGA.TEXTS.sell_posted, posting.quantity, posting.name, VGA.Money.read_words(posting.unit)), done = true, way = way }
 end
@@ -178,7 +178,7 @@ local function update_result(page, entry)
     page.cost_more:SetText("· " .. string.format(VGA.TEXTS.pieces, bought or 0) .. (way ~= "" and (", " .. way) or ""))
     local unit = VGA.MoneyField.read_value(page.price)
     local share = (unit * (1 - CUT) - average) / math.max(average, 1)
-    VGA.Chip.update(page.result, { kind = share >= 0 and "green" or "red", arrow = share >= 0 and "▲" or "▼", figure = math.floor(math.abs(share) * 100 + 0.5) .. " %" })
+    VGA.Chip.update(page.result, { kind = share >= 0 and "green" or "red", arrow = share >= 0 and "▲" or "▼", figure = VGA.Chip.read_share(share) })
     update_result_row(page)
 end
 
@@ -186,7 +186,7 @@ function addon.read_week_trend(item)
     local _, median = addon.read_days(item, 8)
     local share = median[8] and median[1] and (median[8] - median[1]) / math.max(median[1], 1)
     if not share then return "grey", "≈", "–" end
-    return share >= 0 and "green" or "red", share >= 0 and "▲" or "▼", math.floor(math.abs(share) * 100 + 0.5) .. " %"
+    return share >= 0 and "green" or "red", share >= 0 and "▲" or "▼", VGA.Chip.read_share(share)
 end
 
 local function update_figures(page, entry)
@@ -215,6 +215,11 @@ local function update_graph(page, entry)
     VGA.Graph.update(page.graph, { data = addon.read_history_graph(entry.item, RANGES[page.range or 2]), width = page.graph_width, height = page.graph_height })
 end
 
+local function write_proposal(page, copper)
+    page.offered = copper
+    VGA.MoneyField.update(page.price, { copper = copper })
+end
+
 local function update_detail(page)
     local entry = page.chosen
     page.detail:SetShown(entry ~= nil)
@@ -231,7 +236,7 @@ local function update_detail(page)
     if page.proposed ~= entry.item then
         page.proposed = entry.item
         local market = addon.read_market(entry.item)
-        VGA.MoneyField.update(page.price, { copper = math.max(1, math.floor((lowest and lowest - 1) or market or 1)) })
+        write_proposal(page, math.max(1, math.floor((lowest and lowest - 1) or market or 1)))
     end
     update_result(page, entry)
     update_note(page, entry)
@@ -383,7 +388,7 @@ end
 local function read_deal(unit, market)
     if not market or market <= 0 then return "grey", "≈", "–" end
     local share = (unit - market) / market
-    local percent = math.floor(math.abs(share) * 100 + 0.5) .. " %"
+    local percent = VGA.Chip.read_share(share)
     if share <= BARGAIN then return "gold", "▼", percent end
     if share <= GOOD_DEAL then return "green", "▼", percent end
     if share < USUAL then return "grey", "≈", percent end
@@ -437,11 +442,10 @@ function update_offers(page)
 end
 
 local function update_live_price(page, offers)
-    if page.live_proposed == page.chosen.item then return end
+    if page.offered and VGA.MoneyField.read_value(page.price) ~= page.offered then return end
     for _, offer in ipairs(offers) do
         if not offer.own and read_deal(offer.unit, page.market) ~= "gold" then
-            page.live_proposed = page.chosen.item
-            VGA.MoneyField.update(page.price, { copper = math.max(1, offer.unit - 1) })
+            write_proposal(page, math.max(1, offer.unit - 1))
             update_result(page, page.chosen)
             return
         end
@@ -717,6 +721,7 @@ local function update_chosen_entry(page)
         for _, entry in ipairs(page.entries) do if entry.item == page.chosen.item and (not entry.hidden or entry.item == page.wanted_item) then kept = entry end end
         if page.posting and page.posting.item == page.chosen.item and (kept and kept.count or 0) < page.posting.count then update_posted(page, "bags") end
     end
+    if kept then kept.key, kept.commodity = page.chosen.key, page.chosen.commodity end
     page.chosen = kept or read_near_item(page.entries, page.chosen_place or 1)
     for place, entry in ipairs(page.entries) do if entry == page.chosen then page.chosen_place = place end end
     page.wanted = page.wanted_item and page.chosen and page.chosen.item == page.wanted_item and page.chosen or nil
@@ -817,7 +822,7 @@ end
 
 local function update_visit()
     if not sell_page then return end
-    sell_page.searched, sell_page.live_proposed, sell_page.posting, sell_page.said = nil, nil, nil, nil
+    sell_page.searched, sell_page.offered, sell_page.posting, sell_page.said = nil, nil, nil, nil
     sell_page.chosen, sell_page.chosen_place, sell_page.laid_for, sell_page.hidden_shown = nil, nil, nil, false
     sell_page.wanted, sell_page.wanted_item, sell_page.reveal = nil, nil, nil
 end

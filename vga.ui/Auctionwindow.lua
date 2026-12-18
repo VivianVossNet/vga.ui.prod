@@ -70,8 +70,7 @@ end
 local function update_chip_for(chip, share, found)
     if found then return VGA.Chip.update(chip, { kind = "gold", arrow = "◆", figure = (read_texts().found) or "" }) end
     if not share then return VGA.Chip.update(chip, { kind = "grey", arrow = "≈", figure = "–" }) end
-    local percent = math.floor(math.abs(share) * 100 + 0.5)
-    VGA.Chip.update(chip, { kind = share >= 0 and "green" or "red", arrow = share >= 0 and "▲" or "▼", figure = percent .. " %" })
+    VGA.Chip.update(chip, { kind = share >= 0 and "green" or "red", arrow = share >= 0 and "▲" or "▼", figure = VGA.Chip.read_share(share) })
 end
 
 local function render_holding_tip(line)
@@ -234,7 +233,7 @@ end
 
 local function update_sidebar_entries()
     local searches = addon.read_saved_searches and addon.read_saved_searches() or {}
-    for index = 1, SAVED do VGA.Sidebar.update_entry(window.sidebar, "saved" .. index, { title = searches[index] or "", shown = searches[index] ~= nil }) end
+    for index = 1, SAVED do VGA.Sidebar.update_entry(window.sidebar, "saved" .. index, { title = searches[index] and addon.read_saved_title(searches[index]) or "", shown = searches[index] ~= nil }) end
     local sellable = addon.read_sellable_count and addon.read_sellable_count()
     VGA.Sidebar.update_entry(window.sidebar, "sell", { count = sellable and sellable > 0 and sellable or false, alert = false })
 end
