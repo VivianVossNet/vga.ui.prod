@@ -32,7 +32,6 @@ local OWN = {
     { key = "friend_name", default = "below", lays = "all" },
     { key = "buffs_player", default = "frame", lays = "all" },
     { key = "buffs_target", default = "frame", lays = "all" },
-    { key = "pvp_mark", default = "dagger", lays = "all" },
     { key = "alignment", default = "free" },
     { key = "tip_fix_after", default = 5 },
     { key = "talk_delay", default = 1, stops = { 0, 0.5, 1, 1.5, 2, 2.5, 3 } },
