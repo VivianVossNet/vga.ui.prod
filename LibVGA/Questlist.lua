@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's quest list, a meta-object made on the owner's word (K1452) of what the Questlog's window had built (K1406, K1407, K1423): the quests of a quest book under their zones as LibVGA's list in a group - each zone a folding heading, LibVGA's accordion label with its count, a click folding it and its quests left out; within a zone the quests the log holds first, then the newest -; each quest LibVGA's item row as its user reads it (read_item), chosen on a click; with ticks, LibVGA's tick box at each row's right - ticked unless the quest is hidden -, a quest hidden greyed, its owner told of every turn. Made once for the Questlog and the world map's quest bar. One task: list a quest book's quests by zone. A zone's quests stand in the plan's order: newest, the last touched first, the Questlog's; easy, from low to high level; hard, from high to low (K1455).
+-- Scope: LibVGA's quest list, a meta-object made on the owner's word (K1452) of what the Questlog's window had built (K1406, K1407, K1423): the quests of a quest book under their zones as LibVGA's list in a group - each zone a folding heading, LibVGA's accordion label with its count, a click folding it and its quests left out; within a zone the quests the log holds first, then the newest -; each quest LibVGA's item row as its user reads it (read_item), chosen on a click; with ticks, LibVGA's tick box at each row's right - ticked unless the quest is hidden -, a quest hidden greyed, its owner told of every turn. Made once for the Questlog and the world map's quest bar. One task: list a quest book's quests by zone. A zone's quests stand in the plan's order: newest, the last touched first, the Questlog's; easy, from low to high level; hard, from high to low (K1455). Since K1541 it tells its user the quest under the mouse (on_hover, false when it leaves) and holds lit the quests named (lit), as a row under the mouse.
 
--- {K1455} {K1452} {K1423} {K1407} {K1406}
+-- {K1541} {K1455} {K1452} {K1423} {K1407} {K1406}
 
 local VGA = LibVGA
 VGA.QuestList = {}
@@ -85,8 +85,13 @@ local function render_ticked(box, on)
     VGA.QuestList.update(quests)
 end
 
+local function render_row_lit(line, lit)
+    local quests = line.quests
+    if quests and quests.on_hover then quests.on_hover(lit and line.quest or false) end
+end
+
 local function create_row(parent)
-    local line = VGA.ItemRow.create(parent, { choosable = true, lit = true, on_click = render_chosen })
+    local line = VGA.ItemRow.create(parent, { choosable = true, lit = true, on_click = render_chosen, on_lit = render_row_lit })
     line.tick = VGA.CheckBox.create(line, { on = true, on_change = render_ticked })
     line.tick:SetPoint("RIGHT", line, "RIGHT", -VGA.Scale.read_draft_size(PAD), 0)
     return line
@@ -100,7 +105,7 @@ local function update_row(line, item)
     shown.taken = shown.taken or hidden
     line.quest, line.quests = item.id, quests
     VGA.ItemRow.update(line, { item = shown, left = 0, right = kept.width - VGA.Scale.read_draft_size(PAD) - room })
-    VGA.ItemRow.update(line, { chosen = kept.chosen == item.id })
+    VGA.ItemRow.update(line, { chosen = kept.chosen == item.id, lighted = kept.lit ~= false and kept.lit[item.id] == true })
     line.tick:SetShown(quests.ticks == true)
     if quests.ticks then VGA.CheckBox.update(line.tick, { on = not hidden }) end
 end
@@ -109,6 +114,7 @@ VGA.QuestList.PLAN = {
     { "read_item", "function" },
     { "on_choose", "function" },
     { "on_tick", "function" },
+    { "on_hover", "function" },
     { "ticks", "boolean" },
     { "bare", "boolean" },
     { "book", "table" },
@@ -118,6 +124,7 @@ VGA.QuestList.PLAN = {
     { "open", "table" },
     { "hidden", "table" },
     { "chosen", "number|false" },
+    { "lit", "table|false" },
     { "reveal", "boolean" },
     { "width", "number" },
     { "room", "number" },
@@ -125,11 +132,11 @@ VGA.QuestList.PLAN = {
 
 function VGA.QuestList.create(parent, plan)
     local quests = VGA.Group.create(parent)
-    quests.read_item, quests.on_choose, quests.on_tick, quests.ticks = plan.read_item, plan.on_choose, plan.on_tick, plan.ticks
+    quests.read_item, quests.on_choose, quests.on_tick, quests.on_hover, quests.ticks = plan.read_item, plan.on_choose, plan.on_tick, plan.on_hover, plan.ticks
     VGA.Group.update(quests, { bare = plan.bare })
     quests.list = VGA.List.create(quests, { create_row = create_row, update_row = update_row })
     quests.grid = VGA.Grid.create(quests, { columns = { "rest" }, row = 0, y = "top" })
-    VGA.Plan.update_kept(quests, { filter = "open", search = "", order = "newest", open = {}, hidden = {}, chosen = false, reveal = false }, VGA.QuestList.PLAN)
+    VGA.Plan.update_kept(quests, { filter = "open", search = "", order = "newest", open = {}, hidden = {}, chosen = false, lit = false, reveal = false }, VGA.QuestList.PLAN)
     return quests
 end
 

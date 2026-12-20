@@ -37,7 +37,7 @@ addon.map_entrances = {
         { "Dungeon", 1477, false, -10435.5, -3827.7 },
         { "Dungeon", 1581, false, -11085.1, 1521.4 },
         { "Raid", 1977, false, -11913.9, -1225.0 },
-        { "Dungeon", 16550, false, -12309.6, 787.7 },
+        { "Dungeon", 16550, false, -12310.4, 847.9 },
         { "Portal", "entrance_darkmoon", false, -9548.7, 85.0 },
     },
     [1] = {

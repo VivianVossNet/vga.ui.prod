@@ -68,7 +68,10 @@ local function write_quest_area(areas, id, entry, continent)
     local across, down = nil, nil
     if map then across, down = addon.read_map_world_point(map, x, y, continent) end
     local area = across and addon.read_quest_area(id, facts, continent, { across, down, game }, complete)
-    if area then areas[#areas + 1] = area end
+    if area then
+        area.id = id
+        areas[#areas + 1] = area
+    end
 end
 
 local function read_areas(continent)
