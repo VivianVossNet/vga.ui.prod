@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's faces (K0296, K0297, K0311, K1121): five faces to choose, Geologica by default, Blizzard's Friz Quadrata from the game itself in its Cyrillic file, which every client carries and which holds the Latin letters too, Exo 2, Philosopher and Fira Sans; of the chosen face one font object for every kind of text - tiny, small, body, bold, title, grand, grand_small, caption, figure, figure_dark, number, number_light, map_name and map_small - the map's names, 17 and 15.5 draft pixels (K1444), always in the game's Friz Quadrata whatever face is chosen, with a fine dark rim and a soft shadow (K1471), and map_ribbon and map_engraved, the letters on a map ribbon - gold on a dark shadow, and engraved with a light edge beneath (K1470, K1473) - and map_level, a zone's levels at 12.5 (K1451),, each at its step of the scale and never smaller than 9, and the same kinds with the face's figures (figures_), and for frames standing open on the world (open_) with an outline where their ground is under a half, a step less or more (read_frame_font). The fonts are made anew whenever the scale or the face changes (update).
+-- Scope: LibVGA's faces (K0296, K0297, K0311, K1121): five faces to choose, Geologica by default, Blizzard's Friz Quadrata from the game itself in its Cyrillic file, which every client carries and which holds the Latin letters too, Exo 2, Philosopher and Fira Sans; of the chosen face one font object for every kind of text - tiny, small, body, bold, title, grand, grand_small, caption, figure, figure_dark, number, number_light, mark - a step above figure with a thick outline, a slot's question mark over the item's picture (K1591) -, count - the game's own narrow Arial at the same step and outline, a slot's count, its figures narrower at the same height (K1596) -, map_name and map_small - the map's names, 17 and 15.5 draft pixels (K1444), always in the game's Friz Quadrata whatever face is chosen, with a fine dark rim and a soft shadow (K1471), and map_ribbon and map_engraved, the letters on a map ribbon - gold on a dark shadow, and engraved with a light edge beneath (K1470, K1473) - and map_level, a zone's levels at 12.5 (K1451),, each at its step of the scale and never smaller than 9, and the same kinds with the face's figures (figures_), and for frames standing open on the world (open_) with an outline where their ground is under a half, a step less or more (read_frame_font). The fonts are made anew whenever the scale or the face changes (update).
 
--- {K1471} {K1451} {K1444} {K1132} {K1121} {K1098} {K1047} {K1046} {K0789} {K0325} {K0311} {K0297} {K0296}
+-- {K1596} {K1591} {K1471} {K1451} {K1444} {K1132} {K1121} {K1098} {K1047} {K1046} {K0789} {K0325} {K0311} {K0297} {K0296}
 
 local VGA = LibVGA
 VGA.Face = {}
@@ -19,6 +19,7 @@ local FACES = {
 }
 
 local MAP_FACE = FACES.friz[3]
+local COUNT_FACE = "Fonts\\ARIALN.TTF"
 local MAP_SHADOW = { 0.65, 1, -2 }
 local RIBBON_SHADOW = { 0.8, 0, -1 }
 local ENGRAVED_SHADOW = { 0.7, 0, -1, 1, 0.95, 0.78 }
@@ -65,6 +66,8 @@ local function read_shapes(plain, medium)
         figure = { medium, -1, "OUTLINE" },
         figure_dark = { medium, -1, "", VGA.COLOURS.dark_ink },
         number = { medium, 1, "THICKOUTLINE" },
+        mark = { medium, 0, "THICKOUTLINE" },
+        count = { COUNT_FACE, 0, "THICKOUTLINE" },
         number_light = { medium, 1, "OUTLINE" },
         map_name = { MAP_FACE, 1.12, "OUTLINE", nil, MAP_SHADOW },
         map_small = { MAP_FACE, 0.73, "OUTLINE", nil, MAP_SHADOW },

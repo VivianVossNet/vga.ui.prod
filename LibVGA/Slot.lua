@@ -1,13 +1,14 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: LibVGA's container slot, a meta-object (K0860) made once for every place that shows the slots of a bag or a bank tab (K0893): the game's own item button of a container (ContainerFrameItemButtonTemplate) in a holder carrying the bag's number, so using, dragging, dropping, splitting, selling and the tooltip stay the game's own; dressed as the bags' accepted drafts draw it (manual/view/vga-reference.html §3, vga-windows.html A) - the template's inset metal, our edge laid over the game's slot, three pixels wide with gently rounded corners, an item's quality from uncommon up in its colour, a quest item in gold, an empty slot in the metal's grey; a quest item with a small gold question mark in its lower left corner, an item that starts a quest not yet taken instead with LibVGA's orange sign »offer« in the middle, two thirds as high (K0761, K0857); an upgrade a small green arrow in its upper right corner (K0762); its count in the figures' face at its lower right; a locked item greyed; an item the character cannot use veiled (create_unusable). Its owner fills it per slot with a plan: new - the shimmer's rim kept -, dim - darkened whole through the frame's own alpha, since the game's item button narrows SetAlpha to its icon and border -, upgrade, and pinned - two small rounded corners in blue on its edge, at its upper right and its lower left, LibVGA's cell's pinned corners (VGA.Cell.create_pinned), so the upgrade arrow and the quest's question mark keep their places (K0899, before a gold pin, K0898). The bags and the bank use it (K0784, K0893). An empty slot may show a picture of our media folder faint in its middle, 18 of 34 parts of its size, white at 0.35, where its plan names one (plan.empty, false for none), as draft A of the bank's bag place draws it (manual/view/vga-bank-bagplace.html, K1379). Forever's template is hidden at first: the slot's owner shows and sizes it (K1379).
+-- Scope: LibVGA's container slot, a meta-object (K0860) made once for every place that shows the slots of a bag or a bank tab (K0893): the game's own item button of a container (ContainerFrameItemButtonTemplate) in a holder carrying the bag's number, so using, dragging, dropping, splitting, selling and the tooltip stay the game's own; dressed as the bags' accepted drafts draw it (manual/view/vga-reference.html §3, vga-windows.html A) - the template's inset metal, our edge laid over the game's slot, three pixels wide with gently rounded corners, an item's quality from uncommon up in its colour, a quest item in gold, an empty slot in the metal's grey; a quest item with a small gold question mark in its lower left corner - where its owner tells it the item's quests are all handed in (plan.spent), struck through with a short red stroke, the rim staying gold (K1591; a red »X« before, K1590) -, the mark and the count one step larger with a thick outline, five draft pixels from the side and four from the bottom, clear of the rim (K1591) -, the count LibVGA's own text (vga_count), built as the question mark is - the same size, in the game's narrow Arial (face kind count, K1596), one draft pixel from the side and four from the top, as measured in the game the right-aligned figures stand some four draft pixels further in than their anchor, so the gap on the right is the one on top (K1597), the same insets, mirrored to the upper right corner (K1594; the lower right before) and drawn above the pinned corners -, right-aligned and growing to the left, the game's count put away, as it stood twice as far from the rim on the right as beneath (K1593; a box of fixed width before, K1592, cut 196 to a 1 and dots), an item that starts a quest not yet taken instead with LibVGA's orange sign »offer« in the middle, two thirds as high (K0761, K0857); an upgrade a small green arrow in its upper right corner (K0762); its count in the figures' face at its upper right; a locked item greyed; an item the character cannot use veiled (create_unusable). Its owner fills it per slot with a plan: new - the shimmer's rim kept -, dim - darkened whole through the frame's own alpha, since the game's item button narrows SetAlpha to its icon and border -, upgrade, and pinned - two small rounded corners in blue on its edge, at its upper right and its lower left, LibVGA's cell's pinned corners (VGA.Cell.create_pinned), so the upgrade arrow and the quest's question mark keep their places (K0899, before a gold pin, K0898). The bags and the bank use it (K0784, K0893). An empty slot may show a picture of our media folder faint in its middle, 18 of 34 parts of its size, white at 0.35, where its plan names one (plan.empty, false for none), as draft A of the bank's bag place draws it (manual/view/vga-bank-bagplace.html, K1379). Forever's template is hidden at first: the slot's owner shows and sizes it (K1379).
 
--- {K1379} {K1198} {K1166} {K1164} {K1144} {K1142} {K0899} {K0898} {K0893} {K0860} {K0857} {K0784} {K0762} {K0761}
+-- {K1597} {K1596} {K1594} {K1593} {K1592} {K1591} {K1590} {K1379} {K1198} {K1166} {K1164} {K1144} {K1142} {K0899} {K0898} {K0893} {K0860} {K0857} {K0784} {K0762} {K0761}
 
 local VGA = LibVGA
 VGA.ContainerSlot = {}
 local colours = VGA.COLOURS
 local EDGE_WIDTH = 3
+local COUNT_SIDE, COUNT_TOP, COUNT_WHITE = 1, 4, { 1, 1, 1 }
 local SLOT_GROUND = { 0.031, 0.035, 0.043 }
 local SLOT_EDGE = { 0.18, 0.192, 0.22 }
 local UPGRADE_ARROW, UPGRADE_INSET = 14, 2
@@ -27,6 +28,7 @@ VGA.ContainerSlot.PLAN = {
     { "dim", "boolean" },
     { "upgrade", "boolean" },
     { "pinned", "boolean" },
+    { "spent", "boolean" },
     { "empty", "string|false" },
 }
 
@@ -62,6 +64,8 @@ function VGA.ContainerSlot.create(holder, plan)
     button:SetID(slot)
     VGA.CellDress.create(button, { ground = -6, edge = 5, pinned = false, quest = false })
     VGA.PointerTip.create(button)
+    button.vga_count = VGA.Text.create(button, { kind = "count", colour = COUNT_WHITE, across = "RIGHT" })
+    button.vga_count:SetDrawLayer("OVERLAY", 7)
     button.vga_gem = button:CreateTexture(nil, "OVERLAY", nil, 6)
     button.vga_gem:Hide()
     button.vga_start = button:CreateTexture(nil, "OVERLAY", nil, 7)
@@ -124,12 +128,12 @@ local function update_look(button, item, new, quest)
 end
 
 local function update_count(button, item)
-    SetItemButtonCount(button, item and item.stackCount or 0)
-    if not button.Count then return end
-    button.Count:SetFontObject(VGA.Face.read_font("figures_caption"))
-    button.Count:SetTextColor(1, 1, 1)
-    button.Count:ClearAllPoints()
-    button.Count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -read_draft(3), read_draft(1))
+    local stack, side = item and item.stackCount or 0, read_draft(COUNT_SIDE)
+    SetItemButtonCount(button, stack)
+    if button.Count then button.Count:SetAlpha(0) end
+    VGA.Text.update(button.vga_count, { kind = "count", words = stack > 1 and tostring(stack) or "", shown = stack > 1 })
+    button.vga_count:ClearAllPoints()
+    button.vga_count:SetPoint("TOPRIGHT", button, "TOPRIGHT", -side, -read_draft(COUNT_TOP))
 end
 
 local function update_empty_picture(button, picture)
@@ -154,7 +158,8 @@ function VGA.ContainerSlot.update(button, plan)
     local quest = item ~= nil and VGA.ContainerSlot.check_quest(bag, slot, item)
     update_look(button, item, kept.new, quest)
     local starter = item ~= nil and check_starter(bag, slot)
-    VGA.CellDress.update(button, { quest = quest and not starter and colours.gold or false })
+    local spent = kept.spent == true
+    VGA.CellDress.update(button, { quest_large = true, quest_struck = spent, quest = quest and not starter and colours.gold or false })
     update_start_mark(button, button.vga_start, starter)
     update_upgrade_mark(button, item ~= nil and kept.upgrade == true)
     VGA.CellDress.update(button, { pinned = item ~= nil and kept.pinned == true })

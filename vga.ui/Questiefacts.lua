@@ -1,8 +1,8 @@
 -- Copyright 2026 Vivian Voss. Code by Vivian Voss. Licensed under the BSD-3-Clause.
 -- SPDX-License-Identifier: BSD-3-Clause
--- Scope: what Questie knows of a quest, read for the window »Questlog« while our own quest book has not measured it (K1403, manual/view/vga-questlog-questie.html A): the giver and the hand-in, each with its name, map and place; the chain, the quests before and the one after, each by its ID and name, to be clicked (K1429); a quest never taken as the Questlog shows it - its name, level and zone - (addon.read_questie_entry); every drop objective's item with the creatures dropping it and Questie's chance, the best first, vendors and objects left out; the experience and the money. Read from Questie's own modules as installed - QuestieDB (GetQuest, GetNPC, GetItem, QueryQuestSingle, GetItemDroprate), ZoneDB (GetUiMapIdByAreaId) and QuestXP -, only where Questie is installed and ready, at the moment the page is laid; nothing of it is kept or sent anywhere. A chance is Questie's figure in per cent, its sign dropped - the server tables mark a quest-only drop with a minus. One task: read Questie's knowledge of one quest. It reads too the places of the objective's sources - its creatures and objects and the creatures its items drop from, at most 300 -, the quest's area on the Questlog's map excerpt (K1416).
+-- Scope: what Questie knows of a quest, read for the window »Questlog« while our own quest book has not measured it (K1403, manual/view/vga-questlog-questie.html A): the giver and the hand-in, each with its name, map and place; the chain, the quests before and the one after, each by its ID and name, to be clicked (K1429); a quest never taken as the Questlog shows it - its name, level and zone - (addon.read_questie_entry); every drop objective's item with the creatures dropping it and Questie's chance, the best first, vendors and objects left out; the experience and the money; the quests an item serves, for the bags' mark of a quest item whose quests are all handed in (addon.read_questie_item_quests, Questie's relatedQuests, K1590). Read from Questie's own modules as installed - QuestieDB (GetQuest, GetNPC, GetItem, QueryQuestSingle, QueryItemSingle, GetItemDroprate), ZoneDB (GetUiMapIdByAreaId) and QuestXP -, only where Questie is installed and ready, at the moment the page is laid; nothing of it is kept or sent anywhere. A chance is Questie's figure in per cent, its sign dropped - the server tables mark a quest-only drop with a minus. One task: read Questie's knowledge of one quest. It reads too the places of the objective's sources - its creatures and objects and the creatures its items drop from, at most 300 -, the quest's area on the Questlog's map excerpt (K1416).
 
--- {K1429} {K1416} {K1403}
+-- {K1590} {K1429} {K1416} {K1403}
 
 local _, addon = ...
 local PLACES = 300
@@ -122,4 +122,15 @@ function addon.read_questie_quest(id)
     if not modules then return nil end
     local done, facts = pcall(read_facts, modules, id)
     return done and facts or nil
+end
+
+local function read_item_quests(modules, item)
+    return modules.db.QueryItemSingle(item, "relatedQuests")
+end
+
+function addon.read_questie_item_quests(item)
+    local modules = item and read_modules()
+    if not modules then return nil end
+    local done, quests = pcall(read_item_quests, modules, item)
+    return done and quests or nil
 end
